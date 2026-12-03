@@ -1,0 +1,29 @@
+# Which members each part of the team roster holds.
+#
+# team/index.md lists its sections with these filters, and the stats banner on
+# the home page (index.md) counts with the same ones, so the head-counts there
+# are always exactly the people a visitor can count on the team page. Change a
+# section's membership here and both pages follow on the next build.
+#
+# Each value is a data_filter string, "field: regex" (see _plugins/misc.rb).
+# When a member's role is a list, the regex matches if any one entry does, so
+# `role: [ms, alumni]` is in both `ms` and `alumni`. Hidden members
+# (_members/_name.md, i.e. Airtable Lab Status "Inactive") are never read by
+# Jekyll and so are in no section.
+
+# Current researchers: the home page's "Current Researchers" is everyone in
+# these sections, each person counted once.
+pi: "role: PI"
+phd: "role: ^phd$"
+ms: "role: ^ms$"
+undergrad: "role: undergrad"
+capstone: "role: capstone-senior"
+
+# Alumni mentors are listed beside the PI but are alumni, not current
+# researchers; every one of them also carries an alumni role.
+alumni_mentor: "role: alumni-mentor"
+
+# The alumni table and the home page's "Alumni" count. A lab B.S. alum now in
+# the M.S. or Ph.D. program is both an alum and a current researcher, as on the
+# team page.
+alumni: "role: (ms-alumni|^alumni$|phd-alumni)"

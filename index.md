@@ -20,14 +20,40 @@
   flip=true
 %}
 
+{% comment %}
+  Head-counts are worked out from _members/ on every build, with the very
+  filters team/index.md lists its sections by (_data/roster.yaml), so they
+  always equal what the team page shows. Current researchers are the Lab PI,
+  PhD, Masters and Undergraduate sections, each person once; alumni are the
+  Alumni section. A lab B.S. alum now in a graduate program is in both.
+{% endcomment %}
+{% assign roster = site.data.roster %}
+{% assign roster_pi = site.members | data_filter: roster.pi %}
+{% assign roster_phd = site.members | data_filter: roster.phd %}
+{% assign roster_ms = site.members | data_filter: roster.ms %}
+{% assign roster_undergrad = site.members | data_filter: roster.undergrad %}
+{% assign roster_capstone = site.members | data_filter: roster.capstone %}
+{% assign roster_current = roster_pi
+  | concat: roster_phd
+  | concat: roster_ms
+  | concat: roster_undergrad
+  | concat: roster_capstone
+  | uniq
+%}
+{% assign roster_alumni = site.members | data_filter: roster.alumni %}
+
 <div class="stats-banner">
   <div class="stat">
     <span class="stat-number">100+</span>
     <span class="stat-label">Publications</span>
   </div>
   <div class="stat">
-    <span class="stat-number">12+</span>
-    <span class="stat-label">Researchers</span>
+    <span class="stat-number">{{ roster_current.size }}</span>
+    <span class="stat-label">Current Researchers</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">{{ roster_alumni.size }}</span>
+    <span class="stat-label">Alumni</span>
   </div>
   <div class="stat">
     <span class="stat-number">13</span>

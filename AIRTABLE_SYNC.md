@@ -261,6 +261,28 @@ rather than a defect:
   bio corroborates it, so this pass did not assert it. The field cannot be used
   as an alumni signal until the two agree.
 
+### Found 2026-12-03, when the home page head-counts went live
+
+The home page's stats banner now counts **Current Researchers** and **Alumni**
+from the team page's own sections (`_data/roster.yaml`), so a role tag here now
+moves a published number. At the time it went live the site read 54 current
+researchers and 37 alumni, and a cross-check against Airtable's *Lab Status*
+agreed on every record but these:
+
+- **`joshua-joseph`** — Airtable: Lab Status `Active`, level `Graduate`,
+  Alumni Type `BS Alum`. Site: `role: alumni` only, so he counts as an alum
+  and not as a current researcher. If he is in the graduate program he wants
+  `role: [ms, alumni]`, like the six above. Not changed: it is the PI's call,
+  and his company conflict in §1 suggests he may have left.
+- **`michael-wong`** — an Airtable record (created 2026-10-08) with Lab Status
+  `Unknown` and no page on the site. Counted nowhere until a status is set.
+- `andrea-borowczak` is Active faculty but `role: Collaborator`, so she is in
+  no team-page section and in neither count (already noted in §4).
+
+The remaining gap between Airtable's 59 `Active` and the site's 54 is the
+three `Active` alumni mentors (`alicia-thoney`, `calvin-vanwormer`,
+`cory-brynds`), whom the site counts as alumni.
+
 ## 4. Site-only problems, unrelated to Airtable
 
 ### Portrait paths — three ways an image silently does not render
@@ -373,6 +395,7 @@ Inactive`. There are 16 hidden files; 15 have an Airtable record and every one
 of those is `Inactive`. The sixteenth, `_andey-robins`, has no record in the
 base at all — he predates it.
 
-Building: the repo pins `jekyll ~> 4.3`, which crashes on Ruby 3.3 (`undefined
-method '[]' for nil` out of `logger`). CI uses Ruby 3.1 and so should any local
-build — `PATH="/opt/rbenv/versions/3.1.6/bin:$PATH" bundle exec jekyll build`.
+Building: `.ruby-version` now pins Ruby 3.3, and `Gemfile.lock` only resolves
+there (on 3.1, `bundle install` silently downgrades a dozen gems and rewrites
+the lockfile) — `PATH="/opt/rbenv/versions/3.3.6/bin:$PATH" bundle exec jekyll
+build`. Checked 2026-12-03.

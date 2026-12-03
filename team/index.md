@@ -16,13 +16,13 @@ Our team includes undergraduates through postdoctoral scholars — all gaining h
 {% capture lab_pi %}
 ## Lab PI
 
-{% include list.html data="members" component="portrait" filters="role: PI" group_years=false %}
+{% include list.html data="members" component="portrait" filters=site.data.roster.pi group_years=false %}
 {% endcapture %}
 
 {% capture alumni_mentors %}
 ## Alumni Mentors
 
-{% include list.html data="members" component="portrait" filters="role: alumni-mentor" group_years=false %}
+{% include list.html data="members" component="portrait" filters=site.data.roster.alumni_mentor group_years=false %}
 {% endcapture %}
 
 {% include cols.html col1=lab_pi col2=alumni_mentors %}
@@ -31,27 +31,27 @@ Our team includes undergraduates through postdoctoral scholars — all gaining h
 {% include section.html %}
 ## PhD Student Researchers
 
-{% include list.html data="members" component="portrait" filters="role: ^phd$" display_mode="student" group_years=false %}
+{% include list.html data="members" component="portrait" filters=site.data.roster.phd display_mode="student" group_years=false %}
 
 {% include section.html %}
 ## Masters Student Researchers
 
-{% include list.html data="members" component="portrait" filters="role: ^ms$" display_mode="student" group_years=false %}
+{% include list.html data="members" component="portrait" filters=site.data.roster.ms display_mode="student" group_years=false %}
 
 {% include section.html %}
 ## Undergraduate Students
 
-{% include list.html data="members" component="portrait" filters="role: undergrad" display_mode="student" group_years=false %}
+{% include list.html data="members" component="portrait" filters=site.data.roster.undergrad display_mode="student" group_years=false %}
 
 
-{% include list.html data="members" component="portrait" filters="role: capstone-senior " display_mode="student" group_years=false %}
+{% include list.html data="members" component="portrait" filters=site.data.roster.capstone display_mode="student" group_years=false %}
 
 {% include section.html %}
 ## Alumni
 
 Every degree our alumni earned while with the lab, with the major, the year it was awarded, any sponsor or scholar designation they held, and where they went first. Sort by any column (shift-click to sort by several), narrow the list with the filters, or switch back to the portrait cards.
 
-{% include alumni-view.html filters="role: (ms-alumni|^alumni$|phd-alumni)" %}
+{% include alumni-view.html filters=site.data.roster.alumni %}
 
 {% include section.html %}
 
