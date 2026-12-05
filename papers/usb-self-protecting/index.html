@@ -91,21 +91,22 @@
 
 <link rel="alternate" type="application/rss+xml" href="https://thedracolab.com/feed.xml">
 
-  <!-- Google Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&amp;family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  
 
-<!-- Font Awesome icons (load asynchronously due to size) -->
+<link rel="preload" href="/assets/lib/fonts/exo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/lib/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/assets/lib/fonts/fonts.css" rel="stylesheet">
 
-<link href="https://use.fontawesome.com/releases/v6.5.0/css/all.css" rel="stylesheet" media="none" onload="this.removeAttribute('media'); this.onload = null;">
+<!-- Font Awesome Free 6.5.0 icons (loaded asynchronously due to size) -->
+
+<link href="/assets/lib/fontawesome/css/all.min.css" rel="stylesheet" media="none" onload="this.removeAttribute('media'); this.onload = null;">
 <noscript>
-  <link href="https://use.fontawesome.com/releases/v6.5.0/css/all.css" rel="stylesheet">
+  <link href="/assets/lib/fontawesome/css/all.min.css" rel="stylesheet">
 </noscript>
 
-  <!-- third party styles -->
-<!-- https://stylishthemes.github.io/Syntax-Themes/pygments/ -->
-<link href="https://cdn.jsdelivr.net/gh/StylishThemes/Syntax-Themes/pygments/css-github/pygments-tomorrow-night-eighties.css" rel="stylesheet">
+  <!-- code highlighting theme, served from the site itself (assets/lib/css);
+     from https://github.com/StylishThemes/Syntax-Themes, pygments/css-github -->
+<link href="/assets/lib/css/pygments-tomorrow-night-eighties.css" rel="stylesheet">
 
 <!-- include all sass in styles folder -->
 
@@ -323,10 +324,11 @@
 
 
 
-  <!-- third party scripts -->
-<script src="https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js" defer crossorigin="anonymous"></script>
-<script src="https://unpkg.com/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js" defer crossorigin="anonymous"></script>
-<script src="https://unpkg.com/mark.js@8.11.1/dist/mark.min.js" defer crossorigin="anonymous"></script>
+  <!-- third-party libraries, served from the site itself (assets/lib/js):
+     @popperjs/core 2.11.8, tippy.js 6.3.7, mark.js 8.11.1, from npm -->
+<script src="/assets/lib/js/popper.min.js" defer></script>
+<script src="/assets/lib/js/tippy-bundle.umd.min.js" defer></script>
+<script src="/assets/lib/js/mark.min.js" defer></script>
 
 <!-- include all js in scripts folder -->
 
@@ -348,7 +350,6 @@
   <script src="/_scripts/tooltip.js"></script>
 
 
-<script>MathJax={"tex":{"inlineMath":[["$","$"],["\\(","\\)"]],"displayMath":[["$$","$$"],["\\[","\\]"]]},"svg":{"fontCache":"global"}}</script><script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 
   <body>
@@ -852,7 +853,7 @@
   
 
   <section class="background" data-size="page">
-    <link rel="stylesheet" href="/papers/kit/paper-kit.css?v=1796489155">
+    <link rel="stylesheet" href="/papers/kit/paper-kit.css?v=1796490162">
 
   <link rel="stylesheet" href="/papers/usb-self-protecting/widget.css">
 

@@ -115,21 +115,22 @@
 
 <link rel="alternate" type="application/rss+xml" href="https://thedracolab.com/feed.xml">
 
-  <!-- Google Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&amp;family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  
 
-<!-- Font Awesome icons (load asynchronously due to size) -->
+<link rel="preload" href="/assets/lib/fonts/exo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/lib/fonts/orbitron-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/assets/lib/fonts/fonts.css" rel="stylesheet">
 
-<link href="https://use.fontawesome.com/releases/v6.5.0/css/all.css" rel="stylesheet" media="none" onload="this.removeAttribute('media'); this.onload = null;">
+<!-- Font Awesome Free 6.5.0 icons (loaded asynchronously due to size) -->
+
+<link href="/assets/lib/fontawesome/css/all.min.css" rel="stylesheet" media="none" onload="this.removeAttribute('media'); this.onload = null;">
 <noscript>
-  <link href="https://use.fontawesome.com/releases/v6.5.0/css/all.css" rel="stylesheet">
+  <link href="/assets/lib/fontawesome/css/all.min.css" rel="stylesheet">
 </noscript>
 
-  <!-- third party styles -->
-<!-- https://stylishthemes.github.io/Syntax-Themes/pygments/ -->
-<link href="https://cdn.jsdelivr.net/gh/StylishThemes/Syntax-Themes/pygments/css-github/pygments-tomorrow-night-eighties.css" rel="stylesheet">
+  <!-- code highlighting theme, served from the site itself (assets/lib/css);
+     from https://github.com/StylishThemes/Syntax-Themes, pygments/css-github -->
+<link href="/assets/lib/css/pygments-tomorrow-night-eighties.css" rel="stylesheet">
 
 <!-- include all sass in styles folder -->
 
@@ -405,10 +406,11 @@
 
 
 
-  <!-- third party scripts -->
-<script src="https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js" defer crossorigin="anonymous"></script>
-<script src="https://unpkg.com/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js" defer crossorigin="anonymous"></script>
-<script src="https://unpkg.com/mark.js@8.11.1/dist/mark.min.js" defer crossorigin="anonymous"></script>
+  <!-- third-party libraries, served from the site itself (assets/lib/js):
+     @popperjs/core 2.11.8, tippy.js 6.3.7, mark.js 8.11.1, from npm -->
+<script src="/assets/lib/js/popper.min.js" defer></script>
+<script src="/assets/lib/js/tippy-bundle.umd.min.js" defer></script>
+<script src="/assets/lib/js/mark.min.js" defer></script>
 
 <!-- include all js in scripts folder -->
 
@@ -2722,7 +2724,7 @@
       
         <source type="image/webp" srcset="/images/thumbs/evan-eichholz-400.webp 1x, /images/thumbs/evan-eichholz-800.webp 2x"></source>
       
-      <img src="/images/people/evan-eichholz.png" class="portrait-image" alt="member portrait" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;">
+      <img src="/images/people/evan-eichholz.jpg" class="portrait-image" alt="member portrait" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;">
     </picture>
 
     
@@ -3926,7 +3928,7 @@
   </div>
 
   <div class="alumni-panel" data-panel="table">
-    <table class="alumni-table" data-group="level" data-sort="level:asc,year:desc">
+    <table class="alumni-table" data-group="level" data-sort="level:desc,year:desc">
 <thead>
 <tr>
 <th scope="col" class="alumni-th-photo"><span class="sr-only">Headshot</span></th>
@@ -3941,6 +3943,105 @@
 </tr>
 </thead>
 <tbody>
+<tr data-first="Alicia" data-last="Thoney" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="AMD Scholar, Arctic Wolf Networks" data-company="AMD">
+<td class="alumni-td-photo"><a href="/members/alicia-thoney.html" class="alumni-avatar" aria-label="Alicia Thoney"><picture><source type="image/webp" srcset="/images/thumbs/alicia-thoney-400.webp 1x, /images/thumbs/alicia-thoney-800.webp 2x"></source><img src="/images/people/alicia-thoney.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
+<td><a href="/members/alicia-thoney.html">Alicia</a></td>
+<td><a href="/members/alicia-thoney.html">Thoney</a></td>
+<td>Computer Engineering</td>
+<td>M.S.</td>
+<td>2026</td>
+<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
+<td>AMD Scholar, Arctic Wolf Networks</td>
+<td>AMD</td>
+</tr>
+<tr data-first="Calvin" data-last="VanWormer" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="UCF, Leidos" data-company="">
+<td class="alumni-td-photo"><a href="/members/calvin-vanwormer.html" class="alumni-avatar" aria-label="Calvin VanWormer"><picture><source type="image/webp" srcset="/images/thumbs/calvin-vanwormer-400.webp 1x, /images/thumbs/calvin-vanwormer-800.webp 2x"></source><img src="/images/people/calvin-vanwormer.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
+<td><a href="/members/calvin-vanwormer.html">Calvin</a></td>
+<td><a href="/members/calvin-vanwormer.html">VanWormer</a></td>
+<td>Computer Engineering</td>
+<td>M.S.</td>
+<td>2026</td>
+<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
+<td>UCF, Leidos</td>
+<td><span class="alumni-empty">—</span></td>
+</tr>
+<tr data-first="Cade" data-last="Chretien" data-major="Cyber Security and Privacy" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="UCF" data-company="">
+<td class="alumni-td-photo"><a href="/members/cade-chretien.html" class="alumni-avatar" aria-label="Cade Chretien"><picture><source type="image/webp" srcset="/images/thumbs/cade-chretien-400.webp 1x, /images/thumbs/cade-chretien-800.webp 2x"></source><img src="/images/people/cade-chretien.png" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
+<td><a href="/members/cade-chretien.html">Cade</a></td>
+<td><a href="/members/cade-chretien.html">Chretien</a></td>
+<td>Cyber Security and Privacy</td>
+<td>M.S.</td>
+<td>2026</td>
+<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
+<td>UCF</td>
+<td><span class="alumni-empty">—</span></td>
+</tr>
+<tr data-first="Cory" data-last="Brynds" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="AMD Scholar" data-company="AMD">
+<td class="alumni-td-photo"><a href="/members/cory-brynds.html" class="alumni-avatar" aria-label="Cory Brynds"><picture><source type="image/webp" srcset="/images/thumbs/cory-brynds-400.webp 1x, /images/thumbs/cory-brynds-800.webp 2x"></source><img src="/images/people/cory-brynds.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
+<td><a href="/members/cory-brynds.html">Cory</a></td>
+<td><a href="/members/cory-brynds.html">Brynds</a></td>
+<td>Computer Engineering</td>
+<td>M.S.</td>
+<td>2026</td>
+<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
+<td>AMD Scholar</td>
+<td>AMD</td>
+</tr>
+<tr data-first="Marcus" data-last="Simmonds" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="UCF, IBM, GEM Fellowship" data-company="">
+<td class="alumni-td-photo"><a href="/members/marcus-simmonds.html" class="alumni-avatar" aria-label="Marcus Simmonds"><picture><source type="image/webp" srcset="/images/thumbs/marcus-simmonds-400.webp 1x, /images/thumbs/marcus-simmonds-800.webp 2x"></source><img src="/images/people/marcus-simmonds.png" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
+<td><a href="/members/marcus-simmonds.html">Marcus</a></td>
+<td><a href="/members/marcus-simmonds.html">Simmonds</a></td>
+<td>Computer Engineering</td>
+<td>M.S.</td>
+<td>2026</td>
+<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
+<td>UCF, IBM, GEM Fellowship</td>
+<td><span class="alumni-empty">—</span></td>
+</tr>
+<tr data-first="Sagar Srujan" data-last="Somepalli" data-major="Computer Science" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="UCF" data-company="">
+<td class="alumni-td-photo"><a href="/members/sagar-srujan-somepalli.html" class="alumni-avatar" aria-label="Sagar Srujan Somepalli"><picture><source type="image/webp" srcset="/images/thumbs/sagar-srujan-somepalli-400.webp 1x, /images/thumbs/sagar-srujan-somepalli-800.webp 2x"></source><img src="/images/people/sagar-srujan-somepalli.jpeg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
+<td><a href="/members/sagar-srujan-somepalli.html">Sagar Srujan</a></td>
+<td><a href="/members/sagar-srujan-somepalli.html">Somepalli</a></td>
+<td>Computer Science</td>
+<td>M.S.</td>
+<td>2026</td>
+<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
+<td>UCF</td>
+<td><span class="alumni-empty">—</span></td>
+</tr>
+<tr data-first="Jarett" data-last="Artman" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2025" data-institution="University of Central Florida" data-sponsor="UCF" data-company="">
+<td class="alumni-td-photo"><a href="/members/jarett-artman.html" class="alumni-avatar" aria-label="Jarett Artman"><picture><source type="image/webp" srcset="/images/thumbs/jarett-artman-400.webp 1x, /images/thumbs/jarett-artman-800.webp 2x"></source><img src="/images/people/jarett-artman.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
+<td><a href="/members/jarett-artman.html">Jarett</a></td>
+<td><a href="/members/jarett-artman.html">Artman</a></td>
+<td>Computer Engineering</td>
+<td>M.S.</td>
+<td>2025</td>
+<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
+<td>UCF</td>
+<td><span class="alumni-empty">—</span></td>
+</tr>
+<tr data-first="Jenna" data-last="Goodrich" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2025" data-institution="University of Central Florida" data-sponsor="UCF" data-company="">
+<td class="alumni-td-photo"><a href="/members/jenna-goodrich.html" class="alumni-avatar" aria-label="Jenna Goodrich"><picture><source type="image/webp" srcset="/images/thumbs/jenna-goodrich-hd-400.webp 1x, /images/thumbs/jenna-goodrich-hd-800.webp 2x"></source><img src="/images/people/jenna-goodrich-hd.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
+<td><a href="/members/jenna-goodrich.html">Jenna</a></td>
+<td><a href="/members/jenna-goodrich.html">Goodrich</a></td>
+<td>Computer Engineering</td>
+<td>M.S.</td>
+<td>2025</td>
+<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
+<td>UCF</td>
+<td><span class="alumni-empty">—</span></td>
+</tr>
+<tr data-first="Victoria" data-last="Moreno" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2025" data-institution="University of Central Florida" data-sponsor="UCF" data-company="Bloomberg">
+<td class="alumni-td-photo"><a href="/members/victoria-moreno.html" class="alumni-avatar" aria-label="Victoria Moreno"><picture><source type="image/webp" srcset="/images/thumbs/victoria-moreno-400.webp 1x, /images/thumbs/victoria-moreno-800.webp 2x"></source><img src="/images/people/victoria-moreno.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
+<td><a href="/members/victoria-moreno.html">Victoria</a></td>
+<td><a href="/members/victoria-moreno.html">Moreno</a></td>
+<td>Computer Engineering</td>
+<td>M.S.</td>
+<td>2025</td>
+<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
+<td>UCF</td>
+<td>Bloomberg</td>
+</tr>
 <tr data-first="Alyssa" data-last="Pinnock" data-major="Computer Engineering" data-level="B.S." data-level-rank="1" data-year="2026" data-institution="University of Central Florida" data-sponsor="UCF" data-company="">
 <td class="alumni-td-photo"><a href="/members/alyssa-pinnock.html" class="alumni-avatar" aria-label="Alyssa Pinnock"><picture><source type="image/webp" srcset="/images/thumbs/alyssa-pinnock-400.webp 1x, /images/thumbs/alyssa-pinnock-800.webp 2x"></source><img src="/images/people/alyssa-pinnock.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
 <td><a href="/members/alyssa-pinnock.html">Alyssa</a></td>
@@ -4292,105 +4393,6 @@
 <td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
 <td>Arctic Wolf Networks</td>
 <td><span class="alumni-empty">—</span></td>
-</tr>
-<tr data-first="Alicia" data-last="Thoney" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="AMD Scholar, Arctic Wolf Networks" data-company="AMD">
-<td class="alumni-td-photo"><a href="/members/alicia-thoney.html" class="alumni-avatar" aria-label="Alicia Thoney"><picture><source type="image/webp" srcset="/images/thumbs/alicia-thoney-400.webp 1x, /images/thumbs/alicia-thoney-800.webp 2x"></source><img src="/images/people/alicia-thoney.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
-<td><a href="/members/alicia-thoney.html">Alicia</a></td>
-<td><a href="/members/alicia-thoney.html">Thoney</a></td>
-<td>Computer Engineering</td>
-<td>M.S.</td>
-<td>2026</td>
-<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
-<td>AMD Scholar, Arctic Wolf Networks</td>
-<td>AMD</td>
-</tr>
-<tr data-first="Calvin" data-last="VanWormer" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="UCF, Leidos" data-company="">
-<td class="alumni-td-photo"><a href="/members/calvin-vanwormer.html" class="alumni-avatar" aria-label="Calvin VanWormer"><picture><source type="image/webp" srcset="/images/thumbs/calvin-vanwormer-400.webp 1x, /images/thumbs/calvin-vanwormer-800.webp 2x"></source><img src="/images/people/calvin-vanwormer.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
-<td><a href="/members/calvin-vanwormer.html">Calvin</a></td>
-<td><a href="/members/calvin-vanwormer.html">VanWormer</a></td>
-<td>Computer Engineering</td>
-<td>M.S.</td>
-<td>2026</td>
-<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
-<td>UCF, Leidos</td>
-<td><span class="alumni-empty">—</span></td>
-</tr>
-<tr data-first="Cade" data-last="Chretien" data-major="Cyber Security and Privacy" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="UCF" data-company="">
-<td class="alumni-td-photo"><a href="/members/cade-chretien.html" class="alumni-avatar" aria-label="Cade Chretien"><picture><source type="image/webp" srcset="/images/thumbs/cade-chretien-400.webp 1x, /images/thumbs/cade-chretien-800.webp 2x"></source><img src="/images/people/cade-chretien.png" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
-<td><a href="/members/cade-chretien.html">Cade</a></td>
-<td><a href="/members/cade-chretien.html">Chretien</a></td>
-<td>Cyber Security and Privacy</td>
-<td>M.S.</td>
-<td>2026</td>
-<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
-<td>UCF</td>
-<td><span class="alumni-empty">—</span></td>
-</tr>
-<tr data-first="Cory" data-last="Brynds" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="AMD Scholar" data-company="AMD">
-<td class="alumni-td-photo"><a href="/members/cory-brynds.html" class="alumni-avatar" aria-label="Cory Brynds"><picture><source type="image/webp" srcset="/images/thumbs/cory-brynds-400.webp 1x, /images/thumbs/cory-brynds-800.webp 2x"></source><img src="/images/people/cory-brynds.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
-<td><a href="/members/cory-brynds.html">Cory</a></td>
-<td><a href="/members/cory-brynds.html">Brynds</a></td>
-<td>Computer Engineering</td>
-<td>M.S.</td>
-<td>2026</td>
-<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
-<td>AMD Scholar</td>
-<td>AMD</td>
-</tr>
-<tr data-first="Marcus" data-last="Simmonds" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="UCF, IBM, GEM Fellowship" data-company="">
-<td class="alumni-td-photo"><a href="/members/marcus-simmonds.html" class="alumni-avatar" aria-label="Marcus Simmonds"><picture><source type="image/webp" srcset="/images/thumbs/marcus-simmonds-400.webp 1x, /images/thumbs/marcus-simmonds-800.webp 2x"></source><img src="/images/people/marcus-simmonds.png" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
-<td><a href="/members/marcus-simmonds.html">Marcus</a></td>
-<td><a href="/members/marcus-simmonds.html">Simmonds</a></td>
-<td>Computer Engineering</td>
-<td>M.S.</td>
-<td>2026</td>
-<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
-<td>UCF, IBM, GEM Fellowship</td>
-<td><span class="alumni-empty">—</span></td>
-</tr>
-<tr data-first="Sagar Srujan" data-last="Somepalli" data-major="Computer Science" data-level="M.S." data-level-rank="2" data-year="2026" data-institution="University of Central Florida" data-sponsor="UCF" data-company="">
-<td class="alumni-td-photo"><a href="/members/sagar-srujan-somepalli.html" class="alumni-avatar" aria-label="Sagar Srujan Somepalli"><picture><source type="image/webp" srcset="/images/thumbs/sagar-srujan-somepalli-400.webp 1x, /images/thumbs/sagar-srujan-somepalli-800.webp 2x"></source><img src="/images/people/sagar-srujan-somepalli.jpeg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
-<td><a href="/members/sagar-srujan-somepalli.html">Sagar Srujan</a></td>
-<td><a href="/members/sagar-srujan-somepalli.html">Somepalli</a></td>
-<td>Computer Science</td>
-<td>M.S.</td>
-<td>2026</td>
-<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
-<td>UCF</td>
-<td><span class="alumni-empty">—</span></td>
-</tr>
-<tr data-first="Jarett" data-last="Artman" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2025" data-institution="University of Central Florida" data-sponsor="UCF" data-company="">
-<td class="alumni-td-photo"><a href="/members/jarett-artman.html" class="alumni-avatar" aria-label="Jarett Artman"><picture><source type="image/webp" srcset="/images/thumbs/jarett-artman-400.webp 1x, /images/thumbs/jarett-artman-800.webp 2x"></source><img src="/images/people/jarett-artman.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
-<td><a href="/members/jarett-artman.html">Jarett</a></td>
-<td><a href="/members/jarett-artman.html">Artman</a></td>
-<td>Computer Engineering</td>
-<td>M.S.</td>
-<td>2025</td>
-<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
-<td>UCF</td>
-<td><span class="alumni-empty">—</span></td>
-</tr>
-<tr data-first="Jenna" data-last="Goodrich" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2025" data-institution="University of Central Florida" data-sponsor="UCF" data-company="">
-<td class="alumni-td-photo"><a href="/members/jenna-goodrich.html" class="alumni-avatar" aria-label="Jenna Goodrich"><picture><source type="image/webp" srcset="/images/thumbs/jenna-goodrich-hd-400.webp 1x, /images/thumbs/jenna-goodrich-hd-800.webp 2x"></source><img src="/images/people/jenna-goodrich-hd.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
-<td><a href="/members/jenna-goodrich.html">Jenna</a></td>
-<td><a href="/members/jenna-goodrich.html">Goodrich</a></td>
-<td>Computer Engineering</td>
-<td>M.S.</td>
-<td>2025</td>
-<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
-<td>UCF</td>
-<td><span class="alumni-empty">—</span></td>
-</tr>
-<tr data-first="Victoria" data-last="Moreno" data-major="Computer Engineering" data-level="M.S." data-level-rank="2" data-year="2025" data-institution="University of Central Florida" data-sponsor="UCF" data-company="Bloomberg">
-<td class="alumni-td-photo"><a href="/members/victoria-moreno.html" class="alumni-avatar" aria-label="Victoria Moreno"><picture><source type="image/webp" srcset="/images/thumbs/victoria-moreno-400.webp 1x, /images/thumbs/victoria-moreno-800.webp 2x"></source><img src="/images/people/victoria-moreno.jpg" class="alumni-avatar-image" alt="" loading="lazy" decoding="async" onerror="this.src = '/images/fallback.svg'; this.onerror = null;"></picture></a></td>
-<td><a href="/members/victoria-moreno.html">Victoria</a></td>
-<td><a href="/members/victoria-moreno.html">Moreno</a></td>
-<td>Computer Engineering</td>
-<td>M.S.</td>
-<td>2025</td>
-<td><abbr class="alumni-institution" title="University of Central Florida">UCF</abbr></td>
-<td>UCF</td>
-<td>Bloomberg</td>
 </tr>
 </tbody>
 </table>

@@ -11,12 +11,17 @@
   margin: 20px;
   width: 175px;
   max-width: calc(100% - 20px - 20px);
+  vertical-align: top;
   text-decoration: none;
   transition: transform var(--transition);
 }
 
 .portrait:hover {
   transform: translateY(-3px);
+}
+
+.portrait picture {
+  display: contents;
 }
 
 .portrait[data-style=small] {
@@ -63,6 +68,12 @@
   box-shadow: var(--shadow);
   border: 2px solid var(--light-gray);
   transition: border-color var(--transition);
+}
+
+.portrait-image[src$="fallback.svg"] {
+  object-fit: contain;
+  padding: 14%;
+  background: var(--background-alt);
 }
 
 .portrait:hover .portrait-image {

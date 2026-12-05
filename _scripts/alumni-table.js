@@ -11,9 +11,10 @@
     first: { label: "First", type: "text" },
     last: { label: "Last", type: "text" },
     major: { label: "Major", type: "text" },
-    // levels sort by their academic rank, not alphabetically, so B.S. comes
-    // before M.S. comes before Ph.D. — data-level-rank carries that rank
-    level: { label: "Level", type: "rank", rankAttr: "levelRank" },
+    // levels sort by their academic rank, not alphabetically —
+    // data-level-rank carries it (B.S. 1, M.S. 2, Ph.D. 3) — and run highest
+    // first, so graduate alumni list above undergraduate ones
+    level: { label: "Level", type: "rank", rankAttr: "levelRank", firstDir: "desc" },
     // years read best newest-first, so that's the direction a click or a
     // group-by promotion starts from
     year: { label: "Year", type: "number", firstDir: "desc" },
