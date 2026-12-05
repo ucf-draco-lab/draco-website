@@ -14,12 +14,26 @@
   margin: 20px;
   width: 175px;
   max-width: calc(100% - 20px - 20px);
+  // cards sit side by side as inline boxes; align them by their top edge,
+  // not the text baseline, which a card's image can move (a fallback SVG
+  // put one a full portrait-height out of line with the rest of its row)
+  vertical-align: top;
   text-decoration: none;
   transition: transform var(--transition);
 }
 
 .portrait:hover {
   transform: translateY(-3px);
+}
+
+// The thumbnail <picture> wraps the <img>. Left as a box it becomes the flex
+// item, and in this centered column it shrinks to its content, so the image's
+// width: 100% resolves against the image's own intrinsic size: a portrait
+// narrower than the slot (or a 2x thumbnail that could not be upscaled)
+// renders small, and the fallback SVG, which has no intrinsic width at all,
+// collapses to a dot. Removing the box makes the <img> the flex item again.
+.portrait picture {
+  display: contents;
 }
 
 .portrait[data-style="small"] {
@@ -66,6 +80,15 @@
   box-shadow: var(--shadow);
   border: 2px solid var(--light-gray);
   transition: border-color var(--transition);
+}
+
+// no photo yet: fallback.html swaps in the lab logo, which is taller than it
+// is wide and has its wordmark along the bottom; show all of it inside the
+// circle instead of cropping it like a photo
+.portrait-image[src$="fallback.svg"] {
+  object-fit: contain;
+  padding: 14%;
+  background: var(--background-alt);
 }
 
 .portrait:hover .portrait-image {
