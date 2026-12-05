@@ -5,6 +5,7 @@ role: ms-alumni
 date: 2025-05-01
 degrees:
   - level: M.S.
+    major: Computer Engineering
     year: 2025
     institution: ucf
 sponsors: [ucf]

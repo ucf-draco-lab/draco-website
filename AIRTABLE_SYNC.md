@@ -23,11 +23,21 @@ below, and no headshot or bio has changed in Airtable since the last pass.
   Level `Alumni`, Alumni Type `MS Alum` — the coding the other M.S. alumni
   carry. No B.S. row: his 2025 UCF B.S. predates his joining the lab (record
   created 2026-07), and the alumni table lists degrees earned while with the
-  lab. The home page now reads 53 current researchers and 38 alumni.
+  lab. With the two members added below, the home page now reads 55 current
+  researchers and 38 alumni.
 - **`nicole-baez-espinosa`'s display name** was `Nicole BaezEspinosa`; Airtable
   has the surname as `Baez Espinosa`. Fixed.
-- **`divyesh-narra` is new** (created 2026-12-04) with Lab Status `Unknown`,
-  like `michael-wong` before him. Neither is published until a status is set.
+- **`divyesh-narra` and `michael-wong` added**, as undergraduates. Michael's
+  record went to `Active` in Airtable that afternoon. Divyesh's was still
+  `Unknown`; the PI wanted him on the site, so his Lab Status was set to
+  `Active` in Airtable to match. Both pages carry the member's own headshot and
+  *Biography* text: Divyesh's with the front matter he pasted into the field
+  dropped and two sentence fragments repaired (noted in his page's front
+  matter), and Michael's photo cropped square around him from a wider group
+  shot.
+- **`jarett-artman` and `jenna-goodrich` M.S. majors set to Computer
+  Engineering**, at the PI's word, on the site's degree rows and in Airtable's
+  *Masters Major* (both were blank).
 - **`joshua-joseph` is unchanged** — still `Active` / `Graduate` in Airtable
   and alumni-only on the site (see §3). Left for the PI.
 - **Preferred names are not applied.** Airtable's *Preferred Name* differs from
@@ -163,10 +173,11 @@ which closes most of what this section used to list. They did not render on
 arrival: no member page referenced any of them. Three separate causes, all
 fixed in the commit that revises this file — see "Portrait paths" in §4.
 
-Airtable still serves attachments from `v5.airtableusercontent.com`, which this
-environment's network policy refuses (`403` on `CONNECT`, re-tested
-2026-10-06), so a session configured like this one still cannot pull one
-itself.
+Airtable serves attachments from `v5.airtableusercontent.com`, which the
+Default cloud environment's network policy refuses (`403` on `CONNECT`). Since
+2026-12-05 there is a personal `draco-website` cloud environment that allows
+it (and `thedracolab.com`), so a session started on that environment can pull
+headshots straight from Airtable; the two added that day were.
 
 ### 0.1 Rendering the fallback portrait right now
 
@@ -265,7 +276,8 @@ most of these; what is left:
 - **No undergraduate major** — `aaron-lingerfelt`, `lana-perkins`,
   `luckner-ablard`, `malia-rojas`, `sheridan-sloan`, `yvan-pierre`. Their
   alumni-table Major cell is an em dash. Unchanged.
-- **No master's major** — `jarett-artman`, `jenna-goodrich`. Unchanged.
+- **No master's major** — `jarett-artman`, `jenna-goodrich`. Resolved
+  2026-12-05: both Computer Engineering, per the PI.
 - **`aaditya--patel`'s undergraduate major is the choice `Other`**, so his stub
   claims no major.
 - **No *Alumni Type*** — `cory-brynds` (bio says B.S. CpE UCF 2025 *and* M.S.)
@@ -320,6 +332,7 @@ agreed on every record but these:
   and his company conflict in §1 suggests he may have left.
 - **`michael-wong`** — an Airtable record (created 2026-10-08) with Lab Status
   `Unknown` and no page on the site. Counted nowhere until a status is set.
+  Resolved 2026-12-05: `Active`, and published.
 - `andrea-borowczak` is Active faculty but `role: Collaborator`, so she is in
   no team-page section and in neither count (already noted in §4).
 

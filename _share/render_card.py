@@ -10,9 +10,11 @@ share-card.json with the same Liquid that fills the home page's stats banner
     bundle exec jekyll build
     python _share/render_card.py _site/share-card.json _site/images/share.png
 
-CI does exactly that after every build (build-site.yaml, build-preview.yaml),
-so the deployed card is always current. The copy committed at
-images/share.png is only what a local build serves; refresh it with
+CI does exactly that after every build, so the deployed card is always
+current: jekyll.yml, which publishes the live site (on each push to main and
+daily), plus build-site.yaml (the gh-pages branch) and build-preview.yaml.
+The copy committed at images/share.png is only what a local build serves;
+refresh it with
 
     python _share/render_card.py _site/share-card.json images/share.png
 
