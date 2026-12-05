@@ -1,9 +1,10 @@
 # Which members each part of the team roster holds.
 #
-# team/index.md lists its sections with these filters, and the stats banner on
-# the home page (index.md) counts with the same ones, so the head-counts there
-# are always exactly the people a visitor can count on the team page. Change a
-# section's membership here and both pages follow on the next build.
+# team/index.md lists its sections with these filters, and the head-counts on
+# the home page's stats banner and on the social-sharing card count with the
+# same ones (_includes/lab-stats.html), so those numbers are always exactly the
+# people a visitor can count on the team page. Change a section's membership
+# here and all three follow on the next build.
 #
 # Each value is a data_filter string, "field: regex" (see _plugins/misc.rb).
 # When a member's role is a list, the regex matches if any one entry does, so

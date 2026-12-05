@@ -1,0 +1,22 @@
+---
+# The numbers the social-sharing card (images/share.png) is drawn from.
+# _share/render_card.py reads this file out of the built site, so the card
+# always shows what the site itself shows. See _includes/lab-stats.html.
+layout: null
+sitemap: false
+permalink: /share-card.json
+---
+{% capture lab_stats_output %}{% include lab-stats.html %}{% endcapture -%}
+{
+  "version": {{ lab_card_version | jsonify }},
+  "students": {{ lab_students.size }},
+  "current_students": {{ lab_current_students.size }},
+  "current_researchers": {{ lab_current.size }},
+  "alumni": {{ lab_alumni.size }},
+  "publications": {{ lab_pubs.size }},
+  "funding": {{ lab_funding | jsonify }},
+  "title": {{ site.title | jsonify }},
+  "subtitle": {{ site.subtitle | jsonify }},
+  "tagline": "Securing Systems. From Silicon to Swarms.",
+  "host": {{ site.url | remove: "https://" | remove: "http://" | jsonify }}
+}

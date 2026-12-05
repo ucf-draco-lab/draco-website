@@ -87,6 +87,15 @@ jobs:
         run: |
           JEKYLL_ENV=production bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path || '' }}"
 
+      # Redraw the social-sharing card from the site just built, so the
+      # numbers on it are the ones the site shows. See _share/render_card.py.
+      # Never blocks a deploy: on failure the committed images/share.png ships.
+      - name: Draw social-sharing card
+        continue-on-error: true
+        run: |
+          pip install -r _share/requirements.txt
+          python _share/render_card.py _site/share-card.json _site/images/share.png
+
       # The generator degrades quietly when it cannot resize, so assert the
       # thumbnails actually exist rather than trusting a green build.
       - name: Verify portrait thumbnails were generated
