@@ -30,6 +30,11 @@
 {%- endcomment -%}
 
 {%- assign members = site.members | data_filter: include.filters -%}
+{%- comment -%}
+  Academic rank, lowest first: data-level-rank is a degree's position here.
+  Graduate alumni are listed above undergraduate ones, so rows are laid out
+  (and the script's default sort runs) highest rank first.
+{%- endcomment -%}
 {%- assign level_order = "B.S.,M.S.,Ph.D." | split: "," -%}
 
 {%- comment -%} Every distinct year of award, newest first. {%- endcomment -%}
@@ -42,7 +47,7 @@
   {%- endfor -%}
 {%- endfor -%}
 {%- assign years = years | uniq | sort | reverse -%}
-<table class="alumni-table" data-group="level" data-sort="level:asc,year:desc">
+<table class="alumni-table" data-group="level" data-sort="level:desc,year:desc">
 <thead>
 <tr>
 <th scope="col" class="alumni-th-photo"><span class="sr-only">Headshot</span></th>
@@ -57,8 +62,8 @@
 </tr>
 </thead>
 <tbody>
-{%- for level in level_order -%}
-{%- assign level_rank = forloop.index -%}
+{%- for level in level_order reversed -%}
+{%- assign level_rank = level_order.size | minus: forloop.index0 -%}
 {%- for year in years -%}
 {%- for member in members -%}
 {%- for degree in member.degrees -%}
