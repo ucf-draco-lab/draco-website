@@ -93,14 +93,25 @@ plugins:
 # "<source ...></source>&lt;/source&gt;", rendering a literal "</source>" in each
 # row. Nothing here uses its extended table syntax (rowspan/colspan/multiline);
 # ordinary markdown tables are kramdown's job and are unaffected.
+#
+# Also left out, so the site loads nothing from third parties it does not
+# have to: the processors that pull in outside resources. None was in use.
+#   mathjax-processor   injected https://polyfill.io/... and MathJax from
+#                       cdn.jsdelivr.net into any page with two "$" signs -
+#                       the funding page and every paper page with a dollar
+#                       figure - though no page has any math. polyfill.io is
+#                       the domain that served malware to the sites embedding
+#                       it after its 2024 change of ownership.
+#   mermaid-processor   renders diagrams as images from mermaid.ink
+#   plantuml-processor  renders diagrams as images from www.plantuml.com
+#   emoji-processor     turns :shortcodes: into images from GitHub's CDN
+# If math or diagrams are ever needed, self-host the library rather than
+# re-enabling these. (polyfill-processor is not related to polyfill.io: it
+# only escapes "\1." list markers in markdown, offline.)
 jekyll-spaceship:
   processors:
-    - mathjax-processor
-    - plantuml-processor
-    - mermaid-processor
     - polyfill-processor
     - media-processor
-    - emoji-processor
     - element-processor
 
 # code block syntax highlighting
