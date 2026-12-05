@@ -1,6 +1,6 @@
 ---
 name: Evan Eichholz
-image: images/people/evan-eichholz.png
+image: images/people/evan-eichholz.jpg
 role: undergrad
 sponsors: [ucf]
 links:

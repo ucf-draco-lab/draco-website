@@ -182,19 +182,28 @@ headshots straight from Airtable; the two added that day were.
 ### 0.1 Rendering the fallback portrait right now
 
 One member: **`matthew-saintilus`**. He has no image in the repo and no
-`Headshot` in Airtable either, so the photo has to be collected from him
-directly. Every other published member now resolves a real portrait, and
-thumbnail coverage is 87/88.
+`Headshot` in Airtable either (re-checked 2026-12-05), so the photo has to be
+collected from him directly. Every other published member now resolves a real
+portrait, and thumbnail coverage is 87/88.
+
+Until 2026-12-05 the fallback itself rendered as a dot: the portrait's
+`<picture>` wrapper was shrinking to its content, so `fallback.svg` (no
+intrinsic width) collapsed, and the same bug drew any portrait narrower than
+the slot at its own size (`evan-eichholz` at half size). Fixed in
+`_styles/portrait.scss`; the fallback now fills the circle with the whole lab
+logo.
 
 ### 0.2 Airtable has a newer headshot or bio than the repo
 
 `sebastian-candelaria` is resolved — the 2189×3292 `.png` landed and his page
-now points at it instead of the 800×1200 `.jpeg`. Four are still pending,
-because no upload arrived for them:
+now points at it instead of the 800×1200 `.jpeg`. `evan-eichholz` is resolved
+too (2026-12-05): his 1170×1487 Airtable headshot, pulled directly now that a
+cloud environment can reach Airtable's attachment host, cropped square and
+saved as a 1170×1170 `.jpg`. Three are still pending, because no upload
+arrived for them:
 
 | Member | Live portrait | Airtable holds |
 | --- | --- | --- |
-| `evan-eichholz` | 196×212 | 1170×1487 — the worst gap on the site |
 | `alexei-solonari` | 444×451 | 444×451 (same; only the bio may be newer) |
 | `lakshmi-ramanathan` | 456×540 | 456×540 (same; she still has no bio) |
 | `ilona-van-der-linden` | 917×1200 `.jpg` | a `.png`, filename the literal `-.png` |
@@ -223,7 +232,6 @@ most of these; what is left:
 
 | Member | Size | Note |
 | --- | --- | --- |
-| `evan-eichholz` | 196×212 | Airtable has 1170×1487 (§0.2) — the one worth chasing |
 | `andrea-borowczak` | 250×300 | no Airtable headshot (§0.3) |
 | `davi-dantas` | 306×506 | both repo copies are this size |
 | `malia-rojas` | 343×372 | best copy in the repo; no Airtable headshot |
