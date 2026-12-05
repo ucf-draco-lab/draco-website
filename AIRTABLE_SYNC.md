@@ -9,6 +9,49 @@ base itself has a hole that the site then renders as a blank. Nothing below is
 fixed silently — the fixes that *were* applied are in the commit that updates
 this file; what remains is the next pass.
 
+## 2026-12-05 roster sync
+
+A fresh pull of all 98 `Researchers` records, diffed against `_members/` on
+Lab Status, academic level, Alumni Type, name and the `headshot-bio-update`
+stamp. The base and the site agree on everyone's section except the items
+below, and no headshot or bio has changed in Airtable since the last pass.
+
+- **`cade-chretien` moved to M.S. alumni**, at the PI's request. Site:
+  `role: ms-alumni`, `date: 2026-12-01`, an M.S. Cyber Security and Privacy
+  (UCF, 2026) degree row, and his bio's enrollment sentence put in the past
+  tense. Airtable, written back: Lab Status `Lab Alumni`, Current Academic
+  Level `Alumni`, Alumni Type `MS Alum` — the coding the other M.S. alumni
+  carry. No B.S. row: his 2025 UCF B.S. predates his joining the lab (record
+  created 2026-07), and the alumni table lists degrees earned while with the
+  lab. The home page now reads 53 current researchers and 38 alumni.
+- **`nicole-baez-espinosa`'s display name** was `Nicole BaezEspinosa`; Airtable
+  has the surname as `Baez Espinosa`. Fixed.
+- **`divyesh-narra` is new** (created 2026-12-04) with Lab Status `Unknown`,
+  like `michael-wong` before him. Neither is published until a status is set.
+- **`joshua-joseph` is unchanged** — still `Active` / `Graduate` in Airtable
+  and alumni-only on the site (see §3). Left for the PI.
+- **Preferred names are not applied.** Airtable's *Preferred Name* differs from
+  the site's display name for 15 records: `aryan-tulsi` (Ary),
+  `daniel-de-armas` (Danny), `elias-narramore` (Eli), `katherine-doyle`
+  (Kate), `danielle-van` (Danny), `aidan-bowman` (AJ), `benjamin-pierre`
+  (Ben), `osmand-arburua` (Oz), `marcus-simmonds` (Marc), `robert-lee`
+  (Bobby), `matthew-wilbanks` (Tanner), and the hidden `isabella-figoni`,
+  `samuel-lane`, `shanny-may-ruiz` and `yuqing-li`. The site has always shown
+  the first name (`ilona-van-der-linden`'s `Lona` is the one exception), so
+  switching is a PI decision, not a sync.
+
+### The social-sharing card now reads these numbers too
+
+`images/share.png`, the preview image every page without its own
+`share_image` shows on LinkedIn, X, Slack and so on, is a stats card: student
+researchers (current and alumni, each counted once), publications, and funding
+awarded. Its numbers come from `_includes/lab-stats.html` — the same Liquid that
+fills the home page's stats banner — via `/share-card.json`, and CI redraws it
+from the built site on every deploy (`_share/render_card.py`). So a roster
+change here moves the card on the next build, with no one regenerating it by
+hand. The image address carries a version built from the numbers, so platforms
+re-fetch the card when it changes instead of serving a cached copy.
+
 ## What this pass changed
 
 - **Degrees now name the institution that awarded them.** See "The institution
@@ -252,8 +295,9 @@ What is left is the mirror-image question, and it is a question for the PI
 rather than a defect:
 
 - ***MS Graduation Year* is being used for expected graduation, not award.**
-  Eleven records have an MS year of 2026 or earlier while *Alumni Type* does not
-  say `MS Alum`: `cade-chretien`, `calvin-vanwormer`, `christina-till`,
+  Eleven records had an MS year of 2026 or earlier while *Alumni Type* did not
+  say `MS Alum` (`cade-chretien` has since been resolved, 2026-12-05):
+  `cade-chretien`, `calvin-vanwormer`, `christina-till`,
   `cory-brynds`, `gabriel-martin`, `ilona-van-der-linden`, `jarred-long`,
   `kyle-cahalan`, `lakshmi-katravulapalli`, `nina-tran`, `sriram-nimmala`. For
   `gabriel-martin`, `jarred-long` and `nina-tran` the year is now in the past,

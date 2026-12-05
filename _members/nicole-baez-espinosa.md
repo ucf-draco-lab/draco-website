@@ -1,5 +1,5 @@
 ---
-name: Nicole BaezEspinosa
+name: Nicole Baez Espinosa
 image: images/people/nicole-baez-espinosa.webp
 role: undergrad
 sponsors: [ucf]

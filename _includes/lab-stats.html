@@ -1,0 +1,58 @@
+{% comment %}
+  The lab's headline numbers, worked out on every build so nothing here is
+  typed in by hand. Include it, then read the lab_* variables it assigns:
+
+    lab_current      the Lab PI, PhD, Masters and Undergraduate sections of
+                     the team page, each person once
+    lab_current_students
+                     lab_current without the PI
+    lab_alumni       the team page's Alumni section
+    lab_students     every student researcher, current or alumni, each once
+                     (lab_current_students plus lab_alumni). A lab B.S. alum
+                     now in a graduate program is one student, not two.
+    lab_pubs         _data/citations.yaml without the presentations and
+                     invited talks (journals, proceedings, books and other
+                     work)
+    lab_funding      total awarded, as the funding page's "Total Awarded"
+                     ($7.7M style; _data/funding.yaml, from funding.bib)
+    lab_card_version a token that changes whenever the social-sharing card
+                     (images/share.png, drawn by _share/render_card.py) would
+                     change, so a link preview is re-fetched instead of served
+                     stale from a platform's cache
+
+  Head-counts use the very filters team/index.md lists its sections by
+  (_data/roster.yaml), so they always equal what the team page shows. The home
+  page's stats banner, share-card.json and the share card all read these, so
+  the three cannot disagree.
+{% endcomment %}
+{% assign lab_roster = site.data.roster %}
+{% assign lab_pi = site.members | data_filter: lab_roster.pi %}
+{% assign lab_phd = site.members | data_filter: lab_roster.phd %}
+{% assign lab_ms = site.members | data_filter: lab_roster.ms %}
+{% assign lab_undergrad = site.members | data_filter: lab_roster.undergrad %}
+{% assign lab_capstone = site.members | data_filter: lab_roster.capstone %}
+{% assign lab_alumni = site.members | data_filter: lab_roster.alumni %}
+{% assign lab_current = lab_pi
+  | concat: lab_phd
+  | concat: lab_ms
+  | concat: lab_undergrad
+  | concat: lab_capstone
+  | uniq
+%}
+{% assign lab_current_students = lab_phd
+  | concat: lab_ms
+  | concat: lab_undergrad
+  | concat: lab_capstone
+  | uniq
+%}
+{% assign lab_students = lab_current_students | concat: lab_alumni | uniq %}
+{% assign lab_pubs = site.data.citations
+  | where_exp: "c", "c.type != 'presentation' and c.type != 'invited'"
+%}
+{% assign lab_funding = site.data.funding.stats.total_awarded_fmt %}
+
+{% comment %} bump lab_card_design when the card's layout changes {% endcomment %}
+{% assign lab_card_design = 1 %}
+{% capture lab_card_version -%}
+  {{ lab_card_design }}-{{ lab_students.size }}-{{ lab_current_students.size }}-{{ lab_alumni.size }}-{{ lab_pubs.size }}-{{ lab_funding | slugify }}
+{%- endcapture %}

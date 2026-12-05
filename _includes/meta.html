@@ -39,14 +39,28 @@
 {% assign jpg = "images/icon.jpg" | file_exists %}
 {% assign icon = png | default: jpg | relative_url %}
 
-{% assign jpg = "images/share.jpg" | file_exists %}
-{% assign png = "images/share.png" | file_exists %}
 {% comment %}
   crawlers only follow absolute image addresses; a page can set its own card
-  with share_image (and share_image_alt)
+  with share_image (and share_image_alt). Every other page shares the lab's
+  stats card, images/share.png, which CI redraws from the built site on every
+  deploy (_share/render_card.py). Its address carries a version that changes
+  whenever the numbers do, because platforms cache a preview image by URL.
 {% endcomment %}
-{% assign share = page.share_image | default: jpg | default: png | absolute_url %}
-{% assign share_alt = page.share_image_alt | default: site.title | escape %}
+{% if page.share_image %}
+  {% assign share = page.share_image | absolute_url %}
+  {% assign share_alt = page.share_image_alt | default: site.title | escape %}
+  {% assign share_is_card = false %}
+{% else %}
+  {% include lab-stats.html %}
+  {% capture share -%}
+    {{ "images/share.png" | absolute_url }}?v={{ lab_card_version }}
+  {%- endcapture %}
+  {% capture share_alt -%}
+    {{ site.title }} Lab at UCF: {{ lab_students.size }} student researchers, {{ lab_pubs.size }} publications, {{ lab_funding }} in research funding awarded
+  {%- endcapture %}
+  {% assign share_alt = share_alt | escape %}
+  {% assign share_is_card = true %}
+{% endif %}
 
 {% assign published = page.date | date_to_xmlschema %}
 {% assign updated = page.last_modified_at | date_to_xmlschema %}
@@ -69,6 +83,12 @@
 <meta property="og:url" content="{{ pageurl }}">
 <meta property="og:image" content="{{ share }}">
 <meta property="og:image:alt" content="{{ share_alt }}">
+{% if share_is_card %}
+  {% comment %} lets a platform lay out the preview before it has fetched the image {% endcomment %}
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+{% endif %}
 <meta property="og:locale" content="en_US">
 
 <meta property="twitter:title" content="{{ title }}">
