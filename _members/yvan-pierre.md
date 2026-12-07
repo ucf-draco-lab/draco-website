@@ -6,6 +6,7 @@ date: 2024-05-01
 affiliation: Honeywell
 degrees:
   - level: B.S.
+    major: Computer Engineering
     year: 2024
     institution: ucf
 sponsors: [ucf]
