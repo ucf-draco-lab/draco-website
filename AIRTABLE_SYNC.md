@@ -9,6 +9,29 @@ base itself has a hole that the site then renders as a blank. Nothing below is
 fixed silently — the fixes that *were* applied are in the commit that updates
 this file; what remains is the next pass.
 
+## 2026-12-07 alumni majors
+
+Six 2024 B.S. alumni showed an em dash in the alumni table's Major column.
+Each one's bio names the major, so the site's degree rows and Airtable's
+*Undergraduate Major(s)* now carry it:
+
+| Member | Major | Bio wording |
+| --- | --- | --- |
+| `aaron-lingerfelt` | Electrical Engineering | "a bachelors in Electrical Engineering (Spring 2024)" |
+| `lana-perkins` | Computer Engineering | "a bachelors in Computer Engineering VLSI (2024)" |
+| `luckner-ablard` | Computer Engineering | "a B.S. in Computer Engineering … Summer of 2024" |
+| `malia-rojas` | Computer Engineering | "a 2024 CpE Alumni" |
+| `sheridan-sloan` | Computer Engineering | "her Computer Engineering: Digital VLSI degree in Spring 2024" |
+| `yvan-pierre` | Computer Engineering | "a Computer Engineering Major" |
+
+The VLSI tracks are recorded as plain Computer Engineering, the convention every
+other CpE row on the site follows (`brendan-rodriguez` is a VLSI student too).
+
+All six already had Airtable records, created in the 2026-05-20 backfill as
+`Lab Alumni` / `Alumni` / `BS Alum` with UCF, 2024 and their employer filled in.
+Only the major was blank, so no records were added; the field was filled on the
+existing ones.
+
 ## 2026-12-05 roster sync
 
 A fresh pull of all 98 `Researchers` records, diffed against `_members/` on
@@ -282,8 +305,9 @@ most of these; what is left:
   is why the `filename_base` formula yields a double hyphen. His page is at
   `_members/aaditya-patel.md`; fixing the field would make the two agree.
 - **No undergraduate major** — `aaron-lingerfelt`, `lana-perkins`,
-  `luckner-ablard`, `malia-rojas`, `sheridan-sloan`, `yvan-pierre`. Their
-  alumni-table Major cell is an em dash. Unchanged.
+  `luckner-ablard`, `malia-rojas`, `sheridan-sloan`, `yvan-pierre`. Resolved
+  2026-12-07 from each member's own bio, on the site and in Airtable (see
+  "2026-12-07 alumni majors" above).
 - **No master's major** — `jarett-artman`, `jenna-goodrich`. Resolved
   2026-12-05: both Computer Engineering, per the PI.
 - **`aaditya--patel`'s undergraduate major is the choice `Other`**, so his stub

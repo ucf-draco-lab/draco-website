@@ -6,6 +6,7 @@ date: 2024-08-01
 affiliation: Collins Aerospace
 degrees:
   - level: B.S.
+    major: Computer Engineering
     year: 2024
     institution: ucf
 sponsors: [ucf]

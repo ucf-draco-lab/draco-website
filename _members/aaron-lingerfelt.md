@@ -6,6 +6,7 @@ date: 2024-05-01
 affiliation: Northrop Grumman
 degrees:
   - level: B.S.
+    major: Electrical Engineering
     year: 2024
     institution: ucf
 sponsors: [ucf, northrop-grumman]
