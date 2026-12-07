@@ -20,6 +20,12 @@ jobs:
   build-preview:
     runs-on: ubuntu-latest
 
+    env:
+      # A PR from a fork gets a read-only token: build it, but do not deploy a
+      # preview. Tested via event_name because on schedule there is no
+      # pull_request, and head.repo.full_name alone would read as a fork.
+      IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+
     steps:
       - name: Debug dump
         uses: crazy-max/ghaction-dump-context@v3
@@ -36,9 +42,13 @@ jobs:
           ref: ${{ github.head_ref }}
 
       # The cleanup pass only needs a git repo to work in, not the PR's files.
+      # Pinned to the base branch: under pull_request the default ref is the
+      # PR's merge ref (refs/pull/N/merge), which a closed PR may no longer have.
       - name: Checkout base repo for preview cleanup
         if: github.event.action == 'closed'
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.base_ref }}
 
       - name: Install Ruby packages
         if: github.event.action != 'closed'
@@ -123,7 +133,12 @@ jobs:
             exit 1
           fi
 
+      - name: Note that fork PRs get no preview
+        if: env.IS_FORK_PR == 'true' && github.event.action != 'closed'
+        run: echo "::notice::Pull request from a fork - the site was built, but no preview is deployed (the token is read-only)."
+
       - name: Commit preview to Pages branch
+        if: env.IS_FORK_PR != 'true'
         uses: rossjrw/pr-preview-action@v1.8.2
         with:
           source-dir: _site
