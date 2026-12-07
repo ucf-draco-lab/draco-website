@@ -133,6 +133,15 @@ jobs:
             exit 1
           fi
 
+      # Jekyll copies the site's CNAME into _site. The Pages deploy action never
+      # deletes a CNAME already in its target folder, so when a PR closes, the
+      # removal leaves preview/pr-N/CNAME behind and the directory never goes
+      # away. A CNAME below the site root does nothing, so keep it out of the
+      # preview.
+      - name: Drop CNAME from preview
+        if: github.event.action != 'closed'
+        run: rm -f _site/CNAME
+
       - name: Note that fork PRs get no preview
         if: env.IS_FORK_PR == 'true' && github.event.action != 'closed'
         run: echo "::notice::Pull request from a fork - the site was built, but no preview is deployed (the token is read-only)."
