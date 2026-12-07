@@ -26,6 +26,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    env:
+      # A PR from a fork gets a read-only token: build it, but skip every step
+      # that pushes. The event_name test matters: on push and schedule there is
+      # no pull_request, so head.repo.full_name alone would read as a fork and
+      # skip the commit to main and the scheduled citation PR.
+      IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+
     steps:
       - name: Debug dump
         uses: crazy-max/ghaction-dump-context@v3
@@ -65,7 +72,7 @@ jobs:
         timeout-minutes: 5
 
       - name: Commit cache
-        if: failure()
+        if: failure() && env.IS_FORK_PR != 'true'
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
           file_pattern: "**/.cache/**"
@@ -83,6 +90,7 @@ jobs:
       - name: Commit updated citations to branch
         if: |
           github.event.action != 'closed' &&
+          env.IS_FORK_PR != 'true' &&
           steps.changed.outputs.files_changed == 'true' &&
           inputs.open-pr != true
         uses: stefanzweifel/git-auto-commit-action@v7
@@ -92,6 +100,7 @@ jobs:
       - name: Open pull request with updated citations
         if: |
           github.event.action != 'closed' &&
+          env.IS_FORK_PR != 'true' &&
           steps.changed.outputs.files_changed == 'true' &&
           inputs.open-pr == true
         uses: peter-evans/create-pull-request@v8
