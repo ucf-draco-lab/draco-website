@@ -1,0 +1,405 @@
+{% comment %}
+  The research model on /research/: a stack of layers ("from silicon to
+  swarms") crossed by the lab's research thrusts. Selecting a layer or a thrust
+  opens its projects and interactive papers, and each thrust links to its
+  publications in the list further down the page.
+
+  Everything here is drawn from _data/research_model.yaml, joined at build time
+  with _data/projects.yaml, the _projects pages (for each project's research
+  question), the _papers collection and _data/citations.yaml. No count is typed
+  in by hand.
+
+  Without JavaScript the whole model reads as one document: the stack, the
+  thrust index, a note on each layer and every thrust with its work. With it,
+  research/research-model.js shows one view at a time.
+{% endcomment %}
+{% assign model = site.data.research_model %}
+{% assign layers_up = model.layers %}
+{% assign layers_down = model.layers | reverse %}
+{% assign n_layers = layers_up.size %}
+{% assign n_thrusts = model.thrusts.size %}
+{% assign rm_words = "zero,one,two,three,four,five,six,seven,eight,nine" | split: "," %}
+{% assign rm_none = "" | split: "," %}
+{% assign rm_page = page.url | relative_url %}
+{% comment %} links in a thrust's story start at the site root; this puts the base URL in front {% endcomment %}
+{% capture rm_href %}href="{{ "/" | relative_url }}{% endcapture %}
+
+{% capture rm_n_layers_word %}{% if n_layers < 10 %}{{ rm_words[n_layers] }}{% else %}{{ n_layers }}{% endif %}{% endcapture %}
+{% capture rm_n_thrusts_word %}{% if n_thrusts < 10 %}{{ rm_words[n_thrusts] }}{% else %}{{ n_thrusts }}{% endif %}{% endcapture %}
+{% capture rm_prompt %}Select a layer to see what rests on it, or a thrust to follow it up the stack.{% endcapture %}
+
+<div class="rm" id="research-model" data-rm data-rm-prompt="{{ rm_prompt | escape }}">
+  <script>
+    /* Marks the model as live before it is painted, so only one view shows,
+       and draws the bars in when the stack scrolls into sight. */
+    (function (root) {
+      root.classList.add("rm-live");
+      var show = function () { root.classList.add("rm-in"); };
+      if (!("IntersectionObserver" in window)) return show();
+      var watcher = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          show();
+          watcher.disconnect();
+        }
+      }, { rootMargin: "0px 0px -12% 0px" });
+      watcher.observe(root);
+    })(document.currentScript.parentElement);
+  </script>
+
+  {% comment %} ── The stack: layers as rows, thrusts as columns ── {% endcomment %}
+  <div
+    class="rm-matrix"
+    role="group"
+    aria-label="Research model: {{ rm_n_layers_word }} layers of a computing system, crossed by {{ rm_n_thrusts_word }} research thrusts"
+    style="--rm-layers: {{ n_layers }}; --rm-thrusts: {{ n_thrusts }};"
+  >
+    <div class="rm-corner" aria-hidden="true">
+      <span class="rm-corner-thrust">Thrust</span>
+      <span class="rm-corner-layer">Layer</span>
+    </div>
+
+    {% for layer in layers_down %}
+      {% assign level = n_layers | minus: forloop.index0 %}
+      {% assign row = forloop.index | plus: 1 %}
+      {% assign above = layers_up | slice: level, n_layers %}
+      {% capture above_list %}{% for a in above %}{% unless forloop.first %}{% if forloop.last %}{% if above.size > 2 %},{% endif %} and {% else %}, {% endif %}{% endunless %}{{ a.name | downcase }}{% endfor %}{% endcapture %}
+      {% assign n_above = above.size %}
+      {% assign n_below = level | minus: 1 %}
+      {% capture n_above_word %}{% if n_above < 10 %}{{ rm_words[n_above] }}{% else %}{{ n_above }}{% endif %}{% endcapture %}
+      {% capture n_below_word %}{% if n_below < 10 %}{{ rm_words[n_below] }}{% else %}{{ n_below }}{% endif %}{% endcapture %}
+      {% capture say %}{% if n_above == 0 %}The top of the stack inherits a weakness in any of the {{ n_below_word }} layers beneath it.{% else %}A weakness in {{ layer.name | downcase }} is inherited by {{ n_above_word }} layer{% if n_above != 1 %}s{% endif %}: {{ above_list | strip }}.{% endif %}{% endcapture %}
+      <a
+        class="rm-row"
+        href="#rm-layer-{{ layer.id }}"
+        data-rm-layer="{{ layer.id }}"
+        data-rm-level="{{ level }}"
+        data-rm-say="{{ say | strip | escape }}"
+        style="grid-row: {{ row }};"
+      >
+        <span class="rm-row-n" aria-hidden="true">{{ level | prepend: "0" | slice: -2, 2 }}</span>
+        <span class="rm-row-text">
+          <span class="rm-row-name">{{ layer.name }}</span>
+          <span class="rm-row-sub">
+            <span class="rm-row-hint">{{ layer.hint }}</span>
+            <span class="rm-row-flag" aria-hidden="true">inherits</span>
+          </span>
+        </span>
+      </a>
+      <span class="rm-band" data-rm-band="{{ layer.id }}" data-rm-level="{{ level }}" style="grid-row: {{ row }};" aria-hidden="true"></span>
+    {% endfor %}
+
+    {% for thrust in model.thrusts %}
+      {% capture flags %}{% for layer in layers_down %}{% assign cell = thrust.work | where: "layer", layer.id | first %}{% if cell or thrust.through_line %}1{% else %}0{% endif %}{% unless forloop.last %},{% endunless %}{% endfor %}{% endcapture %}
+      {% assign flags = flags | split: "," %}
+      {% assign span_low = nil %}
+      {% assign span_high = nil %}
+      {% assign span_count = 0 %}
+      {% for layer in layers_up %}
+        {% assign cell = thrust.work | where: "layer", layer.id | first %}
+        {% if cell or thrust.through_line %}
+          {% unless span_low %}{% assign span_low = layer.name %}{% endunless %}
+          {% assign span_high = layer.name %}
+          {% assign span_count = span_count | plus: 1 %}
+        {% endif %}
+      {% endfor %}
+      {% capture span_word %}{% if span_count < 10 %}{{ rm_words[span_count] }}{% else %}{{ span_count }}{% endif %}{% endcapture %}
+      {% capture say %}{% if thrust.through_line %}{{ thrust.name }} runs through every layer of the stack.{% elsif span_count == 1 %}{{ thrust.name }} works one layer: {{ span_low | downcase }}.{% else %}{{ thrust.name }} works {{ span_word }} layers, from {{ span_low | downcase }} to {{ span_high | downcase }}.{% endif %}{% endcapture %}
+      <a
+        class="rm-col"
+        href="#rm-thrust-{{ thrust.id }}"
+        data-rm-thrust="{{ thrust.id }}"
+        data-rm-say="{{ say | strip | escape }}"
+        {% if thrust.through_line %}data-rm-through{% endif %}
+        aria-label="{{ thrust.name | escape }}: {% if thrust.through_line %}every layer{% elsif span_count == 1 %}{{ span_low | downcase }}{% else %}{{ span_low | downcase }} to {{ span_high | downcase }}{% endif %}"
+        style="grid-column: {{ forloop.index | plus: 1 }}; --rm-c: {{ forloop.index0 }};"
+      >
+        <span class="rm-col-head" aria-hidden="true">
+          {% include icon.html icon=thrust.icon %}
+          <span class="rm-col-name">{{ thrust.short | default: thrust.name }}</span>
+        </span>
+        {% for layer in layers_down %}
+          {% assign i = forloop.index0 %}
+          {% assign up = "0" %}
+          {% if i > 0 %}{% assign j = i | minus: 1 %}{% assign up = flags[j] %}{% endif %}
+          {% assign down = "0" %}
+          {% unless forloop.last %}{% assign j = i | plus: 1 %}{% assign down = flags[j] %}{% endunless %}
+          <span
+            class="rm-slot"
+            data-rm-slot="{{ layer.id }}"
+            {% if flags[i] == "1" %}data-on{% if up == "0" %} data-top{% endif %}{% if down == "0" %} data-bottom{% endif %}{% endif %}
+            style="--rm-r: {{ forloop.rindex0 }};"
+            aria-hidden="true"
+          ></span>
+        {% endfor %}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% comment %} What the stack is showing, and the way down to the details {% endcomment %}
+  <div class="rm-caption">
+    <p class="rm-caption-text" data-rm-caption role="status">{{ rm_prompt }}</p>
+    <a
+      class="rm-jump"
+      href="#rm-panel"
+      data-rm-jump
+      data-rm-jump-layer="Work at this layer"
+      data-rm-jump-thrust="Work in this thrust"
+    >
+      {%- include icon.html icon="fa-solid fa-arrow-down" -%}
+      <span data-rm-jump-text>All {{ rm_n_thrusts_word }} thrusts</span>
+    </a>
+  </div>
+
+  {% comment %} ── The panel: one view at a time ── {% endcomment %}
+  <div class="rm-panel" id="rm-panel" data-rm-panel>
+    <p class="rm-back">
+      <a href="#research-model" data-rm-home>{% include icon.html icon="fa-solid fa-arrow-left" %}<span>All {{ rm_n_thrusts_word }} thrusts</span></a>
+    </p>
+
+    {% comment %} Overview: the thrust index {% endcomment %}
+    <div class="rm-overview" data-rm-overview tabindex="-1">
+      <p class="rm-kicker">{{ rm_n_thrusts_word | capitalize }} thrusts cross the stack</p>
+      <ol class="rm-index">
+        {% for thrust in model.thrusts %}
+          {% assign thrust_projects = rm_none %}
+          {% assign thrust_papers = rm_none %}
+          {% for cell in thrust.work %}
+            {% assign cell_projects = cell.projects | default: rm_none %}
+            {% assign cell_papers = cell.papers | default: rm_none %}
+            {% assign thrust_projects = thrust_projects | concat: cell_projects %}
+            {% assign thrust_papers = thrust_papers | concat: cell_papers %}
+          {% endfor %}
+          {% assign n_projects = thrust_projects | uniq | size %}
+          {% assign n_papers = thrust_papers | uniq | size %}
+          {% assign thrust_pubs = site.data.citations | where_exp: "c", "thrust.publications contains c.id" %}
+          {% assign span_low = nil %}
+          {% assign span_high = nil %}
+          {% for layer in layers_up %}
+            {% assign cell = thrust.work | where: "layer", layer.id | first %}
+            {% if cell %}
+              {% unless span_low %}{% assign span_low = layer.name %}{% endunless %}
+              {% assign span_high = layer.name %}
+            {% endif %}
+          {% endfor %}
+          <li>
+            <a class="rm-index-row" href="#rm-thrust-{{ thrust.id }}" data-rm-thrust="{{ thrust.id }}">
+              <span class="rm-index-icon" aria-hidden="true">{% include icon.html icon=thrust.icon %}</span>
+              <span class="rm-index-name">{{ thrust.name }}</span>
+              <span class="rm-index-claim">{{ thrust.claim }}</span>
+              <span class="rm-index-facts">
+                <span>{% if thrust.through_line %}Every layer{% elsif span_low == span_high %}{{ span_low }}{% else %}{{ span_low }} to {{ span_high | downcase }}{% endif %}</span>
+                {% if n_projects > 0 %}<span>{{ n_projects }} project{% if n_projects != 1 %}s{% endif %}</span>{% endif %}
+                {% if n_papers > 0 %}<span>{{ n_papers }} interactive paper{% if n_papers != 1 %}s{% endif %}</span>{% endif %}
+                {% if thrust_pubs.size > 0 %}<span>{{ thrust_pubs.size }} publication{% if thrust_pubs.size != 1 %}s{% endif %}</span>{% endif %}
+              </span>
+              <span class="rm-index-go" aria-hidden="true">{% include icon.html icon="fa-solid fa-chevron-right" %}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    {% comment %} A note on each layer {% endcomment %}
+    <div class="rm-layers">
+      {% for layer in layers_down %}
+        {% assign level = n_layers | minus: forloop.index0 %}
+        {% assign above = layers_up | slice: level, n_layers %}
+        {% capture above_list %}{% for a in above %}{% unless forloop.first %}{% if forloop.last %}{% if above.size > 2 %},{% endif %} and {% else %}, {% endif %}{% endunless %}{{ a.name | downcase }}{% endfor %}{% endcapture %}
+        {% comment %} a project or paper that two thrusts share at this layer counts once {% endcomment %}
+        {% assign layer_thrusts = 0 %}
+        {% assign layer_project_list = rm_none %}
+        {% assign layer_paper_list = rm_none %}
+        {% for thrust in model.thrusts %}
+          {% assign cell = thrust.work | where: "layer", layer.id | first %}
+          {% if cell %}
+            {% assign cell_projects = cell.projects | default: rm_none %}
+            {% assign cell_papers = cell.papers | default: rm_none %}
+            {% assign layer_thrusts = layer_thrusts | plus: 1 %}
+            {% assign layer_project_list = layer_project_list | concat: cell_projects %}
+            {% assign layer_paper_list = layer_paper_list | concat: cell_papers %}
+          {% endif %}
+        {% endfor %}
+        {% assign layer_projects = layer_project_list | uniq | size %}
+        {% assign layer_papers = layer_paper_list | uniq | size %}
+        <div class="rm-layer" id="rm-layer-{{ layer.id }}" data-rm-layer-note="{{ layer.id }}">
+          <p class="rm-kicker">Layer {{ level }} of {{ n_layers }}</p>
+          <h3 class="rm-title" tabindex="-1">{{ layer.name }}</h3>
+          <p class="rm-what">{{ layer.what }}</p>
+          <dl class="rm-terms">
+            <div>
+              <dt>The assumption</dt>
+              <dd>{{ layer.assumes }}</dd>
+            </div>
+            <div>
+              <dt>Where it fails</dt>
+              <dd>{{ layer.fails }}</dd>
+            </div>
+            <div>
+              <dt>What inherits the weakness</dt>
+              <dd>{% if above.size == 0 %}{{ model.top_inherits }}{% else %}{{ above_list | strip | capitalize }}.{% endif %}</dd>
+            </div>
+          </dl>
+          <p class="rm-facts">
+            <span>{{ layer_thrusts }} thrust{% if layer_thrusts != 1 %}s{% endif %}</span>
+            {% if layer_projects > 0 %}<span>{{ layer_projects }} project{% if layer_projects != 1 %}s{% endif %}</span>{% endif %}
+            {% if layer_papers > 0 %}<span>{{ layer_papers }} interactive paper{% if layer_papers != 1 %}s{% endif %}</span>{% endif %}
+          </p>
+          {% for thrust in model.thrusts %}
+            {% if thrust.through_line %}
+              <p class="rm-through">
+                People build and defend every layer:
+                <a href="#rm-thrust-{{ thrust.id }}" data-rm-thrust="{{ thrust.id }}">{{ thrust.name }}</a>.
+              </p>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    {% comment %} Every thrust, with its work cell by cell up the stack {% endcomment %}
+    <div class="rm-thrusts">
+      <p class="rm-kicker rm-thrusts-kicker">Work at this layer, by thrust</p>
+      {% for thrust in model.thrusts %}
+        {% assign thrust_projects = rm_none %}
+        {% assign thrust_papers = rm_none %}
+        {% for cell in thrust.work %}
+          {% assign cell_projects = cell.projects | default: rm_none %}
+          {% assign cell_papers = cell.papers | default: rm_none %}
+          {% assign thrust_projects = thrust_projects | concat: cell_projects %}
+          {% assign thrust_papers = thrust_papers | concat: cell_papers %}
+        {% endfor %}
+        {% assign n_projects = thrust_projects | uniq | size %}
+        {% assign n_papers = thrust_papers | uniq | size %}
+        {% assign thrust_pubs = site.data.citations | where_exp: "c", "thrust.publications contains c.id" %}
+        {% assign span_low = nil %}
+        {% assign span_high = nil %}
+        {% for layer in layers_up %}
+          {% assign cell = thrust.work | where: "layer", layer.id | first %}
+          {% if cell %}
+            {% unless span_low %}{% assign span_low = layer.name %}{% endunless %}
+            {% assign span_high = layer.name %}
+          {% endif %}
+        {% endfor %}
+        {% capture pubs_query %}"tag: {{ thrust.tag }}"{% endcapture %}
+        <article
+          class="rm-thrust"
+          id="rm-thrust-{{ thrust.id }}"
+          data-rm-thrust-panel="{{ thrust.id }}"
+          data-rm-layers="{% for cell in thrust.work %}{{ cell.layer }} {% endfor %}"
+        >
+          <div class="rm-thrust-head">
+            <p class="rm-kicker">Thrust {{ forloop.index }} of {{ n_thrusts }}</p>
+            <h3 class="rm-title" tabindex="-1">
+              <a href="#rm-thrust-{{ thrust.id }}" data-rm-thrust="{{ thrust.id }}">
+                {%- include icon.html icon=thrust.icon -%}
+                <span>{{ thrust.name }}</span>
+              </a>
+            </h3>
+            <p class="rm-claim">{{ thrust.claim }}</p>
+            <p class="rm-facts">
+              <span>{% if thrust.through_line %}Every layer{% elsif span_low == span_high %}{{ span_low }}{% else %}{{ span_low }} to {{ span_high | downcase }}{% endif %}</span>
+              {% if n_projects > 0 %}<span>{{ n_projects }} project{% if n_projects != 1 %}s{% endif %}</span>{% endif %}
+              {% if n_papers > 0 %}<span>{{ n_papers }} interactive paper{% if n_papers != 1 %}s{% endif %}</span>{% endif %}
+              {% if thrust_pubs.size > 0 %}<span>{{ thrust_pubs.size }} publication{% if thrust_pubs.size != 1 %}s{% endif %}</span>{% endif %}
+            </p>
+            {% if thrust_pubs.size > 0 %}
+              <p class="rm-actions">
+                <a
+                  class="rm-pubs"
+                  href="{{ rm_page }}?search={{ pubs_query | url_encode }}#publications"
+                  data-rm-pubs="{{ thrust.tag }}"
+                >
+                  {%- include icon.html icon="fa-solid fa-arrow-down" -%}
+                  <span>{% if thrust_pubs.size == 1 %}The 1 publication in this thrust{% else %}All {{ thrust_pubs.size }} publications in this thrust{% endif %}</span>
+                </a>
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="rm-cells">
+            {% if thrust.story %}
+              <div class="rm-story">{{ thrust.story | markdownify | replace: 'href="/', rm_href }}</div>
+            {% endif %}
+            {% for cell in thrust.work %}
+              {% assign layer = layers_up | where: "id", cell.layer | first %}
+              {% assign cell_level = 0 %}
+              {% for l in layers_up %}{% if l.id == cell.layer %}{% assign cell_level = forloop.index %}{% endif %}{% endfor %}
+              {% assign cell_projects = cell.projects | default: rm_none %}
+              {% assign cell_papers = cell.papers | default: rm_none %}
+              {% assign show = cell.show | default: 12 %}
+              <div class="rm-cell" data-rm-cell="{{ cell.layer }}">
+                <h4 class="rm-cell-layer">
+                  {% if layer %}
+                    <a href="#rm-layer-{{ layer.id }}" data-rm-layer="{{ layer.id }}">
+                      <span class="rm-cell-n" aria-hidden="true">{{ cell_level | prepend: "0" | slice: -2, 2 }}</span>
+                      <span>{{ layer.name }}</span>
+                    </a>
+                  {% else %}
+                    <span>Across the stack</span>
+                  {% endif %}
+                </h4>
+
+                {% if cell_projects.size > 0 %}
+                  <div class="rm-group">
+                    <p class="rm-label">Project{% if cell_projects.size != 1 %}s{% endif %}</p>
+                    <ul class="rm-list">
+                      {% for title in cell_projects %}
+                        {% assign card = site.data.projects | where: "title", title | first %}
+                        {% if card %}
+                          {% assign doc = nil %}
+                          {% if card.link %}
+                            {% assign doc_url = card.link | prepend: "/" %}
+                            {% assign doc = site.projects | where: "url", doc_url | first %}
+                          {% endif %}
+                          {% assign line = card.subtitle %}
+                          {% if card.group == "active" and doc.prq %}{% assign line = doc.prq %}{% endif %}
+                          <li>
+                            {% if card.link %}
+                              <a class="rm-item" href="{{ card.link | relative_url }}">{{ card.title }}</a>
+                            {% else %}
+                              <span class="rm-item">{{ card.title }}</span>
+                            {% endif %}
+                            {% if line or card.group == "completed" %}
+                              <span class="rm-item-line">{% if card.group == "completed" %}<span class="rm-done">Completed</span>{% endif %}{{ line }}</span>
+                            {% endif %}
+                          </li>
+                        {% endif %}
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+
+                {% if cell_papers.size > 0 %}
+                  <div class="rm-group">
+                    <p class="rm-label">Interactive paper{% if cell_papers.size != 1 %}s{% endif %}</p>
+                    <ul class="rm-list rm-list-papers">
+                      {% for slug in cell_papers limit: show %}
+                        {% assign paper = site.papers | where: "slug", slug | first %}
+                        {% if paper %}
+                          <li>
+                            <a class="rm-item" href="{{ paper.url | relative_url }}">{{ paper.title }}</a>
+                          </li>
+                        {% endif %}
+                      {% endfor %}
+                    </ul>
+                    {% if cell_papers.size > show %}
+                      {% capture more_url %}/papers/{% if thrust.papers_topic %}?topic={{ thrust.papers_topic }}{% endif %}{% endcapture %}
+                      <p class="rm-more">
+                        <a href="{{ more_url | relative_url }}">
+                          {%- include icon.html icon="fa-solid fa-flask-vial" -%}
+                          <span>Browse all {{ cell_papers.size }}</span>
+                        </a>
+                      </p>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script src="{{ "/research/research-model.js" | relative_url }}" defer></script>

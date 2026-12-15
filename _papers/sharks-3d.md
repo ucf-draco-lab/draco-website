@@ -32,7 +32,7 @@ sources:
     url: https://doi.org/10.1109/MCE.2020.2969174
     access: Paywalled (IEEE)
 citations:
-  - 9109421
+  - "9109421"
 widget:
   css:
     - /papers/sharks-3d/widget.css
