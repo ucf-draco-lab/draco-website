@@ -145,7 +145,13 @@
     if (hash) url.hash = hash;
     else if (state.kind) url.hash = root.id;
     else if (url.hash === "#" + root.id || /^#rm-(thrust|layer)-/.test(url.hash)) url.hash = "";
-    window.history.replaceState(null, "", url);
+    // A sandboxed frame refuses the rewrite, and some browsers refuse it once it
+    // has been called too often. The view has already changed either way.
+    try {
+      window.history.replaceState(null, "", url);
+    } catch (error) {
+      return;
+    }
   }
 
   // ── Moving the page and the focus with the view ───────────────────────────

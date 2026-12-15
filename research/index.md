@@ -170,4 +170,18 @@ window.addEventListener('load', function() {
   if (input) input.addEventListener('input', function() { markPubFilters(input.value); });
   if (clear) clear.addEventListener('click', function() { markPubFilters(''); });
 });
+
+// "Clear search" under the box reloads the page, which would send a visitor who
+// came down from the model back to the top. Here it clears the list in place.
+document.addEventListener('click', function(event) {
+  var link = event.target.closest ? event.target.closest('.search-info a') : null;
+  if (!link || typeof onSearchClear !== 'function') return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  markPubFilters('');
+  onSearchClear();
+  // the link has just been hidden: hand the focus to the filter now pressed
+  var all = document.querySelector('.pub-filter[data-filter=""]');
+  if (all) all.focus({ preventScroll: true });
+});
 </script>
