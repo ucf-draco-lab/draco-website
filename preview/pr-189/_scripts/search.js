@@ -168,6 +168,10 @@
     updateInfoBox(query, x, n);
     updateTags(query);
     highlightMatches(parts);
+    // let the page react to the new results, e.g. to hide a group left empty
+    window.dispatchEvent(
+      new CustomEvent("searchdone", { detail: { query, shown: x, total: n } })
+    );
   };
 
   // update url based on query
