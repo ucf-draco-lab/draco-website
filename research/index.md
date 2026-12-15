@@ -2,14 +2,36 @@
 title: Research
 nav:
   order: 1
-  tooltip: Published works
+  tooltip: Research thrusts, projects, and published works
 ---
+
+{% assign model = site.data.research_model %}
+{% assign number_words = "zero,one,two,three,four,five,six,seven,eight,nine" | split: "," %}
+{% assign n_layers = model.layers | size %}
+{% assign n_thrusts = model.thrusts | size %}
+{% assign n_active = site.data.projects | where: "group", "active" | size %}
+{% capture layers_word %}{% if n_layers < 10 %}{{ number_words[n_layers] }}{% else %}{{ n_layers }}{% endif %}{% endcapture %}
+{% capture thrusts_word %}{% if n_thrusts < 10 %}{{ number_words[n_thrusts] }}{% else %}{{ n_thrusts }}{% endif %}{% endcapture %}
+{% capture active_word %}{% if n_active < 10 %}{{ number_words[n_active] }}{% else %}{{ n_active }}{% endif %}{% endcapture %}
+{% capture layer_names %}{% for layer in model.layers %}{% unless forloop.first %}{% if forloop.last %}, and {% else %}, {% endif %}{% endunless %}{{ layer.name | downcase }}{% endfor %}{% endcapture %}
 
 # {% include icon.html icon="fa-solid fa-microscope" %}Research
 
-DRACO investigates the security and resilience of computing systems at every level of abstraction — from transistor-level side channels to system-level threat models. Our applied research spans hardware security, side channel analysis, embedded systems, and AI-assisted vulnerability assessment, delivering open-source tools, reproducible methodologies, and field-tested solutions to our partners.
+<div class="hero-tagline research-tagline">Every Layer Trusts the One Beneath It.</div>
+
+<p class="research-lede">A cipher can be mathematically sound and still give up its key through the power draw of the chip that runs it. Every layer of a computing system ({{ layer_names | strip }}) rests on the layers beneath it, and inherits their weaknesses along with their function.</p>
+
+DRACO investigates the security and resilience of computing systems at every one of those layers, from transistor-level side channels to system-level threat models. Across {{ thrusts_word }} research thrusts and {{ active_word }} active projects, we find where each layer's assumptions fail, build the defense, and measure what that defense costs, delivering open-source tools, reproducible methodologies, and field-tested solutions to our partners. The record so far holds {{ site.data.citations | size }} publications and talks, and {{ site.papers | size }} [interactive papers]({{ "/papers/" | relative_url }}) rebuild their experiments in the browser.
 
 With over a dozen active researchers and nationally recognized cybersecurity education programs from K-12 through graduate level, every project we undertake doubles as a talent pipeline — producing publications and production-ready engineers in parallel.
+
+{% include section.html %}
+
+## From Silicon to Swarms
+
+The stack below has {{ layers_word }} layers, each built on the one beneath it. {{ thrusts_word | capitalize }} research thrusts cross them, and each bar marks the layers where a thrust has projects or papers.
+
+{% include research-model.html %}
 
 {% include section.html size="full" %}
 
@@ -18,75 +40,6 @@ With over a dozen active researchers and nationally recognized cybersecurity edu
     {% youtube hXAL-cSkj1w %}
   </div>
 </div>
-
-{% include section.html %}
-
-## Research Areas
-
-{% capture text %}
-Power and electromagnetic analysis, and machine learning over the traces it produces. [Shadow AI]({{ site.baseurl }}/projects/shadow-ai.html) fingerprints workloads on machines we do not control; [Trace-AI]({{ site.baseurl }}/projects/trace-ai.html) carries that from detection to attribution; [Aegis]({{ site.baseurl }}/projects/aegis.html) measures what an edge ML accelerator gives up about its own model, and builds what closes the leak.
-{% endcapture %}
-{%
-  include feature.html
-  image="images/research/research-highlight.png"
-  title="Side Channel Analysis"
-  text=text
-%}
-
-{% capture text %}
-Malicious logic, and the verification that is supposed to catch it. [Dark Matter]({{ site.baseurl }}/projects/dark-matter.html) works the analog and mixed-signal blocks that digital verification never examines, following earlier lab work on FPGA bitstream Trojans. On the defense side, [Dark Logic]({{ site.baseurl }}/projects/dark-logic.html) attacks the state explosion that keeps formal methods off production-scale designs, and [RTL Insight]({{ site.baseurl }}/projects/rtl-insight.html) builds the static analysis that makes large RTL legible in the first place.
-{% endcapture %}
-{%
-  include feature.html
-  image="images/projects/dark-matter.jpg"
-  title="Hardware Trojans & Trust"
-  flip=true
-  text=text
-%}
-
-{% capture text %}
-Architectures that keep their secrets. [Encrypted processor frameworks]({{ site.baseurl }}/projects/encrypted-processor.html) and [partially homomorphic execution in real hardware]({{ site.baseurl }}/projects/side-channel-resistant-architecture.html) aim at computation that never exposes a plaintext operand; [polymorphic components]({{ site.baseurl }}/projects/polymorphic-components.html) break the trace accumulation every side-channel attack depends on; [Signal Insight]({{ site.baseurl }}/projects/signal-insight.html) asks what information theory can tell us about power before the simulator can.
-{% endcapture %}
-{%
-  include feature.html
-  image="images/projects/epfa.webp"
-  title="Secure & Resilient Architectures"
-  text=text
-%}
-
-{% capture text %}
-Coordination that survives contact with the field. [SHARKS]({{ site.baseurl }}/projects/sharks.html) draws its coordination mechanisms from biology — collective behaviors that already evolved under predation and deception — and asks which missions each one can carry and what an adversary inside the group does to it. [PUPS]({{ site.baseurl }}/projects/pups.html) is the untethered platform that keeps those claims honest. [CHIRP]({{ site.baseurl }}/projects/chirp.html) targets the other end of the scale — peer-to-peer networking on devices too small for a conventional stack.
-{% endcapture %}
-{%
-  include feature.html
-  image="images/projects/sharks.jpg"
-  title="Autonomous Systems & IoT"
-  flip=true
-  text=text
-%}
-
-{% include section.html %}
-
-Please note that the citations on this page were generated automatically from identifiers using the [Manubot cite utility](https://github.com/manubot/manubot#cite). Please reference the published version of the publications for accurate citation information.
-
-{%
-  include button.html
-  icon="fa-brands fa-google fa-beat"
-  text="More on Google Scholar"
-  link="https://scholar.google.com/citations?hl=en&user=h0M0TmsAAAAJ"
-%}
-{%
-  include button.html
-  icon="fa-brands fa-researchgate fa-beat"
-  text="More on ResearchGate"
-  link="https://www.researchgate.net/profile/Mike-Borowczak"
-%}
-{%
-  include button.html
-  icon="fa-regular fa-folder-open fa-beat"
-  text="More on ASEE Peer Repository"
-  link="https://peer.asee.org/?q=borowczak"
-%}
 
 {% include section.html %}
 
@@ -130,23 +83,54 @@ Some DRACO results run in your browser. Each [interactive paper]({{ "/papers/" |
 
 {% include section.html %}
 
-## All Publications
 ## Publications
 
-<div class="pub-filters">
-  <a class="pub-filter" data-filter="" onclick="filterPubs(this)" data-active>All ({{ site.data.citations | size }})</a>
+This list is built from the lab's BibTeX records and grouped by year. Please cite the published version of each work.
+
+{%
+  include button.html
+  icon="fa-brands fa-google fa-beat"
+  text="More on Google Scholar"
+  link="https://scholar.google.com/citations?hl=en&user=h0M0TmsAAAAJ"
+%}
+{%
+  include button.html
+  icon="fa-brands fa-researchgate fa-beat"
+  text="More on ResearchGate"
+  link="https://www.researchgate.net/profile/Mike-Borowczak"
+%}
+{%
+  include button.html
+  icon="fa-regular fa-folder-open fa-beat"
+  text="More on ASEE Peer Repository"
+  link="https://peer.asee.org/?q=borowczak"
+%}
+
+<div class="pub-filters pub-filters-labeled" role="group" aria-label="Filter publications by type">
+  <span class="pub-filters-label">Type</span>
+  <button type="button" class="pub-filter" data-filter="" onclick="filterPubs(this)" data-active aria-pressed="true">All ({{ site.data.citations | size }})</button>
   {% assign journals = site.data.citations | where: "type", "journal" %}
-  <a class="pub-filter" data-filter="journal" onclick="filterPubs(this)">{% include icon.html icon="fa-regular fa-newspaper" %} Journals ({{ journals | size }})</a>
+  <button type="button" class="pub-filter" data-filter="journal" onclick="filterPubs(this)" aria-pressed="false">{% include icon.html icon="fa-regular fa-newspaper" %} Journals ({{ journals | size }})</button>
   {% assign confs = site.data.citations | where: "type", "conference" %}
-  <a class="pub-filter" data-filter="conference" onclick="filterPubs(this)">{% include icon.html icon="fa-solid fa-users-rectangle" %} Proceedings ({{ confs | size }})</a>
+  <button type="button" class="pub-filter" data-filter="conference" onclick="filterPubs(this)" aria-pressed="false">{% include icon.html icon="fa-solid fa-users-rectangle" %} Proceedings ({{ confs | size }})</button>
   {% assign books = site.data.citations | where: "type", "book" %}
-  <a class="pub-filter" data-filter="book" onclick="filterPubs(this)">{% include icon.html icon="fa-solid fa-book" %} Books ({{ books | size }})</a>
+  <button type="button" class="pub-filter" data-filter="book" onclick="filterPubs(this)" aria-pressed="false">{% include icon.html icon="fa-solid fa-book" %} Books ({{ books | size }})</button>
   {% assign invites = site.data.citations | where: "type", "invited" %}
-  <a class="pub-filter" data-filter="invited" onclick="filterPubs(this)">{% include icon.html icon="fa-solid fa-microphone" %} Invited ({{ invites | size }})</a>
+  <button type="button" class="pub-filter" data-filter="invited" onclick="filterPubs(this)" aria-pressed="false">{% include icon.html icon="fa-solid fa-microphone" %} Invited ({{ invites | size }})</button>
   {% assign pres = site.data.citations | where: "type", "presentation" %}
-  <a class="pub-filter" data-filter="presentation" onclick="filterPubs(this)">{% include icon.html icon="fa-solid fa-chalkboard-user" %} Presentations ({{ pres | size }})</a>
+  <button type="button" class="pub-filter" data-filter="presentation" onclick="filterPubs(this)" aria-pressed="false">{% include icon.html icon="fa-solid fa-chalkboard-user" %} Presentations ({{ pres | size }})</button>
   {% assign others = site.data.citations | where: "type", "other" %}
-  <a class="pub-filter" data-filter="other" onclick="filterPubs(this)">{% include icon.html icon="fa-solid fa-file-lines" %} Other ({{ others | size }})</a>
+  <button type="button" class="pub-filter" data-filter="other" onclick="filterPubs(this)" aria-pressed="false">{% include icon.html icon="fa-solid fa-file-lines" %} Other ({{ others | size }})</button>
+</div>
+
+<div class="pub-filters pub-filters-labeled" role="group" aria-label="Filter publications by research thrust">
+  <span class="pub-filters-label">Thrust</span>
+  {% for thrust in model.thrusts %}
+    {% assign thrust_pubs = site.data.citations | where_exp: "c", "thrust.publications contains c.id" %}
+    {% if thrust_pubs.size > 0 %}
+      <button type="button" class="pub-filter" data-filter="{{ thrust.tag }}" onclick="filterPubs(this)" aria-pressed="false">{% include icon.html icon=thrust.icon %} {{ thrust.name }} ({{ thrust_pubs | size }})</button>
+    {% endif %}
+  {% endfor %}
 </div>
 
 {% include search-box.html %}
@@ -156,22 +140,34 @@ Some DRACO results run in your browser. Each [interactive paper]({{ "/papers/" |
 {% include list.html data="citations" component="citation" style="rich" %}
 
 <script>
-function filterPubs(el) {
+// The filter buttons and the search box stay in step: a button is pressed only
+// while the search is exactly its tag, and "All" while nothing is searched.
+function markPubFilters(query) {
+  query = (query || '').trim();
+  var match = query.match(/^"tag:\s*([^"]+)"$/);
+  var tag = match ? match[1].trim().toLowerCase().replace(/\s+/g, '-') : '';
+  var typed = query !== '' && !match;
   document.querySelectorAll('.pub-filter').forEach(function(btn) {
-    btn.removeAttribute('data-active');
+    var on = !typed && btn.getAttribute('data-filter') === tag;
+    btn.toggleAttribute('data-active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  el.setAttribute('data-active', '');
-
-  var filter = el.getAttribute('data-filter');
-  var input = document.querySelector('.search-input');
-  if (filter) {
-    var query = '"tag: ' + filter + '"';
-    if (input) input.value = query;
-    // call the global search handler directly (avoids 1s debounce)
-    if (typeof onSearchInput === 'function') onSearchInput(input);
-  } else {
-    if (input) input.value = '';
-    if (typeof onSearchClear === 'function') onSearchClear();
-  }
 }
+
+// one filter at a time, across both rows; the tag it sets is searched for at once
+function filterPubs(el) {
+  var filter = el.getAttribute('data-filter');
+  var query = filter ? '"tag: ' + filter + '"' : '';
+  markPubFilters(query);
+  if (typeof onSearchSet === 'function') onSearchSet(query);
+}
+
+window.addEventListener('load', function() {
+  // a link that arrives with a filter already set
+  markPubFilters(new URLSearchParams(window.location.search).get('search') || '');
+  var input = document.querySelector('.search-input');
+  var clear = document.querySelector('.search-box button');
+  if (input) input.addEventListener('input', function() { markPubFilters(input.value); });
+  if (clear) clear.addEventListener('click', function() { markPubFilters(''); });
+});
 </script>

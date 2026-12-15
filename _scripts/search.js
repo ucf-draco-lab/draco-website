@@ -186,13 +186,15 @@
     runSearch(query);
   };
 
-  // return func that runs after delay
+  // return func that runs after delay, and can be called off before it does
   const debounce = (callback, delay = 250) => {
     let timeout;
-    return (...args) => {
+    const debounced = (...args) => {
       window.clearTimeout(timeout);
       timeout = window.setTimeout(() => callback(...args), delay);
     };
+    debounced.cancel = () => window.clearTimeout(timeout);
+    return debounced;
   };
 
   // when user types into search box
@@ -202,11 +204,15 @@
     updateUrl(target.value);
   };
 
-  // when user clears search box with button
-  window.onSearchClear = () => {
-    runSearch();
-    updateUrl();
+  // when a button or link sets the whole query at once: no typing to wait out
+  window.onSearchSet = (query = "") => {
+    debouncedRunSearch.cancel();
+    runSearch(query);
+    updateUrl(query);
   };
+
+  // when user clears search box with button
+  window.onSearchClear = () => window.onSearchSet();
 
   // after page loads
   window.addEventListener("load", searchFromUrl);

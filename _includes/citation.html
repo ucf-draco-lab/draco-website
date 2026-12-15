@@ -116,8 +116,22 @@
           </div>
         {% endif %}
 
-        {% if citation.tags.size > 0 or citation.repo %}
-          {% include tags.html tags=citation.tags repo=citation.repo %}
+        {% comment %}
+          The thrusts a publication belongs to (_data/research_model.yaml) come
+          first among its tags, so the list can be filtered by thrust.
+        {% endcomment %}
+        {% assign citation_tags = "" | split: "," %}
+        {% for thrust in site.data.research_model.thrusts %}
+          {% if thrust.tag and thrust.publications contains citation.id %}
+            {% assign citation_tags = citation_tags | push: thrust.tag %}
+          {% endif %}
+        {% endfor %}
+        {% if citation.tags.size > 0 %}
+          {% assign citation_tags = citation_tags | concat: citation.tags %}
+        {% endif %}
+
+        {% if citation_tags.size > 0 or citation.repo %}
+          {% include tags.html tags=citation_tags repo=citation.repo %}
         {% endif %}
       {% endif %}
     </div>

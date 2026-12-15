@@ -1,0 +1,1037 @@
+---
+---
+
+// The research model on /research/ (_includes/research-model.html): a stack of
+// layers crossed by thrust bars, and a panel that opens one layer or thrust at
+// a time. Ruled rows and plain links, theme variables only, so it holds in all
+// six color themes.
+
+$rm-full: 1080px; // the page is at its full width: thrust names fit on one line
+$rm-names: 1000px; // below it thrust names run up the column
+$rm-wide: 900px; // two-column panel
+$rm-narrow: 620px; // phone: compact rows
+
+// the opening of the Research page: a tagline that breaks into even lines at
+// any width, then the claim
+.research-tagline {
+  max-width: 15em;
+  margin-right: auto;
+  margin-left: auto;
+  text-wrap: balance;
+}
+
+.research-lede {
+  max-width: 760px;
+  margin: 0 auto 30px;
+  color: var(--dark-gray);
+  font-size: 1.15rem;
+  line-height: var(--spacing);
+  text-align: center;
+
+  @media (max-width: $rm-narrow) {
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+}
+
+.rm {
+  --rm-label: 200px;
+  --rm-head: 76px;
+  --rm-row: 56px;
+  --rm-line: var(--light-gray);
+  --rm-bar: var(--primary);
+  --rm-tint: #{"color-mix(in srgb, var(--primary) 13%, transparent)"};
+  --rm-hatch: #{"color-mix(in srgb, var(--accent) 22%, transparent)"};
+  --rm-hatch-faint: #{"color-mix(in srgb, var(--accent) 12%, transparent)"};
+  margin: 30px 0 10px;
+  text-align: left;
+}
+
+.rm [hidden] {
+  display: none !important;
+}
+
+.rm a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.rm [tabindex="-1"]:focus {
+  outline: none;
+}
+
+// ── The stack ───────────────────────────────────────────────────────────────
+
+.rm-matrix {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rm-label) repeat(var(--rm-thrusts), minmax(0, 1fr));
+  grid-template-rows: var(--rm-head) repeat(var(--rm-layers), var(--rm-row));
+  border-bottom: 1px solid var(--rm-line);
+}
+
+.rm-corner {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0 0 12px 4px;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.68rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.rm-corner-thrust::after {
+  content: " \2192";
+}
+
+.rm-corner-layer::after {
+  content: " \2193";
+}
+
+// a rule under each layer, and the surface its states are drawn on
+.rm-band {
+  grid-column: 1 / -1;
+  z-index: 0;
+  border-top: 1px solid var(--rm-line);
+  transition: background-color var(--transition), box-shadow var(--transition);
+}
+
+.rm-row {
+  grid-column: 1;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 10px 0 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.rm-row:hover {
+  color: var(--text);
+}
+
+.rm-row-n {
+  flex: none;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.75rem;
+  transition: color var(--transition);
+}
+
+.rm-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.rm-row-name {
+  font-family: var(--heading);
+  font-size: 0.98rem;
+  font-weight: var(--semi-bold);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: color var(--transition);
+}
+
+.rm-row-name,
+.rm-row-hint,
+.rm-row-flag {
+  white-space: nowrap;
+}
+
+// the hint under a layer's name gives way to "inherits" when a layer beneath
+// it is selected
+.rm-row-sub {
+  position: relative;
+  display: block;
+}
+
+.rm-row-hint {
+  display: block;
+  color: var(--gray);
+  font-size: 0.76rem;
+  letter-spacing: 0.2px;
+  transition: opacity var(--transition);
+}
+
+.rm-row-flag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--accent);
+  font-family: var(--code);
+  font-size: 0.66rem;
+  letter-spacing: 1.2px;
+  line-height: 1.9;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.rm-row-flag::before {
+  content: "\2191  ";
+}
+
+.rm-row:hover .rm-row-name,
+.rm-row:focus-visible .rm-row-name,
+.rm-row.is-peek .rm-row-name,
+.rm-row.is-sel .rm-row-name,
+.rm-row.is-sel .rm-row-n {
+  color: var(--accent);
+}
+
+.rm-row:hover + .rm-band,
+.rm-row:focus-visible + .rm-band,
+.rm-row.is-peek + .rm-band {
+  background-color: var(--rm-tint);
+}
+
+.rm-row.is-sel + .rm-band {
+  background-color: var(--rm-tint);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.rm-row.is-above .rm-row-flag {
+  opacity: 1;
+}
+
+.rm-row.is-above .rm-row-hint {
+  opacity: 0;
+}
+
+// every layer above the selected one inherits its weakness
+.rm-band.is-above {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--rm-hatch) 0 1.5px,
+    transparent 1.5px 9px
+  );
+  transition-delay: calc(var(--rm-step, 0) * 70ms);
+}
+
+// pointing at a layer previews the same thing, more faintly
+.rm:not([data-rm-view="layer"]) .rm-band:has(~ .rm-row:hover),
+.rm:not([data-rm-view="layer"]) .rm-band:has(~ .rm-row:focus-visible) {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--rm-hatch-faint) 0 1.5px,
+    transparent 1.5px 9px
+  );
+}
+
+.rm-col {
+  grid-row: 1 / -1;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: var(--rm-head) repeat(var(--rm-layers), var(--rm-row));
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.rm-col:hover {
+  color: var(--text);
+}
+
+.rm-col-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 3px 12px;
+  text-align: center;
+  transition: opacity var(--transition);
+}
+
+.rm-col-head .icon {
+  color: var(--primary);
+  font-size: 1.05rem;
+  transition: color var(--transition);
+}
+
+// a name wraps between words only; one that is too long spills evenly
+.rm-col-name {
+  font-size: 0.7rem;
+  font-weight: var(--semi-bold);
+  letter-spacing: 0.6px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  transition: color var(--transition);
+}
+
+.rm-slot {
+  position: relative;
+}
+
+// one piece of a thrust's bar; pieces in neighbouring layers join up
+.rm-slot[data-on]::before {
+  content: "";
+  position: absolute;
+  inset: 0 27%;
+  background: var(--rm-bar);
+  opacity: 0.78;
+  transform-origin: bottom;
+  transition: opacity var(--transition), background-color var(--transition);
+}
+
+.rm-slot[data-top]::before {
+  top: 8px;
+}
+
+.rm-slot[data-bottom]::before {
+  bottom: 8px;
+}
+
+// a thrust that runs through every layer is drawn as a broken line
+.rm-col[data-rm-through] .rm-slot[data-on]::before {
+  background: repeating-linear-gradient(
+    0deg,
+    var(--rm-bar) 0 5px,
+    transparent 5px 8px
+  );
+}
+
+.rm-col:hover .rm-slot[data-on]::before,
+.rm-col:focus-visible .rm-slot[data-on]::before,
+.rm-col.is-peek .rm-slot[data-on]::before {
+  opacity: 1;
+}
+
+.rm-col:hover .rm-col-name,
+.rm-col:focus-visible .rm-col-name,
+.rm-col.is-peek .rm-col-name,
+.rm-col.is-sel .rm-col-name,
+.rm-col.is-sel .rm-col-head .icon {
+  color: var(--accent);
+}
+
+.rm-col.is-sel,
+.rm-slot.is-hit {
+  --rm-bar: var(--accent);
+}
+
+.rm-col.is-sel .rm-slot[data-on]::before,
+.rm-slot.is-hit[data-on]::before {
+  opacity: 1;
+}
+
+.rm-col.is-dim .rm-slot[data-on]::before {
+  opacity: 0.2;
+}
+
+.rm-col.is-dim .rm-col-head {
+  opacity: 0.5;
+}
+
+.rm-col.is-dim:hover .rm-slot[data-on]::before,
+.rm-col.is-dim:focus-visible .rm-slot[data-on]::before,
+.rm-col.is-dim.is-peek .rm-slot[data-on]::before {
+  opacity: 0.6;
+}
+
+.rm-col.is-dim:hover .rm-col-head,
+.rm-col.is-dim:focus-visible .rm-col-head {
+  opacity: 1;
+}
+
+// the bars rise from silicon to swarms the first time the stack is seen
+.rm-live:not(.rm-in) .rm-slot[data-on]::before {
+  transform: scaleY(0);
+}
+
+.rm-live.rm-in .rm-slot[data-on]::before {
+  animation: rm-rise 110ms linear both;
+  animation-delay: calc(var(--rm-c, 0) * 70ms + var(--rm-r, 0) * 100ms);
+}
+
+@keyframes rm-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+// what the stack is showing, and the way down to the details
+.rm-caption {
+  margin: 16px 0 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--accent);
+}
+
+.rm-caption-text {
+  min-height: 1.65em;
+  margin: 0 0 6px;
+  color: var(--dark-gray);
+  font-family: var(--code);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  text-align: left;
+}
+
+// ── The panel ───────────────────────────────────────────────────────────────
+
+.rm-panel {
+  margin-top: 14px;
+  padding-top: 24px;
+  border-top: 2px solid var(--primary);
+}
+
+.rm-panel p {
+  text-align: left;
+}
+
+.rm-kicker {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-family: var(--code);
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.rm-title {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.rm-title a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.rm-title a .icon {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.85em;
+  opacity: 1;
+}
+
+.rm-what,
+.rm-claim {
+  margin: 0 0 16px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.rm-facts {
+  margin: 0 0 14px;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.74rem;
+  letter-spacing: 0.3px;
+  line-height: 1.7;
+}
+
+// facts run on like a sentence, breaking only between facts; each separator
+// stays with the fact before it
+.rm-facts span,
+.rm-index-facts span {
+  white-space: nowrap;
+}
+
+.rm-facts span:not(:last-child)::after,
+.rm-index-facts span:not(:last-child)::after {
+  content: "\00a0\00b7";
+  margin-right: 0.35em;
+}
+
+.rm-back {
+  margin: 0 0 22px;
+}
+
+.rm-back a,
+.rm-jump,
+.rm-pubs,
+.rm-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: var(--semi-bold);
+  letter-spacing: 0.3px;
+  text-decoration: none;
+}
+
+.rm-back a .icon,
+.rm-jump .icon,
+.rm-pubs .icon,
+.rm-more .icon {
+  font-size: 0.85em;
+}
+
+.rm-actions,
+.rm-more {
+  margin: 0;
+}
+
+.rm-more {
+  margin-top: 10px;
+}
+
+// the thrust index
+.rm-index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rm-index li {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rm-line);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.rm-index li:last-child {
+  border-bottom: 1px solid var(--rm-line);
+}
+
+.rm-index-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 17em) minmax(0, 1fr) 18px;
+  column-gap: 16px;
+  row-gap: 3px;
+  align-items: baseline;
+  padding: 14px 8px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--transition);
+}
+
+.rm-index-row:hover,
+.rm-index-row:focus-visible {
+  background-color: var(--rm-tint);
+  color: var(--text);
+}
+
+.rm-index-icon {
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--primary);
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+.rm-index-name {
+  font-size: 1.05rem;
+  font-weight: var(--semi-bold);
+  letter-spacing: 0.3px;
+  transition: color var(--transition);
+}
+
+.rm-index-row:hover .rm-index-name,
+.rm-index-row:focus-visible .rm-index-name {
+  color: var(--accent);
+}
+
+.rm-index-claim {
+  color: var(--dark-gray);
+  font-size: 0.95rem;
+}
+
+.rm-index-facts {
+  grid-column: 2 / 4;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.72rem;
+  letter-spacing: 0.3px;
+}
+
+.rm-index-go {
+  grid-column: 4;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--gray);
+  font-size: 0.8rem;
+}
+
+// a note on one layer
+.rm-terms {
+  margin: 0 0 16px;
+}
+
+.rm-terms > div {
+  padding: 11px 0;
+  border-top: 1px solid var(--rm-line);
+}
+
+.rm-terms > div:last-child {
+  border-bottom: 1px solid var(--rm-line);
+}
+
+.rm-terms dt {
+  margin: 0 0 3px;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.68rem;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.rm-terms dd {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.rm-through {
+  margin: 0;
+  color: var(--dark-gray);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+// a thrust and its work, layer by layer
+.rm-thrust {
+  padding: 28px 0;
+  border-top: 1px solid var(--rm-line);
+}
+
+// the script marks the first thrust in sight
+.rm-live .rm-thrust.is-first {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rm-cells {
+  display: grid;
+  gap: 26px;
+  min-width: 0;
+}
+
+.rm-cell {
+  min-width: 0;
+}
+
+// how the thrust's projects and papers fit together
+.rm-story p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.98rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.rm-cell-layer {
+  margin: 0 0 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--rm-line);
+  font-family: var(--heading);
+  font-size: 0.86rem;
+  font-weight: var(--semi-bold);
+  letter-spacing: 1.5px;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.rm-cell-layer a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.rm-cell-layer a:hover,
+.rm-cell-layer a:focus-visible {
+  color: var(--accent);
+}
+
+.rm-cell-n {
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.75rem;
+  font-weight: var(--regular);
+  letter-spacing: 0;
+}
+
+.rm-group + .rm-group {
+  margin-top: 16px;
+}
+
+.rm-label {
+  margin: 0 0 2px;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.68rem;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.rm-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rm-list li {
+  margin: 0;
+  padding: 8px 0;
+  text-align: left;
+  line-height: 1.45;
+}
+
+.rm-list li + li {
+  border-top: 1px dotted var(--rm-line);
+}
+
+.rm-item {
+  font-weight: var(--semi-bold);
+  letter-spacing: 0.2px;
+}
+
+.rm-list-papers .rm-item {
+  font-size: 0.95rem;
+  font-weight: var(--regular);
+}
+
+.rm-item-line {
+  display: block;
+  margin-top: 2px;
+  color: var(--dark-gray);
+  font-size: 0.88rem;
+}
+
+.rm-done {
+  margin-right: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--rm-line);
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+// ── One view at a time, once the script is running ──────────────────────────
+
+.rm:not(.rm-live) .rm-back,
+.rm:not(.rm-live) .rm-through {
+  display: none;
+}
+
+.rm:not(.rm-live) .rm-layers {
+  margin-top: 34px;
+}
+
+.rm:not(.rm-live) .rm-layer {
+  padding: 22px 0;
+  border-top: 1px solid var(--rm-line);
+}
+
+.rm-thrusts-kicker {
+  display: none;
+}
+
+.rm-live[data-rm-view="layer"] .rm-thrusts-kicker {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.rm-live .rm-back,
+.rm-live .rm-layers,
+.rm-live .rm-thrusts {
+  display: none;
+}
+
+.rm-live[data-rm-view="layer"] .rm-back,
+.rm-live[data-rm-view="thrust"] .rm-back,
+.rm-live[data-rm-view="layer"] .rm-layers,
+.rm-live[data-rm-view="layer"] .rm-thrusts,
+.rm-live[data-rm-view="thrust"] .rm-thrusts {
+  display: block;
+}
+
+.rm-live[data-rm-view="layer"] .rm-overview,
+.rm-live[data-rm-view="thrust"] .rm-overview {
+  display: none;
+}
+
+// a layer: its note, then only the cells of the thrusts that work there
+.rm-live[data-rm-view="layer"] .rm-thrust {
+  padding: 18px 0;
+}
+
+.rm-live[data-rm-view="layer"] .rm-thrust .rm-kicker,
+.rm-live[data-rm-view="layer"] .rm-thrust .rm-facts,
+.rm-live[data-rm-view="layer"] .rm-thrust .rm-actions,
+.rm-live[data-rm-view="layer"] .rm-story,
+.rm-live[data-rm-view="layer"] .rm-cell-layer {
+  display: none;
+}
+
+.rm-live[data-rm-view="layer"] .rm-thrust .rm-title {
+  margin-bottom: 4px;
+  font-size: 1.15rem;
+}
+
+.rm-live[data-rm-view="layer"] .rm-thrust .rm-title a::after {
+  content: "\2192";
+  color: var(--gray);
+  font-size: 0.9em;
+  transition: color var(--transition), transform var(--transition);
+}
+
+.rm-live[data-rm-view="layer"] .rm-thrust .rm-title a:hover,
+.rm-live[data-rm-view="layer"] .rm-thrust .rm-title a:focus-visible {
+  color: var(--accent);
+}
+
+.rm-live[data-rm-view="layer"] .rm-thrust .rm-title a:hover::after {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.rm-live[data-rm-view="layer"] .rm-claim {
+  margin-bottom: 10px;
+  color: var(--dark-gray);
+  font-size: 0.92rem;
+}
+
+// a thrust on its own: the heading is no longer a way in
+.rm-live[data-rm-view="thrust"] .rm-title a {
+  cursor: default;
+}
+
+// ── Wide screens: two columns ───────────────────────────────────────────────
+
+@media (min-width: $rm-wide) {
+  .rm-thrust {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+    column-gap: 44px;
+    align-items: start;
+  }
+
+  .rm-cell:has(.rm-group + .rm-group) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .rm-cell:has(.rm-group + .rm-group) .rm-cell-layer {
+    grid-column: 1 / -1;
+  }
+
+  .rm-cell:has(.rm-group + .rm-group) .rm-group + .rm-group {
+    margin-top: 0;
+  }
+
+  .rm:not(.rm-live) .rm-layers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 36px;
+  }
+
+  .rm-live[data-rm-view="layer"] .rm-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+    column-gap: 44px;
+    align-items: start;
+  }
+
+  .rm-live[data-rm-view="layer"] .rm-back {
+    grid-column: 1 / -1;
+  }
+
+  .rm-live[data-rm-view="layer"] .rm-thrust {
+    display: block;
+  }
+
+  // a thrust's heading stays in sight while its work scrolls past
+  .rm-live[data-rm-view="thrust"] .rm-thrust-head {
+    position: sticky;
+    top: calc(var(--rm-header, 0px) + 28px);
+  }
+}
+
+// ── Just under full width: thrust names may take two lines ──────────────────
+
+@media (max-width: $rm-full - 1px) {
+  .rm {
+    --rm-head: 78px;
+  }
+
+  // icons stay level, names stay on the rule
+  .rm-col-head {
+    justify-content: space-between;
+    padding-top: 10px;
+  }
+}
+
+// ── Narrower still: thrust names run up the column ──────────────────────────
+
+@media (max-width: $rm-names - 1px) {
+  .rm {
+    --rm-head: 140px;
+  }
+
+  .rm-col-head {
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    padding-top: 0;
+  }
+
+  .rm-col-name {
+    font-size: 0.62rem;
+    letter-spacing: 0.8px;
+    line-height: 1.2;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+}
+
+// ── One column: narrower labels ─────────────────────────────────────────────
+
+@media (max-width: $rm-wide - 1px) {
+  .rm {
+    --rm-label: 168px;
+  }
+
+  // room for two lines, so the stack does not shift as the caption changes
+  .rm-caption-text {
+    min-height: 3.3em;
+  }
+
+  // the index stacks: icon beside the name, claim and facts the full width
+  .rm-index-row {
+    grid-template-columns: 26px minmax(0, 1fr) 18px;
+    column-gap: 10px;
+  }
+
+  .rm-index-icon {
+    grid-row: 1;
+    align-self: baseline;
+    text-align: left;
+  }
+
+  .rm-index-name {
+    grid-column: 2;
+  }
+
+  .rm-index-claim,
+  .rm-index-facts {
+    grid-column: 1 / 3;
+  }
+
+  .rm-index-go {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+  }
+
+  .rm-thrust-head {
+    margin-bottom: 22px;
+  }
+
+  .rm-live[data-rm-view="layer"] .rm-thrust-head {
+    margin-bottom: 0;
+  }
+
+  .rm-live[data-rm-view="layer"] .rm-layers {
+    margin-bottom: 26px;
+  }
+}
+
+// ── Phones: compact rows, one word per layer ────────────────────────────────
+
+@media (max-width: $rm-narrow) {
+  .rm {
+    --rm-label: 118px;
+    --rm-head: 132px;
+    --rm-row: 48px;
+  }
+
+  .rm-corner {
+    padding-bottom: 10px;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+  }
+
+  .rm-row {
+    gap: 8px;
+    padding: 0 4px 0 2px;
+  }
+
+  .rm-row-name {
+    font-size: 0.78rem;
+    letter-spacing: 0.6px;
+  }
+
+  .rm-row-sub {
+    display: none;
+  }
+
+  .rm-col-head {
+    gap: 7px;
+    padding-bottom: 10px;
+  }
+
+  .rm-col-head .icon {
+    font-size: 0.95rem;
+  }
+
+  .rm-slot[data-on]::before {
+    inset: 0 22%;
+  }
+
+  .rm-slot[data-top]::before {
+    top: 8px;
+  }
+
+  .rm-slot[data-bottom]::before {
+    bottom: 8px;
+  }
+
+  .rm-caption-text {
+    font-size: 0.78rem;
+  }
+
+  .rm-facts,
+  .rm-index-facts {
+    font-size: 0.68rem;
+    letter-spacing: 0;
+  }
+
+  .rm-title {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-live .rm-slot[data-on]::before {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .rm-band,
+  .rm-band.is-above {
+    transition: none;
+  }
+}

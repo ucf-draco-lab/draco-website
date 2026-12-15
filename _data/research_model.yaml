@@ -1,0 +1,472 @@
+# The research model shown on /research/: a stack of layers ("from silicon to
+# swarms") crossed by the lab's research thrusts. _includes/research-model.html
+# draws it, and _includes/citation.html reads it to tag each publication with
+# its thrust.
+#
+# How to maintain it
+#   - A new project: add its card title (exactly as in _data/projects.yaml) to
+#     one cell under `work`, in each thrust it belongs to.
+#   - A new interactive paper: add its file name (without .md) to one cell.
+#   - A new publication: add its id (as in _data/citations.yaml, which is
+#     generated from _bibliography/) to `publications` in each thrust it
+#     belongs to. Ids are quoted so that all-digit ids stay text.
+#   - A new thrust or layer: add an entry; the page redraws itself.
+# The build warns about anything named here that does not exist, about a link
+# in a story that leads to no page, and about publications or interactive
+# papers that are not placed in any thrust (_plugins/research_model.rb). Every count on the page is worked out from this
+# file at build time.
+
+# Layers, listed from the bottom of the stack to the top.
+#   name     one word, shown on the stack
+#   hint     a few words under the name
+#   what     what the layer is made of
+#   assumes  what everything built on this layer takes for granted
+#   fails    how that assumption breaks
+layers:
+  - id: silicon
+    name: Silicon
+    hint: transistors and signals
+    what: Transistors, analog and mixed-signal blocks, and the power and electromagnetic signals a chip gives off as it works.
+    assumes: The chip that was fabricated is the chip that was designed, and it tells an observer nothing beyond its outputs.
+    fails: Power draw and electromagnetic emissions follow the data being processed, and analog blocks can hide changes that digital verification never examines.
+
+  - id: logic
+    name: Logic
+    hint: gates and RTL
+    what: Gates, state machines, and the register-transfer level (RTL) code that describes them.
+    assumes: The logic implements its specification and nothing else.
+    fails: Malicious logic hides in designs too large to read, a state encoding reveals which state a controller is in, and formal proofs stall before they reach production scale.
+
+  - id: architecture
+    name: Architecture
+    hint: processors and memory
+    what: Processors, accelerators, and memory.
+    assumes: Operands and keys stay inside the machine while it computes.
+    fails: Every operand is plaintext at the moment it is used, and each repeated operation hands an attacker another trace to accumulate.
+
+  - id: algorithms
+    name: Algorithms
+    hint: ciphers and models
+    what: Ciphers, hash functions, and machine-learning models.
+    assumes: The mathematics holds, and the implementation keeps its secret.
+    fails: A sound cipher can give up its key through the device that runs it, and a deployed model can give up its parameters the same way.
+
+  - id: networks
+    name: Networks
+    hint: devices and protocols
+    what: Embedded devices, home routers, and the protocols that connect them.
+    assumes: Every device is what it claims to be and can afford the protection it needs.
+    fails: The smallest devices cannot carry a conventional network stack, and one compromised appliance on a home network can go unnoticed.
+
+  - id: swarms
+    name: Swarms
+    hint: vehicles in coordination
+    what: Groups of autonomous vehicles that coordinate without a leader.
+    assumes: Every member of the group follows the same rules.
+    fails: An adversary joins the group, and a behavior that held in simulation meets real radios and real batteries.
+
+# What stands in for "the layers above" at the top of the stack.
+top_inherits: The mission. Nothing sits above the swarm.
+
+# Thrusts, in the order their columns are drawn.
+#   name          full name
+#   short         column heading on the stack
+#   tag           the tag publications in this thrust carry in the list
+#   icon          Font Awesome icon
+#   claim         one line on what the thrust is
+#   story         a few sentences on how its projects and papers fit together,
+#                 in Markdown; links start at the site root (/projects/...)
+#   through_line  true for a thrust that runs through every layer
+#   papers_topic  topic on /papers/ that lists the thrust's interactive papers
+#   work          one cell per layer the thrust works in:
+#                   layer     a layer id (or "all" for a through-line thrust)
+#                   projects  card titles from _data/projects.yaml
+#                   papers    interactive paper file names from _papers/
+#                   show      how many papers to list before "browse all"
+#   publications  ids from _data/citations.yaml
+thrusts:
+  - id: side-channel
+    name: Side Channel Analysis
+    short: Side Channels
+    tag: side-channel-analysis
+    icon: fa-solid fa-wave-square
+    claim: Power and electromagnetic analysis, and machine learning over the traces it produces.
+    story: >-
+      [Shadow AI](/projects/shadow-ai.html) fingerprints workloads on machines we do not control; [Trace-AI](/projects/trace-ai.html) carries that from detection to attribution; [Aegis](/projects/aegis.html) measures what an edge ML accelerator gives up about its own model, and builds what closes the leak.
+    work:
+      - layer: silicon
+        projects:
+          - Shadow AI
+          - Aegis
+          - LATTE
+          - Security in Automobile Systems
+        papers:
+          - sdmlp-dpa-logic
+      - layer: logic
+        papers:
+          - sfsm-secure-fsm
+          - fsm-power-encoding
+          - fsm-transition-recovery
+          - design-for-security-iot
+      - layer: architecture
+        projects:
+          - Homomorphic Acceleration Side-Channel Attacks
+        papers:
+          - control-flow-power
+      - layer: algorithms
+        projects:
+          - Trace-AI
+        papers:
+          - gift-sbox-leakage
+          - tvla-gift-cofb
+          - aes-sbox-normality
+          - stealing-ml-parameters
+          - tp-net-privacy
+    publications:
+      - "jcp3040038"                                         # 2023  Challenging Assumptions of Normality in AES s-Box Configurations un...
+      - "jcp3030018"                                         # 2023  Power-Based Side-Channel Attacks on Program Control Flow with Machi...
+      - "borowczak-ises"                                     # 2022  Using Power to Uncover the Secrets from Within: A Hands-on Explorat...
+      - "nist-lwc-2022"                                      # 2022  TVLA, Correlation Power Analysis and Side-Channel Leakage Assessmen...
+      - "ises-2022"                                          # 2022  TP-NET: Training Privacy-Preserving Deep Neural Networks Under Side...
+      - "iccd-2022"                                          # 2022  Transition Recovery Attack on Embedded State Machines Using Power A...
+      - "Borowczak2022"                                      # 2022  S*FSMs for Reduced Information Leakage: Power Side Channel Protecti...
+      - "INL-innovation"                                     # 2021  Side Channels and ML Defense: Power Analysis to Define ML Vulnerabi...
+      - "borowczak-codebreaker"                              # 2021  Systems Have Leaky Side Channels And Attackers Know It What Can You...
+      - "9516772"                                            # 2021  Stealing Machine Learning Parameters via Side Channel Power Attacks
+      - "9516763"                                            # 2021  Side-channel Leakage Assessment Metrics: A Case Study of GIFT Block...
+      - "borowczak-boise"                                    # 2020  Exploiting Simplified Models of Complex Systems; Exploiting (and pr...
+      - "JETTD"                                              # 2019  A State Machine Encoding Methodology Against Power Analysis Attacks
+      - "iet:/content/journals/10.1049/iet-cdt.2018.5186"    # 2019  Mitigating early-boot information leakage using SFSM
+      - "LPFSMrAgrawal"                                      # 2019  A State Encoding Methodology for Side-Channel Security vs. Power Tr...
+      - "Borowczak2018ISVLSI"                                # 2018  Designing for Security Within and Between IoT Devices
+      - "borowczak-iac"                                      # 2016  Hardware Security in the Era of Big Data, the IoT and Connected Med...
+      - "borowczak2014enabling"                              # 2014  Enabling side channel secure FSMs in the presence of low power requ...
+      - "borowczak2013secure"                                # 2013  Secure controllers: Requirements of S*FSM
+      - "borowczak2012s"                                     # 2012  S*FSM: A Paradigm Shift for Attack Resistant FSM Designs and Encodi...
+      - "ramakrishnan2012sdmlp"                              # 2012  SDMLp: On the use of complementary Pass transistor Logic for design...
+
+  - id: hardware-trust
+    name: Hardware Trojans & Trust
+    short: Trojans & Trust
+    tag: hardware-trust
+    icon: fa-solid fa-bug
+    claim: Malicious logic, and the verification that is supposed to catch it.
+    story: >-
+      [Dark Matter](/projects/dark-matter.html) works the analog and mixed-signal blocks that digital verification never examines, following earlier lab work on FPGA bitstream Trojans. On the defense side, [Dark Logic](/projects/dark-logic.html) attacks the state explosion that keeps formal methods off production-scale designs, and [RTL Insight](/projects/rtl-insight.html) builds the static analysis that makes large RTL legible in the first place.
+    work:
+      - layer: silicon
+        projects:
+          - Dark Matter
+          - Trojan Detection Using Side Channel Analysis
+          - Attacks on Memristor Devices
+          - FPGA-based Memristor Pattern Generator and Tester
+      - layer: logic
+        projects:
+          - RTL Insight
+          - Dark Logic
+          - Circe
+          - Dark Fabric
+          - Converting Scan Dumps to Gold
+      - layer: architecture
+        projects:
+          - Formal Verification of a RISC-V Processor
+    publications:
+      - "ifip-iot2024"                                       # 2024  Hardware Trojan Key-Corruption Detection with Automated Neural Arch...
+      - "asemf2023"                                          # 2023  Capabilities of Generative Artificial Intelligence for Circuit Desi...
+
+  - id: architectures
+    name: Secure & Resilient Architectures
+    short: Architectures
+    tag: secure-architectures
+    icon: fa-solid fa-microchip
+    claim: Architectures that keep their secrets.
+    story: >-
+      [Encrypted processor frameworks](/projects/encrypted-processor.html) and [partially homomorphic execution in real hardware](/projects/side-channel-resistant-architecture.html) aim at computation that never exposes a plaintext operand; [polymorphic components](/projects/polymorphic-components.html) break the trace accumulation every side-channel attack depends on; [Signal Insight](/projects/signal-insight.html) asks what information theory can tell us about power before the simulator can.
+    work:
+      - layer: logic
+        projects:
+          - Polymorphic Encrypted Components
+          - Signal Insight
+      - layer: architecture
+        projects:
+          - Encrypted Processor Framework & Accelerator
+          - Side-Channel-Resistant Computer Architecture
+        papers:
+          - saga-in-memory
+          - usb-self-protecting
+          - avionics-safety-design
+    publications:
+      - "ifip-iot2025"                                       # 2025  LMAP - Low-cost Microcontroller Architecture Platform
+      - "mwscas2024"                                         # 2024  SAGA: Synthesis Augmentation with Genetic Algorithms for In-Memory ...
+      - "wilsey2008self"                                     # 2008  Self-protecting storage device
+      - "vemuri2008safety"                                   # 2008  Safety-Centric Design of Distributed Embedded Avionics
+      - "anderson2008use"                                    # 2008  The Use of Device Simulation in Development of USB Storage Devices
+
+  - id: cryptography
+    name: Cryptographic Design
+    short: Cryptography
+    tag: cryptographic-design
+    icon: fa-solid fa-key
+    claim: Hash functions, post-quantum primitives, and the ledgers that depend on them.
+    story: >-
+      [MiNTT](/papers/mintt-lattice-hash/) is a family of post-quantum compression functions built on module lattices, and the lab's [SHA-256 studies](/papers/sha256-avalanche/) test the strict avalanche criterion with each of the hash's sub-functions removed. [LATTE](/projects/latte.html) asks how much of a post-quantum secret key leaks through a microcontroller's power draw. Further up the stack, the ledger work covers [a two-chain voting system built by students](/papers/blockchain-elections/) and [carbon credits on a shared ledger](/papers/carbon-credit-chain/).
+    work:
+      - layer: algorithms
+        projects:
+          - LATTE
+          - Encrypted Processor Framework & Accelerator
+        papers:
+          - mintt-lattice-hash
+          - sha256-avalanche
+      - layer: networks
+        papers:
+          - blockchain-elections
+          - carbon-credit-chain
+    publications:
+      - "cryptography10030032"                               # 2026  Relaxation of Strict Avalanche Criterion on All SHA-256 Sub-Functio...
+      - "11414067"                                           # 2026  MiNTT: A Family of Module Lattice-based Cryptographic Compression F...
+      - "cryptography8030040"                                # 2024  Strict Avalanche Criterion of SHA-256 and Sub-Function-Removed Vari...
+      - "saraji2021blockchain"                               # 2021  A Blockchain-based Carbon Credit Ecosystem
+      - "Borowczak2018ISC2-BLESS"                            # 2018  Blockchain-Based Election Infrastructures
+
+  - id: ai-security
+    name: AI Security & Privacy
+    short: AI Security
+    tag: ai-security
+    icon: fa-solid fa-brain
+    claim: What a learning model gives away, what corrupts it, and what it can be trusted to detect.
+    story: >-
+      A model in training [gives up its settings through its power draw](/papers/stealing-ml-parameters/), and [TP-NET](/papers/tp-net-privacy/) hides a network's size in random sub-networks. [Jangseung](/papers/jangseung-poisoning/) guards a model against poisoned training data, and the privacy work covers [a fair learner that never sees the private column](/papers/dicpf-private-fair-learning/), [a graph network that guards private attributes](/papers/gcn-private-attributes/), and [noise-protected averages for edge devices](/papers/pcu-fl-private-aggregation/). On the detection side, the lab flags [malicious URLs from 15 features](/papers/malicious-url-features/), groups [ransomware campaigns by fuzzy hash](/papers/tlsh-ransomware/), and [recognizes a typist by rhythm alone](/papers/spy-hunter-keystrokes/).
+    work:
+      - layer: algorithms
+        projects:
+          - Aegis
+          - Shadow AI
+          - Trace-AI
+        papers:
+          - stealing-ml-parameters
+          - tp-net-privacy
+          - jangseung-poisoning
+          - dicpf-private-fair-learning
+          - gcn-private-attributes
+          - pcu-fl-private-aggregation
+          - disco-suitability
+      - layer: networks
+        papers:
+          - malicious-url-features
+          - tlsh-ransomware
+          - spy-hunter-keystrokes
+    publications:
+      - "11373715"                                           # 2026  A Statistical Approach for Keystroke Continuous Authentication Subv...
+      - "cars-2025"                                          # 2025  Discrete Gaussian Integer Aggregation and Trust-Budget Gating for F...
+      - "cars-2024"                                          # 2024  Feature Selection Framework for Optimizing ML-based Malicious URL D...
+      - "inl-poster-2023"                                    # 2023  Faster Cyberattack Response Using STIG
+      - "foster2023faster"                                   # 2023  Faster Cyberattack Response Using STIG
+      - "ises-2022"                                          # 2022  TP-NET: Training Privacy-Preserving Deep Neural Networks Under Side...
+      - "wsdm-2022"                                          # 2022  Learning Privacy-Preserving Graph Convolutional Network with Partia...
+      - "inl-poster-2021"                                    # 2021  Data Analysis for Flexible Test Corpora in Structured Intelligence
+      - "INL-innovation"                                     # 2021  Side Channels and ML Defense: Power Analysis to Define ML Vulnerabi...
+      - "SDM-2021"                                           # 2021  Doctoral Poster Presentation
+      - "wolf2021data"                                       # 2021  Data-Driven Suitability Analysis to Enable Machine Learning Explain...
+      - "ieee-big-data-2021"                                 # 2021  Comparing Ransomware using TLSH and @DisCo Analysis Frameworks
+      - "wolf2021jangseung"                                  # 2021  Jangseung: A Guardian for Machine Learning Algorithms to Protect Ag...
+      - "9516772"                                            # 2021  Stealing Machine Learning Parameters via Side Channel Power Attacks
+      - "9534017"                                            # 2021  Privacy-Preserving Fair Machine Learning Without Collecting Sensiti...
+      - "inl-poster-2020"                                    # 2020  Machine Learning Fragility, Resiliency, and Reliability
+      - "ICMLA"                                              # 2019  One-class Classification to Continuously Authenticate Users Based o...
+      - "ContinuousSpyHunter"                                # 2019  Dynamic Anonymized Evaluation for Behavioral Continuous Authenticat...
+
+  - id: autonomous
+    name: Autonomous Systems & IoT
+    short: Autonomy & IoT
+    tag: autonomous-systems
+    icon: fa-solid fa-circle-nodes
+    claim: Coordination that survives contact with the field.
+    story: >-
+      [SHARKS](/projects/sharks.html) draws its coordination mechanisms from biology — collective behaviors that already evolved under predation and deception — and asks which missions each one can carry and what an adversary inside the group does to it. [PUPS](/projects/pups.html) is the untethered platform that keeps those claims honest. [CHIRP](/projects/chirp.html) targets the other end of the scale — peer-to-peer networking on devices too small for a conventional stack.
+    work:
+      - layer: networks
+        projects:
+          - CHIRP
+          - Router Canaries for Home Networks
+        papers:
+          - s-chirp
+          - router-canaries
+          - portable-tor-router
+          - design-for-security-iot
+      - layer: swarms
+        projects:
+          - SHARKS
+          - PUPS
+        papers:
+          - sharks-swarms
+          - sharks-3d
+          - swarm-ejection-defense
+          - evo-schirp
+    publications:
+      - "icce-2020-sharks"                                   # 2020  Defensive Strategies for Autonomous Decentralized Lightweight Swarms
+      - "icce-2020-canary"                                   # 2020  Detecting DDoS Attacks Near The Edge with Router Canaries
+      - "MDDevConnect20"                                     # 2020  Methods for Adaptive Autonomous Drone Swarm Attack Resilience
+      - "9109421"                                            # 2020  Secure and Resilient Swarms: Autonomous Decentralized Lightweight U...
+      - "smartcities2019"                                    # 2019  Adversarial Impacts on Autonomous Decentralized Lightweight Swarms
+      - "19MDDevConnect"                                     # 2019  Autonomous Decentralized Swarms with Adversarial Resistance
+      - "8595464"                                            # 2019  S-CHIRP: Securing Communications in Lightweight Peer-to-Peer Networ...
+      - "TampaDevConnect"                                    # 2018  Lightweight Command, Control, and Communication for Heterogenous Ag...
+      - "Borowczak2018ISC2-5GWork"                           # 2018  EVO-SCHIRP: Evolved Secure Swarm Communications
+      - "Borowczak2018ISC2"                                  # 2018  Secure and Decentralized Swarm Behavior with Autonomous Agents for ...
+      - "Borowczak2018ISVLSI"                                # 2018  Designing for Security Within and Between IoT Devices
+      - "Borowczak2018SCHIRP"                                # 2018  S-CHIRP: Secure Communication for Heterogeneous IoTs with Round-Rob...
+      - "Borowczak2018ToR"                                   # 2018  Portable Tor Router: Easily Enabling Web Privacy for Consumers
+      - "borowczak-wycbyersec"                               # 2017  Attack! Of the IoT: Are your devices becoming digital informants?
+
+  - id: education
+    name: Education & Workforce
+    short: Education
+    tag: education
+    icon: fa-solid fa-graduation-cap
+    claim: Computing and cybersecurity education, from K-12 classrooms to graduate research.
+    story: >-
+      People build and defend every layer of the stack, so the lab studies how those people learn. The work runs from [computer science integrated into Wyoming's K-8 classrooms](/papers/wyslice-cs-integration/) and [summer cyber camps](/papers/integrated-outreach/), through [a cybersecurity microcredential built with teachers](/papers/cyber-microcredentials/) and [a first programming course run in sprints](/papers/flexible-learning-cycles/), to [how 147 engineering students use generative AI](/papers/trust-but-verify/).
+    through_line: true
+    papers_topic: education
+    work:
+      - layer: all
+        show: 6
+        papers:
+          - trust-but-verify
+          - genai-peer-tutor
+          - flexible-learning-cycles
+          - cyber-microcredentials
+          - wyslice-cs-integration
+          - integrated-outreach
+          - allowed-to-embedded
+          - ants-go-marching
+          - arduinos-and-games
+          - astronomy-stem-pld
+          - authentic-science-lassi
+          - block-of-code
+          - cloud-notebooks
+          - conflict-lesson-study
+          - confusion-over-models
+          - cs-outreach-engagement
+          - cyber-authentic-inquiry
+          - cyber-microcredential-framework
+          - cyber-pd-lesson-plans
+          - freshman-soft-skills
+          - future-faculty-step
+          - gencyber-badge
+          - laramie-river-scouts
+          - mill-creek-source-tracking
+          - robotics-science-art
+          - science-in-hand
+          - small-sample-likert
+          - stem-partnerships
+          - stem-team-communication
+          - storm-water-derivative
+          - virtual-summer-camp
+          - youdemo-video-assessment
+    publications:
+      - "borowczak2026allowed"                               # 2026  From Allowed to Embedded: Student Perceptions of AI Use Across Engi...
+      - "borowczak2026trust"                                 # 2026  Trust but Verify: Engineering Students' Adoption of Generative AI a...
+      - "mair2026peertutor"                                  # 2026  Generative AI Peer Tutoring to Support Peer-Reviewed Source Identif...
+      - "asee_peer2025"                                      # 2025  Flexible Learning Cycles: Introducing an Agile Constructivist Pedag...
+      - "borowczak2025"                                      # 2025  Integrating Micro:bits for Cross-Disciplinary Computer Science Inst...
+      - "edsci2025"                                          # 2025  Building Successful STEM Partnerships in Education: Strategies for ...
+      - "borowczak2025ai"                                    # 2025  Integrating Generative AI into Microelectronics Education: Implicat...
+      - "1742"                                               # 2024  Quantitative Techniques With Small Sample Sizes: An Educational Sum...
+      - "asee_peer2024"                                      # 2024  Integrating Computing Throughout K-12 While Bridging the Digital Di...
+      - "asee_peer_41204"                                    # 2022  The Artful Craft of Improving Virtual Summer Camps in the Midst of ...
+      - "asee_peer_41203"                                    # 2022  On the Development of Cybersecurity and Computing Centric Professio...
+      - "reynolds2022confusion"                              # 2022  Confusion Over Models: Exploring Discourse in a STEM Professional D...
+      - "educsci12010004"                                    # 2022  Computer Science beyond Coding: Partnering to Create Teacher Cybers...
+      - "burrows2022stem"                                    # 2022  Intentional Focus on Integrated STEM: Was Costner the Original STEM...
+      - "nicek1221"                                          # 2021  K-12 Teachers Experiences of Cybersecurity During the Micro-credent...
+      - "asee-Bekir"                                         # 2021  Designing a Creative Cybersecurity Micro-credential Course for Educ...
+      - "asee-NSFWySLICE"                                    # 2021  WySLICE - Integrating Computer Science throughout Existing K-12 Cor...
+      - "bekir-design-thinking"                              # 2021  Using Design Thinking Approach: Micro-credential Professional Devel...
+      - "aera-2021-fostering"                                # 2021  Fostering accessibility: Creating high-quality, competency-based co...
+      - "iceti-2021-eval"                                    # 2021  A University's developmental framework: Creating, implementing, and...
+      - "BurrBoroMuga20212c"                                 # 2021  Assisting K-12 Teachers to Make the Connection between Computationa...
+      - "bekir-stem-micro-cred"                              # 2021  Lessons learned on integrating STEM into a micro-credential cyberse...
+      - "borowczak-dber"                                     # 2021  Weaving together Cybersecurity & CS into Existing STEM Disciplines:...
+      - "mugayitoglu2021university"                          # 2021  A University's developmental framework: Creating, implementing, and...
+      - "educsci11010021"                                    # 2021  Integrated STEM for Teacher Professional Learning and Development: ...
+      - "nicek1220"                                          # 2020  The Importance of Cybersecurity in STEM and CS: a K-12 Micro-creden...
+      - "IntegratedOuteach"                                  # 2020  Integrated Outreach: Increasing Engagement in Computer Science and ...
+      - "NSAShowcaseFa20"                                    # 2020  Hosting a Virtual Teacher Camp
+      - "asee_peer_31078"                                    # 2020  Constructing and Refining Computer Science Outreach Focused on Stud...
+      - "data_coral2"                                        # 2020  Teaching Data Collection and Analysis: Using Data Corral Technology...
+      - "borowczak2020self"                                  # 2020  Self-paced E-learning: Exploring the Development of a Cybersecurity...
+      - "aste2020"                                           # 2020  Integrating Computer Science Into K-12 Science It's Not Programming...
+      - "19nicek12"                                          # 2019  Teaching Cybersecurity Through Physical Computing: A MicroBit Appro...
+      - "19nice"                                             # 2019  Raising Cybersecurity Expectations through Outreach Opportunities a...
+      - "asee_peer_27365"                                    # 2019  Building Collaboration and Securing Interest in Computer Science Ed...
+      - "asee_peer_27304"                                    # 2019  Novel STEM Research Programs Could Minimize Attrition in Undergradu...
+      - "Borowczak2019Fueling"                               # 2019  Fueling Cybersecurity Interest through Authentic Experience, Compet...
+      - "Borowczak2019CSUnplugged"                           # 2019  CS:Unplugged
+      - "educsci9010066"                                     # 2019  Ants Go Marching-Integrating Computer Science into Teacher Professi...
+      - "BorowBurrows2016o9"                                 # 2019  CyberSecurity and Technology: How Do They Fit into a Science Classr...
+      - "burrows2019lesson"                                  # 2019  Computer Science and Engineering: Utilizing Action Research and Les...
+      - "burrows_borowczak_2019"                             # 2019  CyberSecurity and Technology: How Do They Fit into a Science Classr...
+      - "nicek12-borowczak"                                  # 2018  Cybersecurity in Existing STEM Courses- PDs that connect Cybersecur...
+      - "rmcwic18a"                                          # 2018  Accessible Computer Science Education
+      - "rmcwic18b"                                          # 2018  Accessible Computer Science Education Workshop Presentation
+      - "GenCyberNSTA"                                       # 2018  GenCyber Wyoming: COWPOKES, Professional Development, Camp, & Exper...
+      - "showcaseRAMPED"                                     # 2018  Science Teacher Lesson Showcasing Engineering from RAMPED II
+      - "csintegrated"                                       # 2018  Integrating computer science in K-12 classes
+      - "NSAShowcaseFa18"                                    # 2018  Micro:Badge for Cybersecurity Engagement
+      - "2018AAS...23212201B"                                # 2018  Noyce SWARMS Scholars and Two Professional Development Models (LASS...
+      - "asee_peer_30370"                                    # 2018  Enabling Advanced Topics in Computing and Engineering Through Authe...
+      - "NSAShowcaseSp18"                                    # 2018  Computer Science GenCyber Expo: Microbits and Pin Guessers
+      - "FliGridSITE"                                        # 2018  Using Flipgrid with K12 STEM teachers: Successes and challenges
+      - "bleedingedge"                                       # 2018  Developing interest bleeding edge STEM fields like cybersecurity
+      - "integratedstem"                                     # 2018  Integrated STEM: Focus on Informal Education and Community Collabor...
+      - "Borowczak2017AuthInquiry"                           # 2017  Developing Collegiate Cybersecurity Interest through Authentic Inqu...
+      - "borowczak2017harden"                                # 2017  Hardening Freshman Engineering Student Soft Skills
+      - "borowczak2017interactive"                           # 2017  Interactive Web Notebooks Using the Cloud to Enable CS in K-16+ Cla...
+      - "burrows2017Netlogo"                                 # 2017  Teaching Teachers to Think Like Engineers Using NetLogo
+      - "NLOGO_TeacherUsingCS"                               # 2017  NetLogo: Teachers Using Computer Science
+      - "WebNotebookes"                                      # 2017  Interactive Web Notebooks: Expanding Teacher and Student Preparation
+      - "GuffyClassroomSupport"                              # 2017  Support in the classroom: SWARMS scholars' perceptions before and a...
+      - "Borowczak2017Naturally"                             # 2017  Naturally Inspired - Modeling Natural Systems to Teach Computer Sci...
+      - "Burrows2017PreServiceCS"                            # 2017  Pre-Service Teachers' Computer Science and Engineering Perspectives...
+      - "borowczak2016developing"                            # 2016  Developing a Creative K-12 Manipulative: An ECECS Capstone
+      - "burrows2016arduinos"                                # 2016  Arduinos and Games: K-12 Teachers Explore Computer Science
+      - "borowczak2016enabling"                              # 2016  Enabling Collaboration and Video Assessment: Exposing Trends in Sci...
+      - "burrows2016authentic"                               # 2016  Authentic Science Experiences: Pre-collegiate Science Educators' Su...
+      - "borowczak2016gis"                                   # 2016  GIS Technology+Socio-Scientific Issues=Teacher and Student Learning
+      - "burrows2016visualization"                           # 2016  Visualization Basics, UGame-ICompute: An ITEST Year-3 Summary of K-...
+      - "NonIntrusive"                                       # 2016  Non-intrusive assessment of communication and collaboration in STEM
+      - "rwcompute"                                          # 2016  Real world computing in K-20 classrooms through NGSS
+      - "CollaborationBorowczak"                             # 2015  Collaboration and communication: Assessment using an open version c...
+      - "partnership_burrows_myers"                          # 2015  Partnerships: A systemic study of two professional developments
+      - "borowczak2015communication"                         # 2015  Communication in STEM education: A non-intrusive method for assessm...
+      - "Engineering_partners"                               # 2015  Engineering and teacher partners in STEM education: What do enginee...
+      - "burrows2014online"                                  # 2014  Online STEM integration: Pre-service science teachers in the Direct...
+      - "IntegrateBurrowsBOrowczak"                          # 2014  Integrated STEM: What does it mean to educators?
+      - "burrows2013enhancing"                               # 2013  Enhancing pedagogy with context and partnerships: Science in hand
+      - "robots_21"                                          # 2013  Robotics in the 21st century: Making STEM come alive with computer ...
+      - "borowczak-youdemo"                                  # 2012  YouDemo.info: Effective use of videos in the classroom
+      - "youdemo_20"                                         # 2012  Video characteristics: YouDemo.info.
+      - "burrows2012teaching"                                # 2012  Teaching computer science & engineering through robotics: Science &...
+      - "qualities_videos"                                   # 2012  Which qualities matter most in creating (STEM) methods videos?
+      - "youdemo_info"                                       # 2012  Video characteristics: YouDemo.info.
+      - "bigbang"                                            # 2011  There was a big bang: But can you still hear it?
+      - "borowczak2011youdemo"                               # 2011  YouDemo: Capturing live data from videos
+      - "colder"                                             # 2010  It's getting colder - but can you tell?
+      - "engineerit"                                         # 2010  Engineer it!
+      - "hunt2010go"                                         # 2010  Go With the Flow: Describing Storm Water Runoff Rates Using the Der...
+      - "burrows2010improving"                               # 2010  Improving Future Faculty with Graduate Engineering Education
+      - "hadaway2010engineering"                             # 2010  Engineering Education Collaboration: Innovative Pedagogical Methods...
+
+# Publications and interactive papers that sit outside every thrust. Listing
+# them here tells the build they were left out on purpose.
+unassigned:
+  publications:
+      - "Yang:2018:PLM:3194206.3195587"                      # 2018  Predictive Liability Models and Visualizations of High Dimensional ...
+      - "chen2015cressint"                                   # 2015  CressInt: A user-friendly web resource for genome-scale exploration...
+      - "renz2005implementing"                               # 2005  Implementing lazy streams in C++
+  papers:
+      - retail-liability-models
+      - cressint-tf-binding
+      - lazy-streams
