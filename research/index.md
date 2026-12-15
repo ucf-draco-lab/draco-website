@@ -171,6 +171,30 @@ window.addEventListener('load', function() {
   if (clear) clear.addEventListener('click', function() { markPubFilters(''); });
 });
 
+// A year left with nothing to show hides its heading, so a short list (the two
+// publications of a small thrust, say) is not spread out under a run of empty years.
+function hideEmptyYears() {
+  var first = document.querySelector('.citation-container');
+  if (!first) return;
+  var heading = null;
+  var shown = 0;
+  function settle() {
+    if (heading) heading.style.display = shown ? '' : 'none';
+  }
+  Array.prototype.forEach.call(first.parentElement.children, function(node) {
+    if (/^H[1-6]$/.test(node.tagName)) {
+      settle();
+      heading = /^\s*\d{4}\s*$/.test(node.textContent) ? node : null;
+      shown = 0;
+    } else if (heading && node.classList.contains('citation-container')) {
+      var citation = node.querySelector('.citation');
+      if (citation && citation.style.display !== 'none') shown += 1;
+    }
+  });
+  settle();
+}
+window.addEventListener('searchdone', hideEmptyYears);
+
 // "Clear search" under the box reloads the page, which would send a visitor who
 // came down from the model back to the top. Here it clears the list in place.
 document.addEventListener('click', function(event) {

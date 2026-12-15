@@ -12,7 +12,7 @@
   <div class="citation">
     {% if include.style == "rich" %}
       <a
-        {% if citation.link %}
+        {% if citation.link and citation.link != "" %}
           href="{{ citation.link | relative_url }}"
         {% endif %}
         class="citation-image"
@@ -32,7 +32,7 @@
       {% include icon.html icon=type.icon %}
 
       <a
-        {% if citation.link %}
+        {% if citation.link and citation.link != "" %}
           href="{{ citation.link | relative_url }}"
         {% endif %}
         class="citation-title"
