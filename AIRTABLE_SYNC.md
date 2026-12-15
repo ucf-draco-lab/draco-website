@@ -9,6 +9,38 @@ base itself has a hole that the site then renders as a blank. Nothing below is
 fixed silently — the fixes that *were* applied are in the commit that updates
 this file; what remains is the next pass.
 
+## 2026-12-15 roster sync
+
+All 99 `Researchers` records pulled and diffed against `_members/` on Lab
+Status, academic level, Alumni Type, name and the `headshot-bio-update` stamp.
+One record is new since the 2026-12-07 pass; nothing else changed, and no
+existing member's headshot or bio has moved in Airtable.
+
+- **`matthew-dubbrin` added**, as an undergraduate. His record was created
+  2026-12-08 through the intake form with a headshot and a
+  *BiographyMarkdown* upload (a complete member page, front matter included),
+  but Lab Status `Unknown` — the same state `divyesh-narra` arrived in. As
+  then, Lab Status was set to `Active` in Airtable so the base and the site
+  agree. The page is his upload as written; the home-page URL had a doubled
+  scheme (`http://https://`) and the GitHub link was a full URL where the
+  site's link icons take a handle, both fixed. His 478×725 portrait was cropped
+  square around him and saved as a 478×478 JPEG (opaque PNG → JPEG, per the
+  portrait rule in §4); it is below the 800px variant, so it is served soft at
+  the larger size. Airtable also holds his major (Information Technology) and
+  expected B.S. year (2029); current students carry no `degrees:` block, so
+  nothing to publish yet. The home page now reads **56 current researchers**
+  and 38 alumni.
+- **`joshua-joseph` is unchanged** — still `Active` / `Graduate` in Airtable
+  and alumni-only on the site. Left for the PI, as before.
+- `sriram-nimmala`'s `filename_base` still differs from his page
+  (`sri-ram-nimmala.md`); known, unchanged.
+
+This sync now runs on a weekly schedule (Mondays, early afternoon Eastern), as
+a fresh cloud session on the `draco-website` environment: pull the table, diff
+on the fields above, pull any new headshot or *BiographyMarkdown*, open a draft
+PR, and append a dated section here. Judgment calls (status changes, name
+changes, alumni re-tagging) are reported in the PR rather than applied.
+
 ## 2026-12-07 alumni majors
 
 Six 2024 B.S. alumni showed an em dash in the alumni table's Major column.
