@@ -23,7 +23,7 @@ nav:
 
 DRACO investigates the security and resilience of computing systems at every one of those layers, from transistor-level side channels to system-level threat models. Across {{ thrusts_word }} research thrusts and {{ active_word }} active projects, we find where each layer's assumptions fail, build the defense, and measure what that defense costs, delivering open-source tools, reproducible methodologies, and field-tested solutions to our partners. The record so far holds {{ site.data.citations | size }} publications and talks, and {{ site.papers | size }} [interactive papers]({{ "/papers/" | relative_url }}) rebuild their experiments in the browser.
 
-With over a dozen active researchers and nationally recognized cybersecurity education programs from K-12 through graduate level, every project we undertake doubles as a talent pipeline — producing publications and production-ready engineers in parallel.
+With several dozen active researchers and nationally recognized cybersecurity education programs from K-12 through graduate level, every project we undertake doubles as a talent pipeline — producing publications and production-ready engineers in parallel.
 
 {% include section.html %}
 
