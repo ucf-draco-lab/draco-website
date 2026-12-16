@@ -22,6 +22,9 @@
  *                         the pixels to one unit of that layer's drawing
  *   thrusts, items, pubs  what the map is made of; items carry their nodes
  *   thrust(id)            one thrust by its id
+ *   route(asked)          mark the route the scene follows: asked.thrusts, the
+ *                         ids of the thrusts it draws on, and asked.items, the
+ *                         keys ("p:" title or "x:" file name) of its work
  * A camera (cam) turns the map's pixels into the stage's: a point (x, y) of the
  * map lands at cx + (x - fx) * s, cy + (y - fy) * s. At rest it changes nothing.
  */
@@ -71,7 +74,7 @@
       var thrust = {
         kind: "thrust", n: n, id: raw.id, name: raw.name, short: raw.short || raw.name, claim: raw.claim || "",
         tag: raw.tag || "", rows: {}, through: false, items: [], pubs: [], dots: [],
-        x: 0, y: 0, top: 0, bottom: 0, lit: 0
+        x: 0, y: 0, top: 0, bottom: 0, lit: 0, path: false
       };
       (raw.pubs || []).forEach(function (id) {
         var pub = pubs[id];
@@ -102,7 +105,7 @@
           kind: kind, key: key,
           title: kind === "project" ? place[1] : info.t || place[1],
           line: info.s || "", venue: info.k || "", url: info.u || "", done: !!info.done,
-          cites: [], places: [], thrusts: [], nodes: [], lit: 0
+          cites: [], places: [], thrusts: [], nodes: [], lit: 0, path: false
         };
         item.label = shorten(item.title, 26);
         (info.c || []).forEach(function (id) {
@@ -295,6 +298,14 @@
       return any;
     }
 
+    // ── The route the scene follows ─────────────────────────────────────────
+
+    function route(asked) {
+      var ids = (asked && asked.thrusts) || [], keys = (asked && asked.items) || [];
+      thrusts.forEach(function (thrust) { thrust.path = ids.indexOf(thrust.id) >= 0; });
+      items.forEach(function (item) { item.path = keys.indexOf(item.key) >= 0; });
+    }
+
     // ── Motion: small pulses that run along the links ───────────────────────
 
     var pulses = [];
@@ -366,13 +377,15 @@
       }
       stroke("line", 0.9, 1);
 
-      // each thrust's lane, through the layers where it works
+      // each thrust's lane, through the layers where it works; with nothing lit, the route's thrusts in the accent color
+      function onPath(thing) { return !view.lit && thing.path; }
       thrusts.forEach(function (thrust) {
         var top = bands[thrust.top], bottom = bands[thrust.bottom];
+        var hot = thrust.lit || onPath(thrust);
         ctx.beginPath();
         ctx.moveTo(X(thrust.x), Y(top.y + top.h * 0.16));
         ctx.lineTo(X(thrust.x), Y(bottom.y + bottom.h * 0.84));
-        stroke(thrust.lit ? "accent" : "primary", (thrust.lit ? 0.55 : 0.3) * dim(thrust.lit), thrust.lit ? 1.4 : 1, [2, 5]);
+        stroke(hot ? "accent" : "primary", (hot ? 0.55 : 0.3) * dim(thrust.lit), hot ? 1.4 : 1, [2, 5]);
       });
 
       // spokes: the quiet ones first, the lit ones over them
@@ -449,15 +462,16 @@
         var x = X(node.x), y = Y(node.y);
         var a = dim(node.lit);
         var item = node.item;
+        var hot = node.lit || onPath(item);
         ctx.beginPath();
         if (item.kind === "project") {
           var r = 4.6 * grow;
           ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath();
           fill("bg", a);
-          stroke(node.lit ? "accent" : "primary", (item.done ? 0.6 : 1) * a, 1.4, item.done ? [2, 2] : null);
+          stroke(hot ? "accent" : "primary", (item.done ? 0.6 : 1) * a, 1.4, item.done ? [2, 2] : null);
         } else {
           ctx.arc(x, y, 3.3 * grow, 0, Math.PI * 2);
-          fill(node.lit ? "accent" : "primary", (node.lit ? 1 : 0.85) * a);
+          fill(hot ? "accent" : "primary", (hot ? 1 : 0.85) * a);
         }
         if (item.lit === 2 || view.hover === item || view.focusMark === item) {
           ctx.beginPath();
@@ -470,13 +484,14 @@
       thrusts.forEach(function (thrust) {
         var x = X(thrust.x), y = Y(thrust.y);
         var a = dim(thrust.lit);
+        var hot = thrust.lit || onPath(thrust);
         ctx.beginPath();
         ctx.arc(x, y, 6.5 * grow, 0, Math.PI * 2);
         fill("bg", 1);
-        stroke(thrust.lit ? "accent" : "primary", a, 1.7);
+        stroke(hot ? "accent" : "primary", a, 1.7);
         ctx.beginPath();
         ctx.arc(x, y, 2.6 * grow, 0, Math.PI * 2);
-        fill(thrust.lit ? "accent" : "primary", a);
+        fill(hot ? "accent" : "primary", a);
         if (thrust.lit === 2 || view.hover === thrust || view.focusMark === thrust) {
           ctx.beginPath();
           ctx.arc(x, y, 11 * grow, 0, Math.PI * 2);
@@ -524,17 +539,19 @@
       }
       // what is chosen, pointed at, or on the keyboard comes first: 5 a hub,
       // 4 a piece of work; then 3 the work chosen, 2.5 a hub it connects to,
-      // 2 work it connects to, 1.5 any other hub, and 1 the work in the band in view
+      // 2 work it connects to, 1.5 any other hub (2.2 one the route draws on),
+      // 1.2 work along the route, and 1 the work in the band in view
       var wants = [];
       thrusts.forEach(function (thrust) {
         var wanted = thrust.lit === 2 || view.hover === thrust || view.focusMark === thrust;
-        if (!wide && !wanted && !thrust.lit) return;
-        wants.push({ hub: thrust, score: wanted ? 5 : thrust.lit ? 2.5 : 1.5 });
+        if (!wide && !wanted && !thrust.lit && !onPath(thrust)) return;
+        wants.push({ hub: thrust, score: wanted ? 5 : thrust.lit ? 2.5 : onPath(thrust) ? 2.2 : 1.5 });
       });
       nodes.forEach(function (node) {
         var item = node.item;
         var score = view.hover === item || view.focusMark === item ? 4 : item.lit === 2 ? 3 : 0;
         if (!score && view.lit && node.lit) score = 2;
+        if (!score && onPath(item)) score = 1.2;
         if (!score && !view.lit && Math.abs(node.row - view.focus) < 0.5) score = 1;
         if (score) wants.push({ node: node, score: score });
       });
@@ -542,7 +559,7 @@
       wants.forEach(function (want) {
         if (want.hub) {
           var thrust = want.hub, wanted = want.score === 5;
-          label(thrust.short.toUpperCase(), X(thrust.x), Y(thrust.y), wanted || thrust.lit ? "accent" : "soft", dim(thrust.lit), false, wanted, true);
+          label(thrust.short.toUpperCase(), X(thrust.x), Y(thrust.y), wanted || thrust.lit || onPath(thrust) ? "accent" : "soft", dim(thrust.lit), false, wanted, true);
           return;
         }
         var node = want.node;
@@ -590,6 +607,7 @@
       pubs: pubList,
       get tiles() { return tiles; },
       thrust: function (id) { return thrustById[id] || null; },
+      route: route,
       // where the keyboard's buttons go: a thrust's hub, or the first node of a piece of work
       spot: function (thing) {
         if (thing.kind === "thrust") return { x: thing.x, y: thing.y, r: 12 };

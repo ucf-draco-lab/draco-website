@@ -16,6 +16,13 @@
  * The fault trace is an optional game. Each drawing hides one faulty part;
  * finding it opens the way one layer down, where the cause is.
  *
+ * A route is one part of a vehicle followed down the stack (its radio, its
+ * vision, its schedule, or its flight control), with a fault story of its own.
+ * research-scene-routes.js says which drawing each route shows at each layer;
+ * a drawing two routes share is made once and told which route is on show.
+ * The switch above the stage picks the route, and so does a door a drawing
+ * holds into another route, such as the model beside the cipher.
+ *
  * The stage has a second view, the research map (research-scene-map.js): the
  * same layers as bands, each with a miniature of its drawing, crossed by the
  * lab's thrusts and their work. Switching views pulls the camera back from the
@@ -52,11 +59,29 @@
     return;
   }
   var layers = data.layers || []; // the top of the stack first
-  var levels = layers.map(function (layer) {
-    var make = kit.levels[layer.id];
-    return make ? make() : null;
+
+  // One drawing of each kind serves every route that shows it.
+  var made = {};
+  function drawingOf(id, layer) {
+    var name = ((kit.routes || {})[id] || {})[layer.id] || layer.id;
+    if (!Object.prototype.hasOwnProperty.call(made, name)) {
+      var make = (kit.drawings || {})[name];
+      made[name] = make ? make() : null;
+    }
+    return made[name];
+  }
+  function levelsOf(id) {
+    return layers.map(function (layer) { return drawingOf(id, layer); });
+  }
+  // the routes whose drawings are all here; the first is in view at the start
+  var routes = (data.routes || []).filter(function (item) {
+    return levelsOf(item.id).indexOf(null) < 0;
   });
-  if (layers.length < 2 || levels.indexOf(null) >= 0) return;
+  var routeById = {};
+  routes.forEach(function (item) { routeById[item.id] = item; });
+  var route = routes[0];
+  if (layers.length < 2 || !route) return;
+  var levels = levelsOf(route.id); // the drawings of the route in view, the top of the stack first
   var last = layers.length - 1;
   var words = data.hunt || {};
 
@@ -83,6 +108,10 @@
   var leaveButton = one("[data-rs-leave]");
   var zoomBar = one(".rs-zoom");
   var lensButtons = all("[data-rs-lens]");
+  var routeButtons = all("[data-rs-route]");
+  var routeLine = one("[data-rs-route-line]");
+  var briefDone = one("[data-rs-brief-done]");
+  var briefNote = one("[data-rs-brief-note]");
   var pick = one("[data-rs-pick]");
   var pickKicker = one("[data-rs-pick-kicker]");
   var pickTitle = one("[data-rs-pick-title]");
@@ -98,6 +127,7 @@
   var NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
   var QUIET = { hunt: false, found: false };
   var LENS_TIME = 0.95; // seconds the camera takes between the drawing and the map
+  var SWAP_TIME = 0.8; // seconds one route's drawing takes to give way to another's
   var map = kit.map && data.map ? kit.map(data.map, layers) : null;
   var say = data.words || {}; // the words of the map and of the swarm's ground
   var mapSay = say.map || {};
@@ -134,6 +164,10 @@
   var mapFocus = null; // what the keyboard is on, on the map
   var mapButtons = [];
   var laidOut = 0, placed = -1; // the map's layout, and the layout its buttons were placed for
+  var swap = null; // a change of route at the layer in view: the drawing leaving, the one arriving, and the door between them
+  var sides = []; // the buttons over the doors a drawing holds into other routes
+  var sidesKey = ""; // the layer and route those buttons were made for
+  var sideOver = "", sideFocus = ""; // the route of the door under the pointer, or with the focus
 
   function still() {
     return !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -267,7 +301,12 @@
 
   // the layer the view rests on, or -1 while it is moving
   function resting() {
-    return !glide && !dragging && pos === Math.round(pos) ? pos : -1;
+    return !glide && !dragging && !swap && pos === Math.round(pos) ? pos : -1;
+  }
+
+  // the words the route in view gives a layer: alt, and hunt (clue, found, chain)
+  function told(index) {
+    return (route.levels || {})[layers[index].id] || {};
   }
 
   // the deepest layer the visitor may reach: a fault trace opens the stack one layer at a time
@@ -311,8 +350,9 @@
     return found;
   }
 
-  function warm(seconds) {
-    levels.forEach(function (level) {
+  // run drawings on unseen, the route in view's unless a list is given
+  function warm(seconds, list) {
+    (list || levels).forEach(function (level) {
       for (var n = 0; n < seconds * 30; n++) level.step(1 / 30, QUIET);
     });
   }
@@ -354,9 +394,11 @@
   // A label on a leader from a frame. "way" names where the leader leaves the
   // frame: a corner (ne, se, sw, nw) or the middle of a side (e, w). "lead" is
   // the leader's length in units of the drawing. The label changes sides if it
-  // would not fit on the stage.
-  function callout(text, x, y, wide, tall, way, lit, lead) {
+  // would not fit on the stage. It is drawn in the accent color unless "color"
+  // names another, at "alpha" (1 unless given).
+  function callout(text, x, y, wide, tall, way, lit, lead, color, alpha) {
     var flat = way.length === 1;
+    var shade = color || "accent", fade = alpha == null ? 1 : alpha;
     var up = way.charAt(0) === "n", east = way.charAt(way.length - 1) === "e";
     var reach = lead ? lead * base : 16;
     ctx.font = "500 10px " + MONO;
@@ -366,8 +408,8 @@
     var sx = east ? 1 : -1, sy = flat ? 0 : up ? -1 : 1;
     var fromX = x + (sx * wide) / 2, fromY = y + (sy * tall) / 2;
     var toX = fromX + sx * reach, toY = fromY + sy * reach;
-    ctx.globalAlpha = 0.9;
-    ctx.strokeStyle = colors.accent;
+    ctx.globalAlpha = 0.9 * fade;
+    ctx.strokeStyle = colors[shade];
     ctx.lineWidth = 1.2;
     ctx.setLineDash([]);
     ctx.beginPath();
@@ -375,7 +417,7 @@
     ctx.lineTo(toX, toY);
     if (!flat) ctx.lineTo(toX + sx * 8, toY);
     ctx.stroke();
-    plate(text, toX + sx * (flat ? 3 : 9), toY, "accent", 1, east ? "left" : "right", lit);
+    plate(text, toX + sx * (flat ? 3 : 9), toY, shade, fade, east ? "left" : "right", lit);
   }
 
   // the frame drawn around a part, in pixels
@@ -386,37 +428,23 @@
     };
   }
 
-  function render() {
-    if (mapT > 0) {
-      renderMap();
-      return;
-    }
-    // the map's buttons go with the map, even when the lens changed in one jump
-    if (mapButtons.length) dropMapMarks();
-    var view = span();
-    var low = view.low, f = view.f;
+  // One drawing grows about a spot inside it while another, in that spot,
+  // fades in: f runs from 0 (the outer drawing at rest) to 1 (the inner one).
+  // A spot as large as the stage (s of 1) makes the change a plain crossfade.
+  // Returns the inner drawing's frame on the stage, in pixels.
+  function zoomPair(outer, outerEnv, inner, innerEnv, spot, f) {
     var cx = W / 2, cy = H / 2;
-    var outer = levels[low], inner = levels[low + 1];
-    var rest = resting();
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    if ("letterSpacing" in ctx) ctx.letterSpacing = "0.5px";
-
-    // the upper drawing grows about the spot where the lower one sits inside it
-    var spot = outer.portal(env(low)) || { x: 0, y: 0, s: 0.05 };
     var zoom = Math.pow(1 / spot.s, f);
-    var camX = (spot.x * (1 - 1 / zoom)) / (1 - spot.s);
-    var camY = (spot.y * (1 - 1 / zoom)) / (1 - spot.s);
+    var flat = spot.s > 0.999;
+    var camX = flat ? 0 : (spot.x * (1 - 1 / zoom)) / (1 - spot.s);
+    var camY = flat ? 0 : (spot.y * (1 - 1 / zoom)) / (1 - spot.s);
     var k = zoom * base;
     if (f < 0.995) {
       pen.set(cx - camX * k, cy - camY * k, k, zoom, 1 - smooth(0.45, 0.95, f));
-      outer.draw(pen, env(low));
+      outer.draw(pen, outerEnv);
     }
 
-    // the frame of the lower drawing: the whole stage, made small
+    // the frame of the inner drawing: the whole stage, made small
     var scale = zoom * spot.s;
     var fx = cx + (spot.x - camX) * k, fy = cy + (spot.y - camY) * k;
     var fw = W * scale, fh = H * scale;
@@ -430,9 +458,46 @@
       ctx.fillStyle = colors.bg;
       ctx.fillRect(fx - fw / 2, fy - fh / 2, fw, fh);
       pen.set(fx, fy, scale * base, scale, rise);
-      inner.draw(pen, env(low + 1));
+      inner.draw(pen, innerEnv);
       ctx.restore();
     }
+    return { x: fx, y: fy, w: fw, h: fh };
+  }
+
+  function render() {
+    if (mapT > 0) {
+      renderMap();
+      return;
+    }
+    // the map's buttons go with the map, even when the lens changed in one jump
+    if (mapButtons.length) dropMapMarks();
+    var view = span();
+    var low = view.low, f = view.f;
+    var cx = W / 2, cy = H / 2;
+    var rest = resting();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "0.5px";
+
+    if (swap) {
+      // a change of route: the drawing that leaves closes in on the door taken, or fades, as the new one arrives
+      zoomPair(swap.from, env(swap.index), swap.to, env(swap.index), swap.spot, ease(clamp(swap.t, 0, 1)));
+      stageCorners(-1);
+      if (steering) {
+        steering = false;
+        stage.classList.remove("is-steer");
+      }
+      placeMarks(-1, 0, 0, 0, 0, false);
+      return;
+    }
+
+    // the upper drawing grows about the spot where the lower one sits inside it
+    var spot = levels[low].portal(env(low)) || { x: 0, y: 0, s: 0.05 };
+    var frame = zoomPair(levels[low], env(low), levels[low + 1], env(low + 1), spot, f);
+    var fx = frame.x, fy = frame.y, fw = frame.w, fh = frame.h;
 
     // The frame on the stage: the way into the next layer. At rest it stands
     // around the part the next layer sits in, and a zoom opens it to fill the
@@ -443,6 +508,8 @@
     var open = f < 0.995 && (!hunt || caught);
     var lit = doorOver || (doorFocus && keys);
     var host = open && spot.id != null ? partOf(low, spot.id) : null;
+    // a door that stands in no probed part brings its own frame
+    if (open && !host && spot.w) host = { w: spot.w, h: spot.h, tag: spot.tag, lead: spot.lead };
     var around = host ? frameOf(host) : { w: Math.max(fw, 34), h: Math.max(fh, 26) };
     var shrink = 1 - smooth(0, 0.3, f);
     var dw = Math.max(fw, around.w * shrink), dh = Math.max(fh, around.h * shrink);
@@ -501,16 +568,21 @@
       }
     }
 
-    // the corners of the stage, and the layer in view named in one of them
-    corners(cx, cy, W - 16, H - 16, 12, "line", 1, 1.2);
-    var near = Math.round(pos);
-    var here = layers[near];
-    ctx.globalAlpha = 0.9 * (rest >= 0 ? 1 : smooth(0.45, 0.15, Math.abs(pos - near)));
-    ctx.font = "500 10px " + MONO;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = colors.soft;
-    ctx.fillText(two(here.level) + " " + here.name.toUpperCase(), 24, H - 22);
+    // the doors this drawing holds into other routes, at rest and outside a trace
+    sideDoors(rest).forEach(function (side) {
+      var box = sideBox(side);
+      var hot = sideOver === side.route || (keys && sideFocus === side.route);
+      corners(box.x, box.y, box.w, box.h, Math.min(8, box.w / 3), hot ? "accent" : "soft", hot ? 1 : 0.6, hot ? 1.6 : 1.1);
+      if (hot) {
+        ctx.globalAlpha = 0.45;
+        ctx.strokeRect(box.x - box.w / 2, box.y - box.h / 2, box.w, box.h);
+      }
+      var name = (routeById[side.route].name || side.route).toUpperCase();
+      callout((say.follow || "Follow").toUpperCase() + " " + name, box.x, box.y, box.w, box.h, side.tag || "ne", hot, side.lead,
+        hot ? "accent" : "soft", hot ? 1 : 0.85);
+    });
+
+    stageCorners(rest);
 
     // a drawing that answers clicks on its ground (the swarm) says so until the first one
     var steer = rest >= 0 && !!levels[rest].press;
@@ -525,6 +597,31 @@
     }
 
     placeMarks(rest, fx, fy, dw, dh, open);
+  }
+
+  // the corners of the stage, and the layer in view named in one of them
+  function stageCorners(rest) {
+    corners(W / 2, H / 2, W - 16, H - 16, 12, "line", 1, 1.2);
+    var near = Math.round(pos);
+    var here = layers[near];
+    ctx.globalAlpha = 0.9 * (rest >= 0 || swap ? 1 : smooth(0.45, 0.15, Math.abs(pos - near)));
+    ctx.font = "500 10px " + MONO;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = colors.soft;
+    ctx.fillText(two(here.level) + " " + here.name.toUpperCase(), 24, H - 22);
+  }
+
+  // The doors into other routes that the drawing at rest holds; a fault trace
+  // keeps to its route, so it shows none.
+  function sideDoors(rest) {
+    if (hunt || rest < 0 || !levels[rest].doors) return [];
+    return levels[rest].doors().filter(function (side) { return !!routeById[side.route]; });
+  }
+
+  // a door's frame on the stage, in pixels
+  function sideBox(side) {
+    return { x: W / 2 + side.x * base, y: H / 2 + side.y * base, w: side.w * base + 8, h: side.h * base + 8 };
   }
 
   // ── The research map ──────────────────────────────────────────────────────
@@ -861,7 +958,7 @@
     });
     resize();
     if (still() || !started || !onScreen()) mapT = lens === "map" ? 1 : 0;
-    canvas.setAttribute("aria-label", lens === "map" ? mapSay.alt || "" : layers[Math.round(pos)].alt || "");
+    canvas.setAttribute("aria-label", lens === "map" ? mapSay.alt || "" : told(Math.round(pos)).alt || "");
     if (said) said.textContent = lens === "map" ? mapSay.kicker || "" : "Layer " + layers[Math.round(pos)].level + " of " + layers.length + ": " + layers[Math.round(pos)].name + ".";
     report();
     showPick();
@@ -933,10 +1030,42 @@
       door.style.transform = "translate(" + (fx - wide / 2).toFixed(1) + "px," + (fy - tall / 2).toFixed(1) + "px)";
       if (door.getAttribute("aria-label") !== label) door.setAttribute("aria-label", label);
     }
+    placeSides(rest);
+  }
+
+  // the buttons over the doors into other routes, made again when the drawing or the route changes
+  function placeSides(rest) {
+    var list = sideDoors(rest);
+    var key = list.length ? rest + ":" + route.id : "";
+    if (key !== sidesKey) {
+      var had = sides.filter(function (button) { return button === document.activeElement; })[0];
+      sides.forEach(function (button) { button.remove(); });
+      sides = [];
+      sidesKey = key;
+      sideOver = sideFocus = "";
+      list.forEach(function (side) {
+        var target = routeById[side.route];
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "rs-door rs-side";
+        button.rsSide = side;
+        button.setAttribute("aria-label", (say.follow || "Follow") + " " + target.name + ": " + (target.line || ""));
+        marks.appendChild(button);
+        sides.push(button);
+      });
+      if (had) range.focus({ preventScroll: true });
+    }
+    sides.forEach(function (button) {
+      var box = sideBox(button.rsSide);
+      var wide = Math.max(40, box.w), tall = Math.max(40, box.h);
+      button.style.width = wide + "px";
+      button.style.height = tall + "px";
+      button.style.transform = "translate(" + (box.x - wide / 2).toFixed(1) + "px," + (box.y - tall / 2).toFixed(1) + "px)";
+    });
   }
 
   function buildMarks(index) {
-    var hadFocus = marks.contains(document.activeElement) && document.activeElement !== door;
+    var hadFocus = marks.contains(document.activeElement) && document.activeElement !== door && sides.indexOf(document.activeElement) < 0;
     buttons.forEach(function (button) { button.remove(); });
     buttons = [];
     focused = null;
@@ -985,7 +1114,7 @@
     var layer = layers[index];
     shown = index;
     if (nameText) nameText.textContent = layer.name;
-    canvas.setAttribute("aria-label", (lens === "map" ? mapSay.alt : layer.alt) || layer.name);
+    canvas.setAttribute("aria-label", (lens === "map" ? mapSay.alt : told(index).alt) || layer.name);
     range.setAttribute("aria-valuetext", "Layer " + layer.level + " of " + layers.length + ": " + layer.name);
     ticks.forEach(function (tick, n) {
       if (n === index) tick.setAttribute("aria-current", "true");
@@ -1009,11 +1138,12 @@
   function report() {
     var index = Math.max(0, shown);
     var layer = layers[index];
-    var clue = layer.hunt || {};
+    var clue = told(index).hunt || {};
     var found = !!hunt && !!hunt.found[index];
     if (kicker) {
       kicker.textContent = hunt
-        ? "Fault trace · step " + (index + 1) + " of " + layers.length + " · " + (hunt.probes ? count(hunt.probes, "probe") : "no probes yet")
+        ? "Fault trace · " + route.name + " · step " + (index + 1) + " of " + layers.length + " · " +
+          (hunt.probes ? count(hunt.probes, "probe") : "no probes yet")
         : (lens === "map" ? (mapSay.kicker || "Research map") + " · " : "") + "Layer " + layer.level + " of " + layers.length;
     }
     if (whatText) whatText.textContent = hunt ? (found ? clue.found : clue.clue) || "" : layer.what;
@@ -1026,7 +1156,7 @@
       if (!descendButton.hidden && descendText) descendText.textContent = " to " + layers[index + 1].name;
     }
     if (hunt.summary && briefKicker) {
-      briefKicker.textContent = "Fault traced · " + count(layers.length, "layer") + " · " + count(hunt.probes, "probe");
+      briefKicker.textContent = "Fault traced · " + route.name + " · " + count(layers.length, "layer") + " · " + count(hunt.probes, "probe");
     }
   }
 
@@ -1057,7 +1187,7 @@
     if (shown !== pos) describe(pos);
     if (announce && said) {
       var layer = layers[pos];
-      var clue = layer.hunt || {};
+      var clue = told(pos).hunt || {};
       said.textContent = "Layer " + layer.level + " of " + layers.length + ": " + layer.name + "." +
         (hunt ? " " + ((hunt.found[pos] ? clue.found : clue.clue) || "") : "");
     }
@@ -1108,7 +1238,7 @@
   }
 
   function running() {
-    return visible && !document.hidden && (!paused || !!glide || dragging || mapT !== (lens === "map" ? 1 : 0));
+    return visible && !document.hidden && (!paused || !!glide || !!swap || dragging || mapT !== (lens === "map" ? 1 : 0));
   }
 
   function wake() {
@@ -1120,6 +1250,10 @@
     var dt = before ? Math.min(0.05, (now - before) / 1000) : 0.016;
     before = now;
     if (glide) moveGlide(now);
+    if (swap) {
+      swap.t += dt / SWAP_TIME;
+      if (swap.t >= 1) swap = null;
+    }
     var wantT = lens === "map" ? 1 : 0;
     if (mapT !== wantT) mapT = still() ? wantT : clamp(mapT + (wantT ? dt : -dt) / LENS_TIME, 0, 1);
     if (!paused) {
@@ -1129,6 +1263,9 @@
         // the map shows every layer at once
         levels.forEach(function (level, n) { level.step(dt, env(n)); });
         map.step(dt, !!sel);
+      } else if (swap) {
+        swap.from.step(dt, env(swap.index));
+        swap.to.step(dt, env(swap.index));
       } else {
         if (view.f < 1) levels[view.low].step(dt, env(view.low));
         if (view.f > 0) levels[view.low + 1].step(dt, env(view.low + 1));
@@ -1184,10 +1321,121 @@
     wake();
   }
 
+  // ── Routes ────────────────────────────────────────────────────────────────
+
+  // The lab's work along a route, layer by layer: its interactive papers and
+  // projects, joined with their titles and links from the map's data.
+  function workOf(item) {
+    var info = data.map || {};
+    var list = [];
+    (item.work || []).forEach(function (cell) {
+      (cell.papers || []).forEach(function (slug) {
+        var paper = (info.papers || {})[slug];
+        if (paper) list.push({ kind: "paper", key: "x:" + slug, layer: cell.layer, title: paper.t, url: paper.u });
+      });
+      (cell.projects || []).forEach(function (title) {
+        var project = (info.projects || {})[title];
+        if (project) list.push({ kind: "project", key: "p:" + title, layer: cell.layer, title: title, url: project.u });
+      });
+    });
+    return list;
+  }
+
+  // Where a route's work sits in the model below: for each piece, the cells
+  // (thrust and layer) at the layer the route meets it, or, where the model
+  // puts it at another layer, every cell it holds there.
+  function cellsOf(item) {
+    var places = ((data.map || {}).places || []).filter(function (place) { return !!place; });
+    var cells = [];
+    workOf(item).forEach(function (piece) {
+      var mine = places.filter(function (place) { return place[0] + ":" + place[1] === piece.key && place[3] !== "all"; });
+      var here = mine.filter(function (place) { return place[3] === piece.layer; });
+      (here.length ? here : mine).forEach(function (place) {
+        var cell = place[2] + ":" + place[3];
+        if (cells.indexOf(cell) < 0) cells.push(cell);
+      });
+    });
+    return cells;
+  }
+
+  // tell the model below and the map which route is on show, and where its work sits
+  function tellRoute() {
+    var cells = cellsOf(route);
+    var thrusts = [];
+    cells.forEach(function (cell) {
+      var id = cell.split(":")[0];
+      if (thrusts.indexOf(id) < 0) thrusts.push(id);
+    });
+    var keys = workOf(route).map(function (piece) { return piece.key; });
+    if (map && map.route) map.route({ thrusts: thrusts, items: keys });
+    if (model) {
+      // kept on the model too, for a model whose script starts after this one
+      var detail = { id: route.id, name: route.name, cells: cells, key: (say.routeKey || "").replace("{route}", route.name.toLowerCase()) };
+      model.rsRoute = detail;
+      model.dispatchEvent(new CustomEvent("rm:route", { detail: detail }));
+    }
+  }
+
+  // Follow another part of the vehicle. The drawings two routes share stay in
+  // view and show the new route; where the drawing in view changes, the old
+  // one gives way to the new, closing in on the door taken ("side") if any.
+  function setRoute(id, side) {
+    var next = routeById[id];
+    if (!next || next === route || hunt) return;
+    started = true;
+    if (glide || dragging || pos !== Math.round(pos)) {
+      // a zoom on its way ends on its layer first
+      glide = null;
+      dragging = false;
+      pos = dest = clamp(Math.round(dest), 0, last);
+      arrive(false);
+    }
+    var index = Math.round(pos);
+    var leaving = swap ? swap.to : levels[index];
+    swap = null;
+    route = next;
+    levels = levelsOf(route.id);
+    levels.forEach(function (level) {
+      if (level.route) level.route(route.id);
+    });
+    if (levels[index] !== leaving && lens === "system" && !still() && onScreen()) {
+      var spot = side ? { x: side.x, y: side.y, s: clamp(Math.min(side.w / 3, side.h / 2), 0.05, 1) } : { x: 0, y: 0, s: 1 };
+      swap = { index: index, from: leaving, to: levels[index], spot: spot, t: 0 };
+    }
+    routeButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-rs-route") === route.id ? "true" : "false");
+    });
+    showRoute();
+    describe(index);
+    if (said) said.textContent = (say.following || "Following") + " " + route.name + ". " + (route.line || "");
+    tellRoute();
+    if (lens === "map") showPick();
+    wake();
+  }
+
+  // the line beside the switch: what goes wrong at the top of the route on show
+  function showRoute() {
+    if (routeLine) routeLine.textContent = route.line || "";
+    root.setAttribute("data-rs-on", route.id);
+  }
+
+  // a trace keeps to its route: the switch waits until it ends
+  function lockRoutes(locked) {
+    routeButtons.forEach(function (button) {
+      if (locked && button.getAttribute("data-rs-route") !== route.id) button.setAttribute("aria-disabled", "true");
+      else button.removeAttribute("aria-disabled");
+    });
+  }
+
   // ── The fault trace ───────────────────────────────────────────────────────
 
+  // The summary of a trace: how it ended, the chain of causes from the bottom
+  // of the stack up, and the lab's work at each step of the route.
   function buildChain() {
     chainList.textContent = "";
+    if (briefDone) briefDone.textContent = route.done || "";
+    if (briefNote) briefNote.textContent = route.note || "";
+    var work = workOf(route);
     for (var n = last; n >= 0; n--) {
       var item = document.createElement("li");
       var level = document.createElement("span");
@@ -1198,10 +1446,28 @@
       name.className = "rs-chain-name";
       name.textContent = layers[n].name;
       line.className = "rs-chain-line";
-      line.textContent = (layers[n].hunt || {}).chain || "";
+      line.textContent = (told(n).hunt || {}).chain || "";
       item.appendChild(level);
       item.appendChild(name);
       item.appendChild(line);
+      var here = work.filter(function (piece) { return piece.layer === layers[n].id; });
+      if (here.length) {
+        var links = document.createElement("span");
+        links.className = "rs-chain-work";
+        here.forEach(function (piece) {
+          var tag = document.createElement("span");
+          tag.className = "rs-chain-kind";
+          tag.textContent = piece.kind === "paper" ? (mapSay.paper || "Interactive paper") : (mapSay.project || "Project");
+          var where = piece.url ? link(piece.title, piece.url) : document.createElement("span");
+          if (!piece.url) where.textContent = piece.title;
+          var one = document.createElement("span");
+          one.className = "rs-chain-piece";
+          one.appendChild(tag);
+          one.appendChild(where);
+          links.appendChild(one);
+        });
+        item.appendChild(links);
+      }
       chainList.appendChild(item);
     }
   }
@@ -1221,6 +1487,7 @@
       mapT = 0;
     }
     lockLens(true);
+    lockRoutes(true);
     hunt = {
       open: 0, probes: 0, done: false, summary: false,
       found: [], readings: [], missed: [], last: [],
@@ -1245,6 +1512,7 @@
     levels.forEach(function (level) { level.arm(); });
     hunt = null;
     lockLens(false);
+    lockRoutes(false);
     root.classList.remove("rs-hunting");
     huntButton.setAttribute("aria-pressed", "false");
     if (huntText) huntText.textContent = words.start || "Trace a fault";
@@ -1371,6 +1639,14 @@
       clearSel(true);
       var back = mapButtons.filter(function (item) { return item.tabIndex === 0; })[0];
       if (back) back.focus({ preventScroll: true });
+    } else if (button.hasAttribute("data-rs-route")) {
+      setRoute(button.getAttribute("data-rs-route"));
+    } else if (button.rsSide) {
+      // a door into another route: the switch above the stage follows it
+      var side = button.rsSide;
+      sideOver = sideFocus = "";
+      setRoute(side.route, side);
+      range.focus({ preventScroll: true });
     } else if (button === door) {
       doorOver = doorFocus = false;
       go(resting() + 1, true, true);
@@ -1423,6 +1699,7 @@
     focused = event.target.classList.contains("rs-mark") ? event.target.rsPart : null;
     mapFocus = event.target.rsMap || null;
     doorFocus = event.target === door;
+    sideFocus = event.target.rsSide ? event.target.rsSide.route : "";
     // the map's buttons keep one place in the tab order: the last one used
     if (mapFocus) {
       mapButtons.forEach(function (button) { button.tabIndex = button === event.target ? 0 : -1; });
@@ -1433,14 +1710,17 @@
     focused = null;
     mapFocus = null;
     doorFocus = false;
+    sideFocus = "";
     wake();
   });
   marks.addEventListener("pointerover", function (event) {
     doorOver = event.target === door && event.pointerType !== "touch";
+    sideOver = event.target.rsSide && event.pointerType !== "touch" ? event.target.rsSide.route : "";
     wake();
   });
   marks.addEventListener("pointerout", function () {
     doorOver = false;
+    sideOver = "";
     wake();
   });
 
@@ -1585,8 +1865,17 @@
   marks.appendChild(door);
 
   readColors();
-  warm(6);
+  levels.forEach(function (level) {
+    if (level.route) level.route(route.id);
+  });
+  // every drawing runs a while before anyone sees it, the other routes' drawings too
+  warm(6, Object.keys(made).map(function (name) { return made[name]; }));
   ticks.forEach(function (tick) { tick.setAttribute("aria-pressed", "false"); });
+  routeButtons.forEach(function (button) {
+    button.setAttribute("aria-pressed", button.getAttribute("data-rs-route") === route.id ? "true" : "false");
+  });
+  showRoute();
+  tellRoute();
   if (still()) {
     // a visitor who asked for less motion starts with the drawing at rest, and may set it going
     paused = true;

@@ -26,6 +26,14 @@
  * A drawing may also have
  *   press(point)    a click or a tap on the stage, at x and y in units; it
  *                   returns true if the drawing acted on it
+ *   route(id)       switch to the story of one route down the stack (radio,
+ *                   vision, schedule, or flight); a drawing that serves more
+ *                   than one route keeps one simulation and changes what it
+ *                   shows and what goes wrong in it
+ *   doors()         ways across to another route from this layer: route, x, y,
+ *                   w, h, and a tag and lead for the label, as in parts()
+ * portal(env) may also carry w and h, the size of the frame drawn around the
+ * way down when no part holds it, and tag and lead for its label.
  * env carries whether a fault trace is on (hunt), whether it has found its
  * part at this layer (found), and from, the id of the part of the layer above
  * that this layer sits in.
@@ -97,6 +105,8 @@
     ];
     var REACH = 1.25; // two vehicles this close in the formation share a radio link
     var LIFT = [0.12, 0, 0.06, -0.08, 0.16, -0.04, 0.1, -0.1, 0.02, 0.14, -0.06];
+    // the charge left in each battery at the start (the flight-control route shows them)
+    var CHARGE = [0.82, 0.47, 0.66, 0.38, 0.91, 0.58, 0.44, 0.73, 0.52, 0.86, 0.41];
 
     var cosP = Math.cos(PITCH), sinP = Math.sin(PITCH), tanP = sinP / cosP;
     var cosY = 1, sinY = 0;
@@ -104,6 +114,11 @@
     var rand = random(7);
     var clock = 0;
     var faulty = -1;
+    // The route decides what the fault does: on "radio" the vehicle obeys forged
+    // commands and leaves the formation, on "vision" it keeps its place but never
+    // transmits, on "schedule" a jammer cuts each exchange it starts, and on
+    // "flight" it rocks from side to side once its battery falls below half.
+    var mode = "radio";
     var anchor = { x: 0, z: 0, vx: 0, vz: 0, turn: 0 };
     // where the group is headed; "set" once a visitor has sent it somewhere, and "age" since then
     var way = { x: 0, z: 0, set: false, age: 0 };
@@ -112,7 +127,8 @@
       return {
         i: i, sx: slot[0], sz: slot[1], lift: 1 + LIFT[i], phase: rand() * TAU,
         x: slot[0], y: 1 + LIFT[i], z: slot[1], vx: 0, vz: 0, ax: 0, az: 0, turn: 0, off: 0,
-        slotX: slot[0], slotZ: slot[1], px: 0, py: 0, ps: 0.4, pd: DIST
+        slotX: slot[0], slotZ: slot[1], px: 0, py: 0, ps: 0.4, pd: DIST,
+        charge: CHARGE[i], rock: 0, swing: 0, sent: 0, heard: 0, cut: 0
       };
     });
     // radio links join neighbors in the formation
@@ -220,7 +236,7 @@
         var toX = slotX, toZ = slotZ, stiff = 36, damp = 12;
         d.slotX = slotX;
         d.slotZ = slotZ;
-        if (d.i === faulty) {
+        if (d.i === faulty && mode === "radio") {
           // the vehicle with the fault answers to no one: it flies a course of its own
           toX = 2.2 * Math.sin(clock * 0.17 + d.phase);
           toZ = 0.3 + 1.4 * Math.cos(clock * 0.13 + d.phase * 1.7);
@@ -236,21 +252,47 @@
         d.z += d.vz * dt;
         d.y = d.lift + 0.04 * Math.sin(clock * 1.3 + d.phase);
         d.off = Math.sqrt((d.x - slotX) * (d.x - slotX) + (d.z - slotZ) * (d.z - slotZ)) / SPAN;
-        if (d.i === faulty) {
+        if (d.i === faulty && mode === "radio") {
           var own = Math.atan2(d.vx, d.vz);
           d.turn += Math.atan2(Math.sin(own - d.turn), Math.cos(own - d.turn)) * Math.min(1, dt * 2);
         } else {
           d.turn = anchor.turn;
+        }
+        // batteries run down slowly; the vehicle with the fault on the flight-control
+        // route rocks from side to side while its own runs below half
+        d.charge = Math.max(0.2, d.charge - dt * 0.0004);
+        var rocking = mode === "flight" && d.i === faulty && d.charge < 0.5;
+        d.rock = rocking ? Math.min(1, d.rock + dt * 2) : Math.max(0, d.rock - dt * 2);
+        d.swing = 0.17 * d.rock * Math.sin(clock * 8.5 + d.phase);
+        if (d.rock) {
+          // the rocking shakes the vehicle a little from side to side as well
+          d.x += cosT * 0.05 * d.rock * Math.cos(clock * 8.5 + d.phase) * dt * 8.5;
+          d.z -= sinT * 0.05 * d.rock * Math.cos(clock * 8.5 + d.phase) * dt * 8.5;
         }
       });
 
       nextPacket -= dt;
       if (nextPacket <= 0) {
         nextPacket = 0.16 + rand() * 0.2;
-        packets.push({ link: Math.floor(rand() * links.length), back: rand() < 0.5, u: 0 });
+        var link = Math.floor(rand() * links.length), back = rand() < 0.5;
+        // the stranger on the vision route only listens: what it would send, it receives
+        if (mode === "vision" && links[link][back ? 1 : 0] === faulty) back = !back;
+        var from = links[link][back ? 1 : 0];
+        var p = { link: link, back: back, from: from, to: links[link][back ? 0 : 1], u: 0, t: 0 };
+        drones[from].sent += 1;
+        // on the schedule route a jammer cuts each exchange the faulty vehicle starts
+        if (mode === "schedule" && from === faulty) {
+          p.cut = 0.36 + rand() * 0.16;
+          drones[from].cut += 1;
+        }
+        packets.push(p);
       }
-      packets.forEach(function (p) { p.u += dt * 1.5; });
-      packets = packets.filter(function (p) { return p.u < 1; });
+      packets.forEach(function (p) {
+        p.t += dt;
+        p.u = Math.min(p.t * 1.5, p.cut || 1);
+        if (!p.cut && p.u >= 1) drones[p.to].heard += 1;
+      });
+      packets = packets.filter(function (p) { return p.cut ? p.t * 1.5 < p.cut + 0.45 : p.u < 1; });
       place();
     }
 
@@ -266,7 +308,7 @@
       var cosT = Math.cos(d.turn), sinT = Math.sin(d.turn);
       // a vehicle leans into the way it is speeding up
       var nose = clamp((d.ax * sinT + d.az * cosT) * 0.05, -0.3, 0.3);
-      var roll = clamp((d.ax * cosT - d.az * sinT) * 0.05, -0.3, 0.3);
+      var roll = clamp((d.ax * cosT - d.az * sinT) * 0.05, -0.3, 0.3) + d.swing;
       function at(x, y, z) {
         project(d.x + x * cosT + z * sinT, d.y + y - z * nose - x * roll, d.z - x * sinT + z * cosT);
       }
@@ -388,10 +430,21 @@
       });
       g.stroke("primary", 0.3, 1);
       packets.forEach(function (p) {
-        var link = links[p.link];
-        var a = drones[link[p.back ? 1 : 0]], b = drones[link[p.back ? 0 : 1]];
+        var a = drones[p.from], b = drones[p.to];
         project(a.x + (b.x - a.x) * p.u, a.y + (b.y - a.y) * p.u, a.z + (b.z - a.z) * p.u);
-        g.dot(qx, qy, 2.2, "accent", 0.9);
+        var past = p.cut ? p.t * 1.5 - p.cut : -1;
+        if (past < 0) {
+          g.dot(qx, qy, 2.2, "accent", 0.9);
+          return;
+        }
+        // a cut exchange: the packet bursts where the jammer stops it
+        var burst = past / 0.45, r = (0.03 + 0.05 * burst) * qs * 2.6;
+        g.begin();
+        for (var n = 0; n < 6; n++) {
+          var at = (n / 6) * TAU + p.link;
+          g.M(qx + Math.cos(at) * r * 0.35, qy + Math.sin(at) * r * 0.35).L(qx + Math.cos(at) * r, qy + Math.sin(at) * r);
+        }
+        g.stroke("accent", 0.95 * (1 - burst), 1.2);
       });
 
       // the vehicles, far ones first
@@ -400,7 +453,33 @@
         vehicle(g, d, shade);
         project(d.x, d.y + 0.17, d.z);
         g.text("V-" + two(d.i + 1), qx, qy, { size: 9, color: "gray", alpha: shade, min: 100, base: "bottom" });
+        if (mode === "flight" && g.k * g.z > 100) battery(g, qx, qy, d, shade);
       });
+    }
+
+    // the charge left in a vehicle's battery: a small cell beside its name
+    function battery(g, x, y, d, shade) {
+      var w = 22 / g.k, h = 8 / g.k, left = x + 19 / g.k, top = y - 11 / g.k;
+      g.begin().rect(left, top, w, h).rect(left + w, top + h * 0.3, 2 / g.k, h * 0.4).stroke("gray", shade, 1);
+      g.begin().rect(left + 1.5 / g.k, top + 1.5 / g.k, (w - 3 / g.k) * d.charge, h - 3 / g.k);
+      g.fill(d.charge < 0.5 ? "soft" : "primary", 0.85 * shade);
+    }
+
+    // what a probe of one vehicle reads on each route
+    function reading(d) {
+      if (mode === "vision") {
+        return (d.sent ? "sent " + d.sent + (d.sent === 1 ? " message" : " messages") : "sent no messages") +
+          ", received " + d.heard;
+      }
+      if (mode === "schedule") {
+        return "started " + d.sent + (d.sent === 1 ? " exchange, " : " exchanges, ") +
+          (d.cut ? d.cut + " cut short" : "none cut short");
+      }
+      if (mode === "flight") {
+        return "battery " + Math.round(d.charge * 100) + " percent, " +
+          (d.rock > 0.5 ? "rocking " + Math.round((0.17 * d.rock * 180) / Math.PI) + " degrees each way" : "flying level");
+      }
+      return (d.off * METERS).toFixed(1) + " meters off course";
     }
 
     return {
@@ -415,12 +494,23 @@
           return {
             id: d.i, x: d.px, y: d.py, w: SPAN * 1.2 * d.ps, h: SPAN * 0.8 * d.ps, tag: "ne",
             name: "V-" + two(d.i + 1),
-            reading: (d.off * METERS).toFixed(1) + " meters off course"
+            reading: reading(d)
           };
         });
       },
-      arm: function (pick) { faulty = pick ? 1 + pick(drones.length - 1) : -1; },
+      arm: function (pick) {
+        faulty = pick ? 1 + pick(drones.length - 1) : -1;
+        drones.forEach(function (d) { d.sent = d.heard = d.cut = 0; });
+        packets = [];
+        // on the flight-control route, the vehicle with the fault has just dropped below half charge
+        if (faulty >= 0 && mode === "flight") drones[faulty].charge = 0.43 + pick(6) / 100;
+      },
       fault: function () { return faulty; },
+      route: function (id) {
+        mode = id;
+        drones.forEach(function (d) { d.sent = d.heard = d.cut = 0; });
+        packets = [];
+      },
       press: press
     };
   }
@@ -451,13 +541,23 @@
       [11, 6], [11, 1], [12, 6], [12, 5], [13, 8]
     ];
     var FIELDS = [["HDR", 0.14], ["SEQ", 0.14], ["PAYLOAD", 0.36], ["MAC", 0.16]];
+    var SENSORS = [8, 9, 10];
+    var TALKERS = 11; // the devices that take turns on the schedule route: all but the far ones
+    var SLOT = 0.22; // seconds for one turn
+    var ROUNDS = 5; // rounds of the talk order kept for the panel and the probes
 
     var rand = random(23);
     var clock = 0;
     var faulty = -1;
+    // The route decides what the fault does: on "radio" one device follows each
+    // packet with a forged extra, on "vision" one field sensor went dark for
+    // hours before it rejoined, and on "schedule" one device always takes its
+    // turn just before the vehicle in the middle, so a listener knows when the
+    // vehicle talks next.
+    var mode = "radio";
     var packets = [];
     var nodes = NODES.map(function (node, i) {
-      var copy = { i: i, flash: 0, wait: rand() * 2, sent: 0, twice: 0, near: [] };
+      var copy = { i: i, flash: 0, wait: rand() * 2, sent: 0, twice: 0, near: [], hours: [], before: 0 };
       Object.keys(node).forEach(function (key) { copy[key] = node[key]; });
       return copy;
     });
@@ -465,6 +565,59 @@
       nodes[edge[0]].near.push(edge[1]);
       nodes[edge[1]].near.push(edge[0]);
     });
+    var order = [], history = [], slot = 0, slotClock = 0, round = 0;
+
+    // The last 24 hours of each device, from the oldest hour to the latest: 1
+    // online, 0 dark, and -1 before the mesh first heard it. Now and then a
+    // device restarts and drops out for an hour.
+    function uptime() {
+      var dice = random(31);
+      nodes.forEach(function (node) {
+        node.hours = [];
+        for (var h = 0; h < 24; h++) node.hours.push(1);
+        if (dice() < 0.55) node.hours[2 + Math.floor(dice() * 20)] = 0;
+      });
+    }
+    uptime();
+
+    // a new talk order for each round: a shuffle of every device's turn
+    function shuffle() {
+      var list = [], n, j, t;
+      for (n = 0; n < TALKERS; n++) list.push(n);
+      for (n = TALKERS - 1; n > 0; n--) {
+        j = Math.floor(rand() * (n + 1));
+        t = list[n]; list[n] = list[j]; list[j] = t;
+      }
+      if (faulty > 0) {
+        // the flaw: the device with the fault always lands just before the vehicle
+        var self = list.indexOf(0);
+        if (self === 0) {
+          list.splice(0, 1);
+          list.splice(1 + Math.floor(rand() * (TALKERS - 2)), 0, 0);
+          self = list.indexOf(0);
+        }
+        var at = list.indexOf(faulty);
+        t = list[self - 1]; list[self - 1] = faulty; list[at] = t;
+      }
+      return list;
+    }
+
+    function newRound() {
+      order = shuffle();
+      history.unshift(order);
+      if (history.length > ROUNDS) history.pop();
+      round += 1;
+      slot = 0;
+      slotClock = 0;
+      nodes.forEach(function (node) {
+        node.before = 0;
+        history.forEach(function (list) {
+          var self = list.indexOf(0);
+          if (self > 0 && list[self - 1] === node.i) node.before += 1;
+        });
+      });
+    }
+    newRound();
 
     // The vehicle in the middle is the one the view came down into, so it takes
     // that vehicle's name, and the five around it take the lowest names left.
@@ -480,24 +633,41 @@
       });
     }
 
+    function send(node) {
+      var to = node.near[Math.floor(rand() * node.near.length)];
+      var speed = 0.9 + rand() * 0.3;
+      packets.push({ from: node.i, to: to, u: 0, v: speed });
+      node.sent += 1;
+      node.flash = 1;
+      if (mode === "radio" && node.i === faulty) {
+        // the fault: an extra packet follows each one out
+        packets.push({ from: node.i, to: to, u: -0.17, v: speed, copy: true });
+        node.twice += 1;
+      }
+    }
+
     function step(dt) {
       clock += dt;
-      nodes.forEach(function (node) {
-        node.flash = Math.max(0, node.flash - dt * 2.2);
-        node.wait -= dt;
-        if (node.wait > 0) return;
-        node.wait = 1.1 + rand() * 1.5;
-        var to = node.near[Math.floor(rand() * node.near.length)];
-        var speed = 0.9 + rand() * 0.3;
-        packets.push({ from: node.i, to: to, u: 0, v: speed });
-        node.sent += 1;
-        node.flash = 1;
-        if (node.i === faulty) {
-          // the fault: an extra packet follows each one out
-          packets.push({ from: node.i, to: to, u: -0.17, v: speed, copy: true });
-          node.twice += 1;
+      nodes.forEach(function (node) { node.flash = Math.max(0, node.flash - dt * 2.2); });
+      if (mode === "schedule") {
+        // one device at a time, in the round's order
+        slotClock += dt;
+        while (slotClock >= SLOT) {
+          slotClock -= SLOT;
+          send(nodes[order[slot]]);
+          slot += 1;
+          if (slot >= TALKERS) newRound();
         }
-      });
+      } else {
+        nodes.forEach(function (node) {
+          node.wait -= dt;
+          if (node.wait > 0) return;
+          node.wait = 1.1 + rand() * 1.5;
+          // on the vision route the vehicle in the middle is the stranger, which only listens
+          if (mode === "vision" && node.i === 0 && faulty >= 0) return;
+          send(node);
+        });
+      }
       packets.forEach(function (p) {
         var a = nodes[p.from], b = nodes[p.to];
         var length = Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
@@ -555,6 +725,43 @@
       }
     }
 
+    // Each device's last 24 hours as a ring of 24 arcs, the latest ending at
+    // the top: a solid arc for an hour online, a gap for an hour dark, and a
+    // dotted arc for the hours before the mesh first heard the device.
+    function ring(g, node) {
+      var r = node.r + (node.kind === "sensor" ? 0.035 : 0.03);
+      var kinds = [1, -1];
+      kinds.forEach(function (kind) {
+        g.begin();
+        node.hours.forEach(function (value, h) {
+          if (value !== kind) return;
+          var a0 = -Math.PI / 2 + (h / 24) * TAU + 0.035, a1 = -Math.PI / 2 + ((h + 1) / 24) * TAU - 0.035;
+          g.M(node.x + r * Math.cos(a0), node.y + r * Math.sin(a0)).arc(node.x, node.y, r, a0, a1);
+        });
+        if (kind > 0) g.stroke("primary", 0.85, 1.7); else g.stroke("gray", 0.7, 1, [1, 3]);
+      });
+    }
+
+    function hoursOn(node) {
+      var on = 0;
+      node.hours.forEach(function (value) { if (value > 0) on += 1; });
+      return on;
+    }
+
+    // the longest stretch of hours dark in a row
+    function darkest(node) {
+      var best = 0, run = 0;
+      node.hours.forEach(function (value) {
+        run = value === 0 ? run + 1 : 0;
+        best = Math.max(best, run);
+      });
+      return best;
+    }
+
+    function short(node) {
+      return node.kind === "ground" ? "GS" : node.kind === "router" ? "RT" : node.tag.replace("-0", "").replace("-", "");
+    }
+
     function draw(g, env) {
       var n, phase;
       name(env && env.from);
@@ -589,17 +796,45 @@
         if (!shown && !p.copy && (p.from === 0 || p.to === 0)) shown = { x: x, y: y };
       });
 
+      if (mode === "vision") {
+        nodes.forEach(function (node) { if (!node.far) ring(g, node); });
+      }
       nodes.forEach(function (node) { device(g, node, node.far ? 0.4 : 1); });
       nodes.forEach(function (node) {
         if (node.tag) {
-          g.text(node.tag, node.x, node.y + node.r * (node.kind === "uav" ? 1 : 0.7), {
+          g.text(node.tag, node.x, node.y + node.r * (node.kind === "uav" ? 1 : 0.7) + (mode === "vision" ? 0.035 : 0), {
             size: 9, color: node.i === 0 ? "text" : "gray", min: 100, base: "top", dy: 7
           });
         }
       });
 
-      // what one packet is made of
       var x0 = -1.42, y0 = -0.9, at = x0;
+      if (mode === "vision") {
+        // how to read the rings
+        g.begin().circle(x0 + 0.05, y0 + 0.03, 0.04).stroke("primary", 0.85, 1.7);
+        g.text("RING: HOURS ONLINE, LAST 24", x0 + 0.12, y0 + 0.03, { size: 9, color: "gray", align: "left", min: 100 });
+        return;
+      }
+      if (mode === "schedule") {
+        // the talk order of the last rounds, the newest on top; the vehicle's turn is filled
+        var cell = 0.075;
+        g.text("TALK ORDER, LAST " + history.length + " ROUNDS", x0, y0 - 0.035, { size: 9, color: "gray", align: "left", min: 100, base: "bottom" });
+        history.forEach(function (list, row) {
+          var y = y0 + row * 0.055;
+          list.forEach(function (who, k) {
+            var left = x0 + k * cell;
+            g.begin().rect(left, y, cell - 0.01, 0.045);
+            if (who === 0) g.fill("accent", 0.85);
+            else g.fill("bg", 0.9).stroke("primary", row ? 0.45 : 0.85, 1);
+            g.text(short(nodes[who]), left + (cell - 0.01) / 2, y + 0.024, { size: 7.5, color: who === 0 ? "bg" : "soft", min: 230 });
+          });
+        });
+        // the turn being taken now
+        g.begin().rect(x0 + slot * cell - 0.006, y0 - 0.006, cell + 0.002, 0.057).stroke("accent", 0.9, 1.4);
+        return;
+      }
+
+      // what one packet is made of
       g.text("PACKET", x0, y0 - 0.035, { size: 9, color: "gray", align: "left", min: 100, base: "bottom" });
       g.begin();
       FIELDS.forEach(function (field) {
@@ -617,29 +852,64 @@
       }
     }
 
+    // what a probe of one device reads on each route
+    function reading(node) {
+      if (mode === "vision") {
+        if (node.i === 0 && faulty >= 0) return "first heard " + node.hours.filter(function (v) { return v > 0; }).length + " hours ago, sent no packets";
+        var dark = darkest(node);
+        return "online " + hoursOn(node) + " of the last 24 hours" + (dark > 1 ? ", dark " + dark + " hours in a row" : "");
+      }
+      if (mode === "schedule") {
+        if (node.i === 0) {
+          return "turns at slots " + history.map(function (list) { return list.indexOf(0) + 1; }).reverse().join(", ");
+        }
+        return "spoke just before " + nodes[0].tag + " in " + node.before + " of the last " + history.length + " rounds";
+      }
+      return node.sent + (node.sent === 1 ? " packet" : " packets") + " sent, " +
+        (node.twice ? node.twice + (node.twice === 1 ? " extra" : " extras") : "no extras");
+    }
+
+    function reset() {
+      nodes.forEach(function (node) { node.sent = 0; node.twice = 0; });
+      packets = [];
+      uptime();
+      if (mode === "vision" && faulty >= 0) {
+        // the sensor with the fault went dark for hours, then rejoined
+        var long = 5 + Math.floor(rand() * 3), start = 6 + Math.floor(rand() * 8);
+        for (var h = start; h < start + long; h++) nodes[faulty].hours[h] = 0;
+        // and the stranger in the middle was first heard two hours ago
+        nodes[0].hours = nodes[0].hours.map(function (v, h) { return h >= 22 ? 1 : -1; });
+      }
+      history = [];
+      newRound();
+    }
+
     return {
       step: step,
       draw: draw,
       portal: function (env) {
-        var node = nodes[env && env.found && faulty >= 0 ? faulty : 0];
+        var rest = mode === "vision" ? SENSORS[0] : 0;
+        var node = nodes[env && env.found && faulty >= 0 ? faulty : rest];
         return { x: node.x, y: node.y, s: 0.06, id: node.i };
       },
       parts: function () {
         return nodes.filter(function (node) { return !node.far; }).map(function (node) {
           return {
-            id: node.i, x: node.x, y: node.y, r: node.r * 1.25, tag: node.i ? "ne" : "se",
+            id: node.i, x: node.x, y: node.y, r: node.r * 1.25 + (mode === "vision" ? 0.03 : 0), tag: node.i ? "ne" : "se",
             name: node.tag,
-            reading: node.sent + (node.sent === 1 ? " packet" : " packets") + " sent, " +
-              (node.twice ? node.twice + (node.twice === 1 ? " extra" : " extras") : "no extras")
+            reading: reading(node)
           };
         });
       },
       arm: function (pick) {
-        faulty = pick ? 1 + pick(10) : -1;
-        nodes.forEach(function (node) { node.sent = 0; node.twice = 0; });
-        packets = [];
+        faulty = !pick ? -1 : mode === "vision" ? SENSORS[pick(SENSORS.length)] : 1 + pick(10);
+        reset();
       },
-      fault: function () { return faulty; }
+      fault: function () { return faulty; },
+      route: function (id) {
+        mode = id;
+        reset();
+      }
     };
   }
 
@@ -897,6 +1167,10 @@
         var op = OPS[env && env.found && faulty >= 0 ? faulty : 0];
         return { x: op.x + BOX / 2, y: ROW, s: 0.055, id: env && env.found && faulty >= 0 ? faulty : 0 };
       },
+      // the model under the cipher is the way into the copied-model route
+      doors: function () {
+        return [{ route: "vision", x: 0, y: 0.53, w: 2.1, h: 0.9, tag: "ne" }];
+      },
       parts: function () {
         return OPS.map(function (op, j) {
           return {
@@ -922,34 +1196,91 @@
       { id: "cpu", tag: "CPU", x: -1.24, y: -0.74, w: 1.4, h: 0.64, tap: -0.54 },
       { id: "cache", tag: "CACHE", x: 0.3, y: -0.74, w: 0.44, h: 0.64, tap: 0.52 },
       { id: "memory", tag: "MEMORY", x: 0.88, y: -0.74, w: 0.36, h: 0.64, tap: 1.06 },
-      { id: "cipher", tag: "CIPHER CORE", x: -1.24, y: 0.24, w: 0.62, h: 0.5, tap: -0.93 },
-      { id: "radio", tag: "RADIO", x: -0.48, y: 0.24, w: 0.64, h: 0.5, tap: -0.16 },
-      { id: "sensors", tag: "SENSORS", x: 0.3, y: 0.24, w: 0.44, h: 0.5, tap: 0.52 },
-      { id: "power", tag: "POWER", x: 0.88, y: 0.24, w: 0.36, h: 0.5, tap: 1.06 }
+      { id: "cipher", tag: "CIPHER CORE", x: -1.24, y: 0.24, w: 0.5, h: 0.5, tap: -0.99 },
+      { id: "accel", tag: "ACCELERATOR", x: -0.64, y: 0.24, w: 0.66, h: 0.5, tap: -0.31 },
+      { id: "radio", tag: "RADIO", x: 0.12, y: 0.24, w: 0.3, h: 0.5, tap: 0.27 },
+      { id: "sensors", tag: "SENSORS", x: 0.52, y: 0.24, w: 0.26, h: 0.5, tap: 0.65 },
+      { id: "power", tag: "POWER", x: 0.88, y: 0.24, w: 0.36, h: 0.22, tap: 1.06 },
+      { id: "clock", tag: "CLOCK", x: 0.88, y: 0.52, w: 0.36, h: 0.22 }
     ];
     var STAGES = ["IF", "ID", "EX", "MEM", "WB"];
     var STAGE_X = -1.16, STAGE_W = 0.2, STAGE_GAP = 0.26, STAGE_Y = -0.52, STAGE_H = 0.28;
     var WORDS = ["ADD", "XOR", "LD", "ST", "AND", "SHL", "BR", "SUB"];
     var BUS = 0.06;
     var BEAT = 0.5; // seconds for an instruction to move one stage
-    // the parts that hold a value: the execute stage stands for the processor.
-    // The first four can hold a key, and a fault trace plants its fault in one of them.
+    // The parts that hold a value on the radio route: the execute stage stands
+    // for the processor. The first four can hold a key, and a fault trace plants
+    // its fault in one of them.
     var KEYED = 4;
+    // On the flight-control route the fault sits in a block the control loop
+    // runs through: the processor, its cache, memory, or the sensors (the first
+    // four of TIMED, below).
+    var LOOPED = 4;
     var HOLDERS = [
       { id: 0, name: "EX", x: -0.54, y: -0.38, w: 0.2, h: 0.28, tag: "ne", lead: 0.135, cx: -0.6, cy: -0.335 },
       { id: 1, name: "CACHE", x: 0.52, y: -0.42, w: 0.44, h: 0.64, tag: "ne", cx: 0.565, cy: -0.21 },
       { id: 2, name: "MEMORY", x: 1.06, y: -0.42, w: 0.36, h: 0.64, tag: "nw", cx: 1.065, cy: -0.21 },
-      { id: 3, name: "CIPHER CORE", x: -0.93, y: 0.49, w: 0.62, h: 0.5, tag: "ne", cx: -0.76, cy: 0.29 },
-      { id: 4, name: "RADIO", x: -0.16, y: 0.49, w: 0.64, h: 0.5, tag: "ne", cx: -0.015, cy: 0.63 },
-      { id: 5, name: "SENSORS", x: 0.52, y: 0.49, w: 0.44, h: 0.5, tag: "ne", cx: 0.565, cy: 0.63 }
+      { id: 3, name: "CIPHER CORE", x: -0.99, y: 0.49, w: 0.5, h: 0.5, tag: "nw", cx: -0.875, cy: 0.27 },
+      { id: 4, name: "RADIO", x: 0.27, y: 0.49, w: 0.3, h: 0.5, tag: "ne", cx: 0.16, cy: 0.63 },
+      { id: 5, name: "SENSORS", x: 0.65, y: 0.49, w: 0.26, h: 0.5, tag: "ne", cx: 0.587, cy: 0.63 }
     ];
+    // the accelerator's processing elements, two rows of four
+    var PES = [];
+    for (var pe = 0; pe < 8; pe++) {
+      PES.push({ id: pe, name: "PE " + (pe + 1), x: -0.55 + (pe % 4) * 0.15, y: 0.42 + Math.floor(pe / 4) * 0.16, s: 0.1 });
+    }
+    var RUN = 1.6; // seconds for one run of the accelerator
+    var RUNS = 6; // runs kept for the probes
+    // the blocks a clock reaches on the flight-control route; the first four can carry the fault
+    var TIMED = [
+      { id: 0, block: 0, name: "CPU" }, { id: 1, block: 1, name: "CACHE" }, { id: 2, block: 2, name: "MEMORY" },
+      { id: 3, block: 6, name: "SENSORS" }, { id: 4, block: 3, name: "CIPHER CORE" }, { id: 5, block: 4, name: "ACCELERATOR" },
+      { id: 6, block: 5, name: "RADIO" }
+    ];
+    var SPINE = 0.8; // the clock's trunk runs under the lower blocks, and along y = -SPINE over the upper ones
+    // where each route enters the next layer when no fault trace is on, and so
+    // where its door stands for a visitor on another route
+    var DOORS = {
+      radio: { x: -0.99, y: 0.49, w: 0.5, h: 0.5, id: 3, tag: "nw" },
+      vision: { x: -0.31, y: 0.49, w: 0.66, h: 0.5, id: 90, tag: "ne" },
+      schedule: { x: -0.54, y: -0.38, w: 0.2, h: 0.28, id: 2, tag: "ne", lead: 0.135 },
+      flight: { x: 1.06, y: 0.63, w: 0.36, h: 0.22, id: 91, tag: "sw" }
+    };
 
     var rand = random(59);
     var clock = 0, beat = 0;
     var faulty = -1;
+    // The route decides what the fault does: on "radio" one block holds a value
+    // in the clear, on "vision" one element of the accelerator multiplies in the
+    // same order on every run, on "schedule" one stage of the processor draws
+    // more power on one path of a branch, and on "flight" the clock of one block
+    // loses part of a cycle whenever the supply sags.
+    var mode = "radio";
     var pipe = ["ADD", "LD", "XOR", "ST", "AND"];
     var operand = 0x3a;
     var tokens = [];
+    var path = 0, power = [0, 0, 0, 0, 0], sums = [], seen = [0, 0];
+    var runClock = 0, orders = [], logs = [];
+    var sag = 0, sagWait = 2, cut = [], glitch = 0;
+
+    function resetCounts() {
+      sums = STAGES.map(function () { return [0, 0]; });
+      seen = [0, 0];
+      logs = PES.map(function () { return []; });
+      cut = TIMED.map(function () { return 0; });
+    }
+    resetCounts();
+
+    function order(fixed) {
+      if (fixed) return [0, 1, 2, 3];
+      var list = [0, 1, 2, 3], n, j, t;
+      for (n = 3; n > 0; n--) {
+        j = Math.floor(rand() * (n + 1));
+        t = list[n]; list[n] = list[j]; list[j] = t;
+      }
+      return list;
+    }
+    orders = PES.map(function () { return order(false); });
 
     function route(from, to) {
       var a = BLOCKS[from], b = BLOCKS[to];
@@ -987,13 +1318,44 @@
         if (word === "LD") tokens.push({ path: route(rand() < 0.6 ? 1 : 2, 0), u: 0 });
         else if (word === "ST") tokens.push({ path: route(0, rand() < 0.6 ? 1 : 2), u: 0 });
         if (rand() < 0.4) {
-          var pairs = [[3, 4], [5, 0], [4, 3], [0, 3], [3, 0]];
+          var pairs = [[3, 5], [6, 0], [5, 3], [0, 3], [3, 0], [0, 4], [4, 1]];
           var pair = pairs[Math.floor(rand() * pairs.length)];
           tokens.push({ path: route(pair[0], pair[1]), u: 0 });
         }
+        // the program branches each beat, one way or the other, with the same work on each path
+        path = rand() < 0.5 ? 0 : 1;
+        seen[path] += 1;
+        STAGES.forEach(function (stage, n) {
+          power[n] = 0.42 + rand() * 0.2 + (mode === "schedule" && n === faulty && path ? 0.3 : 0);
+          sums[n][path] += power[n];
+        });
       }
       tokens.forEach(function (token) { token.u += dt * 0.9; });
       tokens = tokens.filter(function (token) { return token.u < 1; });
+
+      // each run of the accelerator: every element shuffles the order of its four products
+      runClock += dt;
+      if (runClock >= RUN) {
+        runClock -= RUN;
+        PES.forEach(function (item, n) {
+          orders[n] = order(mode === "vision" && n === faulty);
+          logs[n].push(orders[n].join(""));
+          if (logs[n].length > RUNS) logs[n].shift();
+        });
+      }
+
+      // now and then the supply sags; on the flight-control route one block's clock loses part of a cycle
+      sagWait -= dt;
+      sag = Math.max(0, sag - dt * 2.5);
+      glitch = Math.max(0, glitch - dt * 2);
+      if (sagWait <= 0) {
+        sagWait = 1.6 + rand() * 1.4;
+        sag = 1;
+        if (mode === "flight" && faulty >= 0) {
+          glitch = 1;
+          cut[faulty] += 1;
+        }
+      }
     }
 
     // two small cells that show a value: masked, or readable
@@ -1010,6 +1372,20 @@
           g.begin().M(x, holder.cy + 0.07).L(x + 0.055, holder.cy).stroke("bg", 0.9, 1);
         }
       }
+    }
+
+    // one level of the clock's square wave, kept inside its block
+    function wave(g, a, b, y) {
+      a = Math.max(a, 0.92);
+      b = Math.min(b, 1.2);
+      if (b > a) g.M(a, y).L(b, y);
+    }
+
+    // the stub where the clock reaches a block, from the trunk above or below it
+    function stub(item) {
+      var block = BLOCKS[item.block];
+      var x = block.tap != null ? block.tap + (block.y < 0 ? 0.08 : 0.05) : block.x + block.w / 2;
+      return block.y < 0 ? [[x, -SPINE], [x, block.y]] : [[x, SPINE], [x, block.y + block.h]];
     }
 
     function draw(g, env) {
@@ -1040,9 +1416,23 @@
       g.begin().round(-1.36, -0.86, 2.72, 1.72, 0.05).fill("bg", 0.85).stroke("primary", 1, 1.5);
       g.dot(-1.3, -0.8, 2, "primary", 0.9);
 
+      // the clock's tree, drawn on the flight-control route
+      if (mode === "flight") {
+        g.begin();
+        chain(g, [[0.88, 0.69], [0.84, 0.69], [0.84, SPINE], [-1.3, SPINE], [-1.3, -SPINE], [1.06 + 0.08, -SPINE]]);
+        TIMED.forEach(function (item) { chain(g, stub(item)); });
+        g.stroke("primary", 0.55, 1, [3, 3], -clock * 30);
+        if (faulty >= 0 && glitch > 0) {
+          g.begin();
+          chain(g, stub(TIMED[faulty]));
+          g.stroke("accent", glitch, 2.2);
+        }
+      }
+
       // the bus, and a tap to each block
       g.begin().M(-1.24, BUS - 0.02).L(1.24, BUS - 0.02).M(-1.24, BUS + 0.02).L(1.24, BUS + 0.02);
       BLOCKS.forEach(function (block) {
+        if (block.tap == null) return;
         if (block.y < 0) g.M(block.tap, block.y + block.h).L(block.tap, BUS - 0.02);
         else g.M(block.tap, BUS + 0.02).L(block.tap, block.y);
       });
@@ -1051,7 +1441,10 @@
 
       BLOCKS.forEach(function (block) {
         g.begin().rect(block.x, block.y, block.w, block.h).fill("bg", 1).stroke("primary", 1, 1.4);
-        g.text(block.tag, block.x + 0.04, block.y + 0.07, { size: 9, color: "text", align: "left", min: 100 });
+        // a name too long for a narrow block on a small screen is set smaller
+        var room = (block.w - 0.06) * g.k, need = block.tag.length * 5.9;
+        var size = need > room ? Math.max(7, (9 * room) / need) : 9;
+        g.text(block.tag, block.x + 0.04, block.y + 0.07, { size: size, color: "text", align: "left", min: 100 });
       });
 
       // the processor: five stages, a latch between each pair, and the write-back path
@@ -1071,7 +1464,16 @@
         g.begin().rect(left, STAGE_Y, STAGE_W, STAGE_H).fill("bg", 1).stroke(busy ? "accent" : "primary", 1, busy ? 1.7 : 1.3);
         g.text(stage, left + STAGE_W / 2, STAGE_Y + 0.06, { size: 9, color: busy ? "accent" : "soft", min: 100 });
         g.text(pipe[index], left + STAGE_W / 2, STAGE_Y + 0.145, { size: 8.5, color: "gray", min: 100 });
+        if (mode === "schedule") {
+          // the power each stage draws on this beat
+          g.begin().rect(left + 0.03, STAGE_Y + 0.205, (STAGE_W - 0.06) * power[index], 0.03).fill("primary", 0.85);
+          g.begin().rect(left + 0.03, STAGE_Y + 0.205, STAGE_W - 0.06, 0.03).stroke("primary", 0.45, 1);
+        }
       });
+      if (mode === "schedule") {
+        g.text("BRANCH: PATH " + (path ? "B" : "A"), -1.2, -0.13, { size: 9, color: "accent", align: "left", min: 120 });
+        g.text("POWER PER STAGE", 0.12, -0.13, { size: 8.5, color: "gray", align: "right", min: 150 });
+      }
       // each instruction as a mark sliding from one stage to the next
       for (n = 0; n < 5; n++) {
         x = STAGE_X + (n - 1 + slide) * STAGE_GAP + STAGE_W / 2;
@@ -1093,35 +1495,69 @@
       // the cipher core: a block of state and the round that works on it
       g.begin();
       for (n = 0; n <= 4; n++) {
-        g.M(-1.16, 0.4 + n * 0.05).L(-0.96, 0.4 + n * 0.05);
-        g.M(-1.16 + n * 0.05, 0.4).L(-1.16 + n * 0.05, 0.6);
+        g.M(-1.19, 0.4 + n * 0.05).L(-0.99, 0.4 + n * 0.05);
+        g.M(-1.19 + n * 0.05, 0.4).L(-1.19 + n * 0.05, 0.6);
       }
-      g.rect(-0.84, 0.44, 0.14, 0.12);
-      g.M(-0.96, 0.5).L(-0.84, 0.5);
-      g.M(-0.77, 0.56).L(-0.77, 0.66).L(-1.06, 0.66).L(-1.06, 0.6);
-      arrow(g, -1.06, 0.6, 0, -1, 0.024);
+      g.rect(-0.93, 0.44, 0.12, 0.12);
+      g.M(-0.99, 0.5).L(-0.93, 0.5);
+      g.M(-0.87, 0.56).L(-0.87, 0.66).L(-1.09, 0.66).L(-1.09, 0.6);
+      arrow(g, -1.09, 0.6, 0, -1, 0.024);
       g.stroke("primary", 0.6, 1);
-      g.begin().rect(-1.16 + (beat % 4) * 0.05, 0.4 + (Math.floor(beat / 4) % 4) * 0.05, 0.05, 0.05).fill("accent", 0.5);
+      g.begin().rect(-1.19 + (beat % 4) * 0.05, 0.4 + (Math.floor(beat / 4) % 4) * 0.05, 0.05, 0.05).fill("accent", 0.5);
+
+      // the accelerator: weights enter from the left, sums run down the columns
+      var u = runClock / RUN;
+      g.begin();
+      [0.47, 0.63].forEach(function (row) { g.M(-0.64, row).L(-0.6, row); });
+      PES.forEach(function (item, k) {
+        if (k % 4 < 3) g.M(item.x + item.s / 2, item.y + 0.05).L(item.x + item.s / 2 + 0.05, item.y + 0.05);
+        if (k < 4) g.M(item.x, item.y + item.s).L(item.x, item.y + 0.16);
+      });
+      g.stroke("primary", 0.55, 1);
+      PES.forEach(function (item, k) {
+        var left = item.x - item.s / 2, top = item.y;
+        g.begin().rect(left, top, item.s, item.s).fill("bg", 1).stroke("primary", 0.95, 1.2);
+        // the four products, lit in the order this element works through them on this run
+        orders[k].forEach(function (product, slot) {
+          var on = u * 4 >= slot && u * 4 < slot + 1.4;
+          g.begin().rect(left + 0.015 + (product % 2) * 0.037, top + 0.015 + Math.floor(product / 2) * 0.037, 0.032, 0.032);
+          if (on) g.fill("accent", 0.85); else g.stroke("primary", 0.45, 1);
+        });
+      });
 
       // the radio: a carrier, and an antenna
       g.begin();
-      for (n = 0; n <= 26; n++) {
-        x = -0.42 + n * 0.01;
-        y = 0.52 + 0.05 * Math.sin(n * 0.5 + clock * 5);
+      for (n = 0; n <= 14; n++) {
+        x = 0.16 + n * 0.01;
+        y = 0.52 + 0.045 * Math.sin(n * 0.6 + clock * 5);
         if (n) g.L(x, y); else g.M(x, y);
       }
-      g.M(-0.02, 0.66).L(-0.02, 0.4).M(-0.02, 0.48).L(-0.08, 0.4).M(-0.02, 0.48).L(0.04, 0.4);
-      g.M(0.04, 0.5).arc(-0.02, 0.4, 0.12, Math.PI * 0.32, -Math.PI * 0.32, true);
+      g.M(0.35, 0.66).L(0.35, 0.4).M(0.35, 0.48).L(0.3, 0.4).M(0.35, 0.48).L(0.4, 0.4);
       g.stroke("primary", 0.65, 1.1);
 
-      // the sensors: a gyroscope. Power: a cell and a regulator.
-      g.begin().circle(0.44, 0.5, 0.075);
-      g.M(0.345, 0.5).L(0.535, 0.5).M(0.44, 0.405).L(0.44, 0.595);
-      g.M(0.44 + 0.045 * Math.cos(clock * 1.7), 0.5 + 0.045 * Math.sin(clock * 1.7)).L(0.44, 0.5);
-      g.rect(0.94, 0.42, 0.2, 0.1).M(1.14, 0.45).L(1.165, 0.45).L(1.165, 0.49).L(1.14, 0.49);
-      g.M(0.97, 0.47).L(1.01, 0.47).M(0.99, 0.45).L(0.99, 0.49);
-      g.M(0.94, 0.62).L(0.98, 0.62).L(1, 0.59).L(1.04, 0.65).L(1.08, 0.59).L(1.12, 0.65).L(1.14, 0.62).L(1.18, 0.62);
+      // the sensors: a gyroscope
+      g.begin().circle(0.65, 0.48, 0.055);
+      g.M(0.58, 0.48).L(0.72, 0.48).M(0.65, 0.41).L(0.65, 0.55);
+      g.M(0.65 + 0.035 * Math.cos(clock * 1.7), 0.48 + 0.035 * Math.sin(clock * 1.7)).L(0.65, 0.48);
       g.stroke("primary", 0.65, 1.1);
+
+      // power: a cell and a regulator; its level dips when the supply sags
+      g.begin();
+      g.M(0.94, 0.39).L(0.94, 0.43).M(0.96, 0.375).L(0.96, 0.445);
+      g.M(0.96, 0.41).L(1.0, 0.41).rect(1.0, 0.385, 0.08, 0.05).M(1.08, 0.41).L(1.18, 0.41);
+      g.stroke("primary", 0.65, 1.1);
+      var level = 0.07 * (1 - 0.45 * sag);
+      g.begin().rect(1.19, 0.44 - level, 0.025, level).fill(sag > 0.3 ? "accent" : "primary", 0.75);
+      // the clock: a square wave on its way out
+      var P = 0.06, shift = (clock * 0.1) % P;
+      g.begin();
+      for (n = -1; n < 6; n++) {
+        var rise = 0.92 + n * P + shift, fall = rise + P / 2;
+        wave(g, rise, fall, 0.63);
+        wave(g, fall, rise + P, 0.69);
+        [rise, fall].forEach(function (edge) { if (edge >= 0.92 && edge <= 1.2) g.M(edge, 0.63).L(edge, 0.69); });
+      }
+      g.stroke("primary", 0.7, 1.1);
 
       // words on the bus
       tokens.forEach(function (token) {
@@ -1129,28 +1565,89 @@
         g.begin().rect(at[0] - 0.02, at[1] - 0.02, 0.04, 0.04).fill("accent", 1);
       });
 
-      if (hunting) {
+      if (hunting && mode === "radio") {
         HOLDERS.forEach(function (holder) { cells(g, holder, holder.id === faulty); });
       }
+    }
+
+    function parts() {
+      if (mode === "vision") {
+        return PES.map(function (item) {
+          var log = logs[item.id], changes = 0;
+          for (var k = 1; k < log.length; k++) if (log[k] !== log[k - 1]) changes += 1;
+          return {
+            id: item.id, x: item.x, y: item.y + item.s / 2, w: item.s + 0.02, h: item.s + 0.02, tag: item.id < 4 ? "nw" : "sw", lead: 0.1,
+            name: item.name,
+            reading: log.length > 1 && !changes
+              ? "multiplied in the same order on all of the last " + log.length + " runs"
+              : "changed its order on " + changes + " of the last " + Math.max(0, log.length - 1) + " runs"
+          };
+        });
+      }
+      if (mode === "schedule") {
+        return STAGES.map(function (stage, n) {
+          var a = seen[0] ? sums[n][0] / seen[0] : 0, b = seen[1] ? sums[n][1] / seen[1] : 0;
+          var more = a ? Math.round(((b - a) / a) * 100) : 0;
+          return {
+            id: n, x: STAGE_X + n * STAGE_GAP + STAGE_W / 2, y: STAGE_Y + STAGE_H / 2, w: STAGE_W + 0.02, h: STAGE_H + 0.02,
+            tag: n < 3 ? "ne" : "nw", lead: 0.135, name: stage,
+            reading: Math.abs(more) >= 20
+              ? "draws " + Math.abs(more) + " percent more power on path " + (more > 0 ? "B" : "A")
+              : "draws the same power on either path"
+          };
+        });
+      }
+      if (mode === "flight") {
+        return TIMED.map(function (item) {
+          var block = BLOCKS[item.block];
+          return {
+            id: item.id, x: block.x + block.w / 2, y: block.y + block.h / 2, w: block.w, h: block.h,
+            tag: block.y < 0 ? "ne" : "sw", name: item.name,
+            reading: cut[item.id]
+              ? "its clock lost part of a cycle " + cut[item.id] + (cut[item.id] === 1 ? " time" : " times") + " when the supply sagged"
+              : "every clock cycle full length"
+          };
+        });
+      }
+      return HOLDERS.map(function (holder) {
+        return {
+          id: holder.id, x: holder.x, y: holder.y, w: holder.w, h: holder.h, tag: holder.tag, lead: holder.lead, name: holder.name,
+          reading: holder.id === faulty ? "holds operand " + hexByte(operand) + " in the clear" : "holds a masked value"
+        };
+      });
     }
 
     return {
       step: step,
       draw: draw,
       portal: function (env) {
-        var holder = HOLDERS[env && env.found && faulty >= 0 ? faulty : 0];
-        return { x: holder.x, y: holder.y, s: 0.05, id: holder.id };
+        var found = env && env.found && faulty >= 0;
+        if (found) {
+          var part = null;
+          parts().forEach(function (item) { if (item.id === faulty) part = item; });
+          if (part) return { x: part.x, y: part.y, s: 0.05, id: part.id };
+        }
+        var door = DOORS[mode];
+        return { x: door.x, y: door.y, s: 0.05, id: door.id, w: door.w, h: door.h, tag: door.tag, lead: door.lead };
       },
-      parts: function () {
-        return HOLDERS.map(function (holder) {
-          return {
-            id: holder.id, x: holder.x, y: holder.y, w: holder.w, h: holder.h, tag: holder.tag, lead: holder.lead, name: holder.name,
-            reading: holder.id === faulty ? "holds operand " + hexByte(operand) + " in the clear" : "holds a masked value"
-          };
+      // the ways into the other routes, from this drawing at rest
+      doors: function () {
+        return Object.keys(DOORS).filter(function (id) { return id !== mode; }).map(function (id) {
+          var door = DOORS[id];
+          return { route: id, x: door.x, y: door.y, w: door.w, h: door.h, tag: door.tag, lead: door.lead };
         });
       },
-      arm: function (pick) { faulty = pick ? pick(KEYED) : -1; },
-      fault: function () { return faulty; }
+      parts: parts,
+      arm: function (pick) {
+        var n = mode === "vision" ? PES.length : mode === "schedule" ? STAGES.length : mode === "flight" ? LOOPED : KEYED;
+        faulty = pick ? pick(n) : -1;
+        resetCounts();
+      },
+      fault: function () { return faulty; },
+      route: function (id) {
+        mode = id;
+        resetCounts();
+      }
     };
   }
 
@@ -1220,11 +1717,27 @@
       }
     ];
     var STEP = 0.62; // seconds between changes of the clock
+    // On the schedule route the lower half shows the scheduler's six states and
+    // the change from each to the next. The designer gave them codes in which
+    // each change flips one bit of the state register (a Gray code), so every
+    // change draws the same power.
+    var STATES = 6, ROW = 0.5, PITCH = 0.2, LEFT = -1.18;
+    var GRAY = ["000", "001", "011", "111", "110", "100"];
+    var FLAWED = ["000", "001", "011", "010", "110", "111"]; // the last change back to the first flips three bits
 
     var rand = random(73);
     var clock = 0, edges = 0;
     var faulty = -1;
+    // The route decides what the fault is: on "radio" a gate the netlist does
+    // not list, on "schedule" one change of the scheduler's state that flips
+    // three bits where every other flips one, and on "flight" a flip-flop that
+    // captures its input before it settles whenever a clock cycle runs short.
+    var mode = "radio";
     var v = { a: 0, b: 1, c: 1, d: 0, clk: 0, q0: 0, q1: 0 };
+    var state = 0, flash = 0, codes = GRAY.slice();
+    var glitchWait = 4, glitch = 0, early = [0, 0], wrong = [0, 0];
+    var wave = [], sampled = 0; // the clock's recent levels, for the strip on the flight-control route
+    var RATE = 30; // samples of the clock a second
 
     function settle() {
       v.n1 = v.a ^ v.q0;
@@ -1236,8 +1749,27 @@
     }
     settle();
 
+    function flips(from, to) {
+      var n = 0;
+      for (var k = 0; k < 3; k++) if (codes[from].charAt(k) !== codes[to].charAt(k)) n += 1;
+      return n;
+    }
+
+    // the codes of the six states: the designer's, or one with the flaw at the change after "bad"
+    function encode(bad) {
+      codes = [];
+      for (var n = 0; n < STATES; n++) codes.push(GRAY[n]);
+      if (bad < 0) return;
+      for (n = 0; n < STATES; n++) codes[(bad + 1 + n) % STATES] = FLAWED[n];
+    }
+
     function step(dt) {
       clock += dt;
+      flash = Math.max(0, flash - dt * 1.6);
+      glitch = Math.max(0, glitch - dt * 2.4);
+      wrong[0] = Math.max(0, wrong[0] - dt * 1.5);
+      wrong[1] = Math.max(0, wrong[1] - dt * 1.5);
+      glitchWait -= dt;
       while (clock >= edges * STEP) {
         edges += 1;
         v.clk = v.clk ? 0 : 1;
@@ -1246,6 +1778,17 @@
           var d0 = v.n5, d1 = v.n6;
           v.q0 = d0;
           v.q1 = d1;
+          state = (state + 1) % STATES;
+          flash = 1;
+          if (glitchWait <= 0) {
+            // now and then the clock cuts a cycle short, and a slow path has not settled
+            glitchWait = 3 + rand() * 3;
+            glitch = 1;
+            if (mode === "flight" && faulty >= 6) {
+              early[faulty - 6] += 1;
+              wrong[faulty - 6] = 1;
+            }
+          }
         } else {
           // the falling edge: one input changes
           var name = ["a", "b", "c", "d"][Math.floor(rand() * 4)];
@@ -1253,6 +1796,11 @@
         }
         settle();
       }
+      while (sampled < clock * RATE) {
+        sampled += 1;
+        wave.push(v.clk + (glitch > 0.85 ? 2 : 0));
+      }
+      if (wave.length > 90) wave.splice(0, wave.length - 90);
     }
 
     function gate(g, kind, x, y) {
@@ -1281,10 +1829,41 @@
       });
     }
 
+    // the change from state n to the next, as an arc over the row; the change
+    // from the last state back to the first arcs over all the others
+    function change(n) {
+      var x0 = LEFT + n * PITCH, x1 = LEFT + ((n + 1) % STATES) * PITCH;
+      if (n < STATES - 1) return { x: (x0 + x1) / 2, y: ROW - 0.08, w: 0.16, h: 0.06, from: [x0 + 0.045, ROW - 0.025], to: [x1 - 0.045, ROW - 0.025], bend: ROW - 0.13 };
+      return { x: (x0 + x1) / 2, y: ROW - 0.205, w: 0.36, h: 0.06, from: [x0, ROW - 0.05], to: [x1, ROW - 0.05], bend: ROW - 0.36 };
+    }
+
+    function states(g) {
+      var n, last = (state + STATES - 1) % STATES;
+      g.text("SCHEDULER STATES", -1.3, ROW + 0.16, { size: 9, color: "gray", align: "left", min: 100 });
+      for (n = 0; n < STATES; n++) {
+        var arc = change(n), bits = flips(n, (n + 1) % STATES);
+        var lit = n === last ? flash : 0;
+        var mid = (arc.from[0] + arc.to[0]) / 2;
+        var dx = arc.to[0] - mid, dy = arc.to[1] - arc.bend, size = Math.sqrt(dx * dx + dy * dy);
+        g.begin().M(arc.from[0], arc.from[1]).Q(mid, arc.bend, arc.to[0], arc.to[1]);
+        g.stroke(lit ? "accent" : "primary", lit ? 0.35 + 0.65 * lit : 0.5, 1.1 + (lit ? bits * 1.1 * lit : 0));
+        g.begin();
+        arrow(g, arc.to[0], arc.to[1], dx / size, dy / size, 0.022);
+        g.stroke("primary", 0.6, 1.1);
+      }
+      for (n = 0; n < STATES; n++) {
+        var x = LEFT + n * PITCH;
+        g.begin().circle(x, ROW, 0.05);
+        if (n === state) g.fill("accent", 0.22).stroke("accent", 1, 1.8); else g.fill("bg", 1).stroke("primary", 0.7, 1.2);
+        g.text("S" + n, x, ROW, { size: 8.5, color: n === state ? "accent" : "soft", min: 100 });
+        g.text(codes[n], x, ROW + 0.085, { size: 8, color: "gray", min: 150 });
+      }
+    }
+
     function draw(g, env) {
       var hunting = env && env.hunt;
-      var spot = hunting && faulty >= 0 ? SPOTS[faulty] : null;
-      var state = v.q1 * 2 + v.q0;
+      var spot = hunting && mode === "radio" && faulty >= 0 ? SPOTS[faulty] : null;
+      var held = v.q1 * 2 + v.q0;
       var n;
 
       // wires that run off the stage on each side
@@ -1294,6 +1873,13 @@
       g.stroke("primary", 0.18, 1, [3, 4]);
 
       Object.keys(NETS).forEach(function (name) { wires(g, NETS[name], v[name]); });
+      if (mode === "flight" && glitch > 0) {
+        // a cycle cut short runs down the clock
+        wires(g, { wires: NETS.clk.wires }, 1);
+        g.begin();
+        NETS.clk.wires.forEach(function (wire) { chain(g, wire); });
+        g.stroke("accent", glitch, 3.2);
+      }
 
       if (spot) {
         // the unlisted gate: it reads two nets, and its output leaves the design
@@ -1319,6 +1905,11 @@
         g.text(flop.tag, flop.x + 0.12, flop.y - 0.022, { size: 9, color: "text", min: 100, base: "bottom" });
         g.begin().rect(flop.x + 0.09, flop.y + 0.07, 0.06, 0.06);
         if (index ? v.q1 : v.q0) g.fill("accent", 0.95); else g.stroke("primary", 0.6, 1);
+        if (wrong[index] > 0) {
+          // a value taken before it settled: the flip-flop holds a guess
+          g.begin().rect(flop.x - 0.012, flop.y - 0.012, 0.264, 0.304).stroke("accent", wrong[index], 2, [3, 3]);
+          g.text("?", flop.x + 0.12, flop.y + 0.2, { size: 10, color: "accent", alpha: wrong[index], min: 120 });
+        }
       });
 
       ["a", "b", "c", "d"].forEach(function (name) {
@@ -1328,39 +1919,107 @@
       g.text("q0", 1.37, -0.4, { size: 10, color: v.q0 ? "accent" : "soft", min: 100 });
       g.text("q1", 1.37, 0.12, { size: 10, color: v.q1 ? "accent" : "soft", min: 100 });
 
+      if (mode === "schedule") {
+        states(g);
+        return;
+      }
+
       // the four states the two flip-flops can hold; the lit one is the state now
       g.text("STATE", -1.3, 0.47, { size: 9, color: "gray", align: "left", min: 100 });
       for (n = 0; n < 4; n++) {
         g.begin().circle(-0.92 + n * 0.22, 0.47, 0.068);
-        if (n === state) g.fill("accent", 0.22).stroke("accent", 1, 1.8); else g.stroke("primary", 0.7, 1.2);
-        g.text((n >> 1) + "" + (n & 1), -0.92 + n * 0.22, 0.472, { size: 9, color: n === state ? "accent" : "gray", min: 100 });
+        if (n === held) g.fill("accent", 0.22).stroke("accent", 1, 1.8); else g.stroke("primary", 0.7, 1.2);
+        g.text((n >> 1) + "" + (n & 1), -0.92 + n * 0.22, 0.472, { size: 9, color: n === held ? "accent" : "gray", min: 100 });
       }
+
+      if (mode === "flight") {
+        // the clock as a scope sees it, the newest sample on the right; a cut cycle shows in the accent color
+        var x0 = -1.3, x1 = -0.2, y = 0.62;
+        g.text("CLOCK", x0, y - 0.045, { size: 8.5, color: "gray", align: "left", min: 120 });
+        g.begin();
+        wave.forEach(function (level, k) {
+          var x = x0 + (k / 89) * (x1 - x0);
+          var top = y - (level % 2) * 0.05;
+          if (k) g.L(x, top); else g.M(x, top);
+        });
+        g.stroke("primary", 0.85, 1.2);
+        wave.forEach(function (level, k) {
+          if (level < 2) return;
+          var x = x0 + (k / 89) * (x1 - x0);
+          g.begin().M(x, y).L(x, y - 0.07).stroke("accent", 0.9, 1.6);
+        });
+      }
+    }
+
+    function parts() {
+      if (mode === "schedule") {
+        var list = [];
+        for (var n = 0; n < STATES; n++) {
+          var arc = change(n), bits = flips(n, (n + 1) % STATES);
+          list.push({
+            id: n, x: arc.x, y: arc.y, w: arc.w, h: arc.h, tag: n < STATES - 1 ? "sw" : "ne",
+            name: "S" + n + " to S" + ((n + 1) % STATES),
+            reading: "flips " + bits + (bits === 1 ? " bit" : " bits") + " of the state register"
+          });
+        }
+        return list;
+      }
+      var timed = mode === "flight";
+      var items = GATES.map(function (item, index) {
+        return {
+          id: index, x: item.x, y: item.y, w: 0.27, h: 0.19, tag: "nw", name: item.tag,
+          reading: item.kind + " gate, listed in the netlist" + (timed ? ", delay as designed" : "")
+        };
+      });
+      FLOPS.forEach(function (flop, index) {
+        items.push({
+          id: 6 + index, x: flop.x + 0.12, y: flop.y + 0.14, w: 0.24, h: 0.28, name: flop.tag,
+          reading: "flip-flop, listed in the netlist" + (!timed ? "" : early[index]
+            ? ", captured its input before it settled " + early[index] + (early[index] === 1 ? " time" : " times")
+            : ", captured each input after it settled")
+        });
+      });
+      if (mode === "radio" && faulty >= 0) {
+        items.push({
+          id: 9, x: SPOTS[faulty].x, y: SPOTS[faulty].y, w: 0.27, h: 0.19, tag: SPOTS[faulty].tag,
+          name: "No name", reading: "AND gate, absent from the netlist"
+        });
+      }
+      return items;
     }
 
     return {
       step: step,
       draw: draw,
       portal: function (env) {
-        if (env && env.found && faulty >= 0) return { x: SPOTS[faulty].x, y: SPOTS[faulty].y, s: 0.06, id: 9 };
+        var found = env && env.found && faulty >= 0;
+        if (mode === "schedule") {
+          if (found) {
+            var arc = change(faulty);
+            return { x: arc.x, y: arc.y, s: 0.06, id: faulty };
+          }
+          return { x: FLOPS[0].x + 0.12, y: FLOPS[0].y + 0.14, s: 0.06, id: 20, w: 0.24, h: 0.28 };
+        }
+        if (mode === "flight") {
+          // the way down is the flip-flop: its clock comes from the generator below
+          var flop = FLOPS[found ? faulty - 6 : 0];
+          return { x: flop.x + 0.12, y: flop.y + 0.14, s: 0.06, id: found ? faulty : 6 };
+        }
+        if (found) return { x: SPOTS[faulty].x, y: SPOTS[faulty].y, s: 0.06, id: 9 };
         return { x: GATES[1].x, y: GATES[1].y, s: 0.06, id: 1 };
       },
-      parts: function () {
-        var list = GATES.map(function (item, index) {
-          return { id: index, x: item.x, y: item.y, w: 0.27, h: 0.19, tag: "nw", name: item.tag, reading: item.kind + " gate, listed in the netlist" };
-        });
-        FLOPS.forEach(function (flop, index) {
-          list.push({ id: 6 + index, x: flop.x + 0.12, y: flop.y + 0.14, w: 0.24, h: 0.28, name: flop.tag, reading: "flip-flop, listed in the netlist" });
-        });
-        if (faulty >= 0) {
-          list.push({
-            id: 9, x: SPOTS[faulty].x, y: SPOTS[faulty].y, w: 0.27, h: 0.19, tag: SPOTS[faulty].tag,
-            name: "No name", reading: "AND gate, absent from the netlist"
-          });
-        }
-        return list;
+      parts: parts,
+      arm: function (pick) {
+        faulty = !pick ? -1 : mode === "schedule" ? pick(STATES) : mode === "flight" ? 6 + pick(2) : pick(SPOTS.length);
+        encode(mode === "schedule" ? faulty : -1);
+        early = [0, 0];
       },
-      arm: function (pick) { faulty = pick ? pick(SPOTS.length) : -1; },
-      fault: function () { return faulty >= 0 ? 9 : -1; }
+      fault: function () { return mode === "radio" && faulty >= 0 ? 9 : faulty; },
+      route: function (id) {
+        mode = id;
+        encode(-1);
+        early = [0, 0];
+      }
     };
   }
 
@@ -1533,10 +2192,17 @@
     };
   }
 
+  // The drawings by name. research-scene-routes.js adds the drawings that only
+  // the other routes use, and says which drawing each route shows at each layer.
   window.dracoScene = {
     clamp: clamp,
     smooth: smooth,
-    levels: {
+    random: random,
+    two: two,
+    hexByte: hexByte,
+    arrow: arrow,
+    chain: chain,
+    drawings: {
       swarms: swarms,
       networks: networks,
       algorithms: algorithms,
