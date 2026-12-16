@@ -1,12 +1,17 @@
 # The scene on /research/: a wireframe drawing of one system, a swarm of
 # vehicles, that a slider zooms through layer by layer, from the formation down
-# to the transistors of one gate. _includes/research-scene.html lays it out,
-# research/research-scene-levels.js draws each layer, and
-# research/research-scene.js runs the stage, the slider, and the fault trace.
+# to the transistors of one gate, and a second view of the same stack, the
+# research map. _includes/research-scene.html lays it out,
+# research/research-scene-levels.js draws each layer,
+# research/research-scene-map.js draws the map, and research/research-scene.js
+# runs the stage, the slider, the fault trace, and the switch between views.
 #
 # The layers themselves (names, what each is made of, how it fails) come from
-# _data/research_model.yaml. This file holds only the words the scene adds:
+# _data/research_model.yaml, and so do the map's thrusts and their work. This
+# file holds only the words the scene adds:
 #   intro          the line above the scene
+#   steer          what the swarm's drawing says until a visitor sends it
+#                  somewhere (steer_touch on a screen without a mouse)
 #   levels.<id>    one entry per layer id in research_model.yaml
 #     alt          what the drawing shows, for a visitor who cannot see it
 #     hunt         the fault trace at this layer:
@@ -14,59 +19,68 @@
 #       found      what the faulty part is doing, and where the trace goes next
 #       chain      one line for the summary, read from silicon up to the swarm
 #   hunt           the words around the fault trace as a whole
+#   map            the words of the research map and the switch between views
 #
-# The fault trace is a scenario written for this page. Its six steps follow the
-# "fails" line of each layer in research_model.yaml; keep the two in step. The
-# clue and the found line each hold to about 170 characters, the room the
-# scene gives them above the stage.
+# The fault trace is a scenario written for this page. Read from the top, it
+# follows a forged command down to its cause: a gate added to the design (a
+# hardware Trojan) and an oversized transistor that together leak the key
+# through the chip's supply current. Its six steps follow the "fails" line of
+# each layer in research_model.yaml; keep the two in step. The clue and the
+# found line each hold to about 170 characters, the room the scene gives them
+# above the stage.
 
 intro: >-
-  The scene starts above a swarm in flight. Drag the slider to descend from the
-  formation to a single transistor, one layer at a time; the stack below
-  follows each step.
+  The scene starts above a swarm in flight. Click or tap a spot on the ground
+  to send the swarm to it, and drag the slider to descend one layer at a time,
+  from the formation to a single transistor. The Research view lays the same
+  six layers out as a map of the lab's thrusts, projects, and papers. The stack
+  below follows each step in either view.
+
+steer: Click the ground to move the swarm
+steer_touch: Tap the ground to move the swarm
 
 levels:
   swarms:
     alt: Wireframe drawing of 11 quadcopters flying in formation over a grid, joined by radio links.
     hunt:
-      clue: A fault has reached the swarm, and one vehicle no longer holds its place in the formation. Point at the ground to steer the group, then select the vehicle that fails to follow.
-      found: This vehicle has left its slot and acts on commands the group never sent. The cause sits one layer down, in its radio links.
-      chain: A vehicle follows forged commands out of the formation.
+      clue: One vehicle no longer holds its place in the formation. Send the group to a new spot with a click or a tap on the ground, then select the vehicle that does not follow.
+      found: This vehicle obeys commands the group never sent, and each forged command passes the group's authentication check. The trace continues one layer down, in the radio mesh.
+      chain: One vehicle obeys the forged commands and leaves the formation.
 
   networks:
     alt: Wireframe drawing of a mesh network in which vehicles, a ground station, a router, and small sensors exchange packets.
     hunt:
-      clue: One device in this mesh sends every packet twice. Watch the links, then select that device.
-      found: This device injects a copy of each packet, and every copy carries a valid authentication code. The cause sits one layer down, in the cipher that guards the group key.
-      chain: A device that holds the group key injects packets the group accepts.
+      clue: One device in this mesh follows each packet it sends with an extra one. Watch the links, then select that device.
+      found: Each extra packet carries a valid authentication code, so whoever forged it holds the group key. The trace continues one layer down, in the cipher that guards that key.
+      chain: A device with the leaked key forges packets that the mesh accepts.
 
   algorithms:
     alt: Wireframe drawing of a two-round block cipher with its key schedule, above a small neural network.
     hunt:
-      clue: The activity of one cipher operation follows the key, bit for bit. Compare the strip above each operation with the strip under the key, then select the match.
-      found: The mathematics of the cipher still holds, yet the activity of this operation matches the key in every sample. The cause sits one layer down, in the processor that runs it.
-      chain: The activity of one cipher operation gives up the key.
+      clue: The power activity of one cipher operation follows the key, bit for bit. Compare the strip above each operation with the strip under the key, then select the match.
+      found: The mathematics holds, yet this operation's activity matches the key in every sample, so a power probe reads the key. The trace continues one layer down, in the processor.
+      chain: The power drawn by one cipher operation gives up the key.
 
   architecture:
     alt: Wireframe drawing of a system-on-chip in which a five-stage processor, a cache, memory, a cipher core, a radio, sensors, and power management share one bus.
     hunt:
-      clue: One block holds its operand in the clear, and every other block shows a masked value. Select the block that leaks.
-      found: This block holds its operand unmasked, and each operation hands an observer another trace of that value. The cause sits one layer down, in the logic.
-      chain: The key sits unmasked in the block that uses it.
+      clue: Masking splits each secret into random-looking shares, and every block here holds a masked value except one. Select the block that holds its operand in the clear.
+      found: This block holds its operand unmasked, so each operation hands an observer another trace of the key. The trace continues one layer down, in the block's logic.
+      chain: In one block the masking fails, and the key sits in the clear.
 
   logic:
     alt: Wireframe drawing of a gate-level netlist with two flip-flops and the four states they can hold.
     hunt:
       clue: One gate carries no name, because the approved netlist does not list it. Select that gate.
-      found: This gate taps two wires and drives a line that leaves the design, and no review of the approved netlist would have found it. One layer remains, the transistors themselves.
-      chain: An unlisted gate carries the value out of the design.
+      found: This gate joins a masked value with its own mask, so its switching follows the secret the masking hid. A review of the approved netlist would miss it. One layer remains.
+      chain: A gate that no netlist lists joins a masked value with its mask.
 
   silicon:
     alt: Wireframe drawing of a two-input NAND gate as four transistors, beside traces of its inputs, its output, and its supply current.
     hunt:
-      clue: One transistor is wider than its design calls for. Select it.
-      found: This transistor is wider than designed, and the supply current rises each time it conducts. Power draw follows the data, and the fault began here.
-      chain: An oversized transistor ties the supply current to the data.
+      clue: One transistor in this gate is wider than its design calls for. Select it.
+      found: This transistor is wider than designed, so each switch of the gate draws a larger pulse of supply current, one an observer can measure from outside the chip.
+      chain: One oversized transistor turns each switch into a measurable pulse of current.
 
 hunt:
   start: Trace a fault
@@ -75,5 +89,30 @@ hunt:
   hint: Select a part of the drawing to probe it.
   keys: The arrow keys move from part to part.
   miss: That part is not the fault.
-  done: The fault began in one transistor, and every layer above it inherited the weakness.
-  note: This scenario is an illustration written for this page. It describes no specific incident and no published result.
+  done: The trace ends at one oversized transistor in a gate that no netlist lists. Together they make the key readable from the chip's supply current, and every layer above inherited the leak — up to the vehicle that left the formation.
+  note: This scenario is an illustration written for this page. It strings together known classes of attack (a hardware Trojan, a power side channel, and forged commands) and describes no specific incident or published result.
+
+map:
+  views: View
+  system: System
+  label: Research
+  alt: Map of the lab's research. The six layers of the stack run from the swarm at the top to silicon at the bottom, each beside a miniature of its drawing. Seven research thrusts run down the layers where they work, joined to their projects, interactive papers, and publications.
+  kicker: Research map
+  title: Thrusts, projects, and papers, layer by layer
+  hint: Each hub is a thrust, ringed by its publications; a diamond is a project, and a dot an interactive paper. Select one to light what it connects to, and select it again or press Escape to clear it. A miniature at the left opens its layer's drawing.
+  clear: Clear the selection
+  thrust: Thrust
+  project: Project
+  completed: Completed project
+  paper: Interactive paper
+  publication: Publication
+  every: Every layer
+  across: across the stack
+  zoom: Zoom into
+  show_thrust: Show this thrust in the model
+  show_pubs: List its publications
+  open_project: Open the project
+  open_paper: Read the interactive paper
+  open_pub: Read the publication
+  rebuilds: Rebuilds
+  rebuilt: Rebuilt in the browser as
