@@ -79,7 +79,37 @@
 .rs-tools {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.rs-lens {
+  display: inline-flex;
+}
+
+.rs .rs-lens-button {
+  border-radius: 0;
+}
+
+.rs .rs-lens-button:first-child {
+  border-radius: var(--rounded) 0 0 var(--rounded);
+}
+
+.rs .rs-lens-button:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--rounded) var(--rounded) 0;
+}
+
+.rs-lens-button[aria-pressed=true] {
+  position: relative;
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--text);
+}
+
+.rs .rs-tool[aria-disabled=true] {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .rs-tool {
@@ -172,8 +202,23 @@
 }
 
 .rs-hunting .rs-stage,
-.rs-hunting .rs-mark {
+.rs-hunting .rs-mark,
+.rs-stage.is-steer {
   cursor: crosshair;
+}
+
+.rs-stage.is-point {
+  cursor: pointer;
+}
+
+.rs .rs-node {
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.rs .rs-node:focus-visible {
+  outline: 1px dashed var(--accent);
+  outline-offset: 2px;
 }
 
 .rs-zoom {
@@ -340,6 +385,11 @@
   color: var(--accent);
 }
 
+.rs .rs-tick.is-chosen {
+  border-radius: var(--rounded);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
 .rs-tick::after {
   content: "";
   width: 16px;
@@ -499,6 +549,78 @@
   color: var(--text);
 }
 
+.rs-pick {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 24px;
+  min-height: 92px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rs-line);
+}
+
+.rs-pick-body {
+  min-width: 0;
+}
+
+.rs-pick .rs-kicker {
+  margin-bottom: 2px;
+}
+
+.rs .rs-pick-title {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--heading);
+  font-size: 1.1rem;
+  font-weight: var(--semi-bold);
+  line-height: 1.4;
+}
+
+.rs-pick-title a {
+  text-decoration: none;
+}
+
+.rs .rs-pick-line {
+  margin: 4px 0 0;
+  color: var(--dark-gray);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.rs .rs-pick-facts {
+  margin: 6px 0 0;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.rs .rs-pick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.rs-pick-links a {
+  font-weight: var(--semi-bold);
+}
+
+.rs .rs-pick-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.rs-pick-clear .icon {
+  margin: 0;
+  font-size: 0.85em;
+}
+
 .rs-at {
   display: flex;
   flex-wrap: wrap;
@@ -567,6 +689,12 @@
     margin-right: -40px;
     margin-left: -40px;
     aspect-ratio: 5/4;
+  }
+  .rs-mapping .rs-stage {
+    aspect-ratio: 4/5;
+  }
+  .rs-pick {
+    flex-direction: column;
   }
   .rs .rs-probe-text {
     font-size: 0.75rem;

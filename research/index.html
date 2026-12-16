@@ -969,7 +969,7 @@
 <h2 id="from-silicon-to-swarms">From Silicon to Swarms</h2>
 
 <div class="rs" id="research-scene" data-rs="" hidden="">
-  <p class="rs-intro">The scene starts above a swarm in flight. Drag the slider to descend from the formation to a single transistor, one layer at a time; the stack below follows each step.</p>
+  <p class="rs-intro">The scene starts above a swarm in flight. Click or tap a spot on the ground to send the swarm to it, and drag the slider to descend one layer at a time, from the formation to a single transistor. The Research view lays the same six layers out as a map of the lab's thrusts, projects, and papers. The stack below follows each step in either view.</p>
 
   <div class="rs-head">
     <div class="rs-hud">
@@ -980,6 +980,12 @@
       </p>
     </div>
     <div class="rs-tools">
+      <div class="rs-lens" role="group" aria-label="View">
+        <button type="button" class="rs-tool rs-lens-button" data-rs-lens="system" aria-pressed="true"><i class="icon fa-solid fa-layer-group"></i><span>System</span>
+        </button>
+        <button type="button" class="rs-tool rs-lens-button" data-rs-lens="map" aria-pressed="false"><i class="icon fa-solid fa-diagram-project"></i><span>Research</span>
+        </button>
+      </div>
       <button type="button" class="rs-tool" data-rs-pause="" aria-pressed="false"><i class="icon fa-solid fa-pause"></i><span data-rs-pause-text="">Pause</span>
       </button>
       <button type="button" class="rs-tool rs-tool-hunt" data-rs-hunt="" aria-pressed="false"><i class="icon fa-solid fa-crosshairs"></i><span data-rs-hunt-text="">Trace a fault</span>
@@ -991,6 +997,19 @@
     <canvas class="rs-canvas" data-rs-canvas="" role="img" aria-label="Wireframe drawing of 11 quadcopters flying in formation over a grid, joined by radio links."></canvas>
     
     <div class="rs-marks" data-rs-marks=""></div>
+  </div>
+
+  
+  <div class="rs-pick" data-rs-pick="" hidden="">
+    <div class="rs-pick-body" aria-live="polite">
+      <p class="rs-kicker" data-rs-pick-kicker=""></p>
+      <p class="rs-pick-title" data-rs-pick-title=""></p>
+      <p class="rs-pick-line" data-rs-pick-line=""></p>
+      <p class="rs-pick-facts" data-rs-pick-facts="" hidden=""></p>
+      <p class="rs-pick-links" data-rs-pick-links="" hidden=""></p>
+    </div>
+    <button type="button" class="rs-quiet rs-pick-clear" data-rs-pick-clear="" hidden=""><i class="icon fa-solid fa-xmark"></i><span>Clear the selection</span>
+    </button>
   </div>
 
   
@@ -1065,9 +1084,9 @@
   
   <div class="rs-brief" data-rs-brief="" hidden="">
     <p class="rs-kicker" data-rs-brief-kicker=""></p>
-    <p class="rs-brief-done">The fault began in one transistor, and every layer above it inherited the weakness.</p>
+    <p class="rs-brief-done">The trace ends at one oversized transistor in a gate that no netlist lists. Together they make the key readable from the chip's supply current, and every layer above inherited the leak — up to the vehicle that left the formation.</p>
     <ol class="rs-chain" data-rs-chain=""></ol>
-    <p class="rs-brief-note">This scenario is an illustration written for this page. It describes no specific incident and no published result.</p>
+    <p class="rs-brief-note">This scenario is an illustration written for this page. It strings together known classes of attack (a hardware Trojan, a power side channel, and forged commands) and describes no specific incident or published result.</p>
     <p class="rs-brief-actions">
       <button type="button" class="rs-go" data-rs-again=""><i class="icon fa-solid fa-rotate-right"></i><span>Trace another fault</span>
       </button>
@@ -1281,7 +1300,7 @@
             "name": "Swarms",
             "what": "Groups of autonomous vehicles that coordinate without a leader.",
             "alt": "Wireframe drawing of 11 quadcopters flying in formation over a grid, joined by radio links.",
-            "hunt": {"clue":"A fault has reached the swarm, and one vehicle no longer holds its place in the formation. Point at the ground to steer the group, then select the vehicle that fails to follow.","found":"This vehicle has left its slot and acts on commands the group never sent. The cause sits one layer down, in its radio links.","chain":"A vehicle follows forged commands out of the formation."}
+            "hunt": {"clue":"One vehicle no longer holds its place in the formation. Send the group to a new spot with a click or a tap on the ground, then select the vehicle that does not follow.","found":"This vehicle obeys commands the group never sent, and each forged command passes the group's authentication check. The trace continues one layer down, in the radio mesh.","chain":"One vehicle obeys the forged commands and leaves the formation."}
           },
         
           
@@ -1291,7 +1310,7 @@
             "name": "Networks",
             "what": "Embedded devices, home routers, and the protocols that connect them.",
             "alt": "Wireframe drawing of a mesh network in which vehicles, a ground station, a router, and small sensors exchange packets.",
-            "hunt": {"clue":"One device in this mesh sends every packet twice. Watch the links, then select that device.","found":"This device injects a copy of each packet, and every copy carries a valid authentication code. The cause sits one layer down, in the cipher that guards the group key.","chain":"A device that holds the group key injects packets the group accepts."}
+            "hunt": {"clue":"One device in this mesh follows each packet it sends with an extra one. Watch the links, then select that device.","found":"Each extra packet carries a valid authentication code, so whoever forged it holds the group key. The trace continues one layer down, in the cipher that guards that key.","chain":"A device with the leaked key forges packets that the mesh accepts."}
           },
         
           
@@ -1301,7 +1320,7 @@
             "name": "Algorithms",
             "what": "Ciphers, hash functions, and machine-learning models.",
             "alt": "Wireframe drawing of a two-round block cipher with its key schedule, above a small neural network.",
-            "hunt": {"clue":"The activity of one cipher operation follows the key, bit for bit. Compare the strip above each operation with the strip under the key, then select the match.","found":"The mathematics of the cipher still holds, yet the activity of this operation matches the key in every sample. The cause sits one layer down, in the processor that runs it.","chain":"The activity of one cipher operation gives up the key."}
+            "hunt": {"clue":"The power activity of one cipher operation follows the key, bit for bit. Compare the strip above each operation with the strip under the key, then select the match.","found":"The mathematics holds, yet this operation's activity matches the key in every sample, so a power probe reads the key. The trace continues one layer down, in the processor.","chain":"The power drawn by one cipher operation gives up the key."}
           },
         
           
@@ -1311,7 +1330,7 @@
             "name": "Architecture",
             "what": "Processors, accelerators, and memory.",
             "alt": "Wireframe drawing of a system-on-chip in which a five-stage processor, a cache, memory, a cipher core, a radio, sensors, and power management share one bus.",
-            "hunt": {"clue":"One block holds its operand in the clear, and every other block shows a masked value. Select the block that leaks.","found":"This block holds its operand unmasked, and each operation hands an observer another trace of that value. The cause sits one layer down, in the logic.","chain":"The key sits unmasked in the block that uses it."}
+            "hunt": {"clue":"Masking splits each secret into random-looking shares, and every block here holds a masked value except one. Select the block that holds its operand in the clear.","found":"This block holds its operand unmasked, so each operation hands an observer another trace of the key. The trace continues one layer down, in the block's logic.","chain":"In one block the masking fails, and the key sits in the clear."}
           },
         
           
@@ -1321,7 +1340,7 @@
             "name": "Logic",
             "what": "Gates, state machines, and the register-transfer level (RTL) code that describes them.",
             "alt": "Wireframe drawing of a gate-level netlist with two flip-flops and the four states they can hold.",
-            "hunt": {"clue":"One gate carries no name, because the approved netlist does not list it. Select that gate.","found":"This gate taps two wires and drives a line that leaves the design, and no review of the approved netlist would have found it. One layer remains, the transistors themselves.","chain":"An unlisted gate carries the value out of the design."}
+            "hunt": {"clue":"One gate carries no name, because the approved netlist does not list it. Select that gate.","found":"This gate joins a masked value with its own mask, so its switching follows the secret the masking hid. A review of the approved netlist would miss it. One layer remains.","chain":"A gate that no netlist lists joins a masked value with its mask."}
           },
         
           
@@ -1331,16 +1350,389 @@
             "name": "Silicon",
             "what": "Transistors, analog and mixed-signal blocks, and the power and electromagnetic signals a chip gives off as it works.",
             "alt": "Wireframe drawing of a two-input NAND gate as four transistors, beside traces of its inputs, its output, and its supply current.",
-            "hunt": {"clue":"One transistor is wider than its design calls for. Select it.","found":"This transistor is wider than designed, and the supply current rises each time it conducts. Power draw follows the data, and the fault began here.","chain":"An oversized transistor ties the supply current to the data."}
+            "hunt": {"clue":"One transistor in this gate is wider than its design calls for. Select it.","found":"This transistor is wider than designed, so each switch of the gate draws a larger pulse of supply current, one an observer can measure from outside the chip.","chain":"One oversized transistor turns each switch into a measurable pulse of current."}
           }
         
       ],
-      "hunt": {"start":"Trace a fault","leave":"Leave the trace","again":"Trace another fault","hint":"Select a part of the drawing to probe it.","keys":"The arrow keys move from part to part.","miss":"That part is not the fault.","done":"The fault began in one transistor, and every layer above it inherited the weakness.","note":"This scenario is an illustration written for this page. It describes no specific incident and no published result."}
+      "hunt": {"start":"Trace a fault","leave":"Leave the trace","again":"Trace another fault","hint":"Select a part of the drawing to probe it.","keys":"The arrow keys move from part to part.","miss":"That part is not the fault.","done":"The trace ends at one oversized transistor in a gate that no netlist lists. Together they make the key readable from the chip's supply current, and every layer above inherited the leak — up to the vehicle that left the formation.","note":"This scenario is an illustration written for this page. It strings together known classes of attack (a hardware Trojan, a power side channel, and forged commands) and describes no specific incident or published result."},
+      "words": {
+        "steer": "Click the ground to move the swarm",
+        "steerTouch": "Tap the ground to move the swarm",
+        "map": {"views":"View","system":"System","label":"Research","alt":"Map of the lab's research. The six layers of the stack run from the swarm at the top to silicon at the bottom, each beside a miniature of its drawing. Seven research thrusts run down the layers where they work, joined to their projects, interactive papers, and publications.","kicker":"Research map","title":"Thrusts, projects, and papers, layer by layer","hint":"Each hub is a thrust, ringed by its publications; a diamond is a project, and a dot an interactive paper. Select one to light what it connects to, and select it again or press Escape to clear it. A miniature at the left opens its layer's drawing.","clear":"Clear the selection","thrust":"Thrust","project":"Project","completed":"Completed project","paper":"Interactive paper","publication":"Publication","every":"Every layer","across":"across the stack","zoom":"Zoom into","show_thrust":"Show this thrust in the model","show_pubs":"List its publications","open_project":"Open the project","open_paper":"Read the interactive paper","open_pub":"Read the publication","rebuilds":"Rebuilds","rebuilt":"Rebuilt in the browser as"}
+      },
+      
+      "map": {
+        "thrusts": [
+          {"id": "side-channel", "name": "Side Channel Analysis", "short": "Side Channels", "claim": "Power and electromagnetic analysis, and machine learning over the traces it produces.", "tag": "side-channel-analysis", "pubs": ["jcp3040038","jcp3030018","borowczak-ises","nist-lwc-2022","ises-2022","iccd-2022","Borowczak2022","INL-innovation","borowczak-codebreaker","9516772","9516763","borowczak-boise","JETTD","iet:/content/journals/10.1049/iet-cdt.2018.5186","LPFSMrAgrawal","Borowczak2018ISVLSI","borowczak-iac","borowczak2014enabling","borowczak2013secure","borowczak2012s","ramakrishnan2012sdmlp"]},
+          {"id": "hardware-trust", "name": "Hardware Trojans & Trust", "short": "Trojans & Trust", "claim": "Malicious logic, and the verification that is supposed to catch it.", "tag": "hardware-trust", "pubs": ["ifip-iot2024","asemf2023"]},
+          {"id": "architectures", "name": "Secure & Resilient Architectures", "short": "Architectures", "claim": "Architectures that keep their secrets.", "tag": "secure-architectures", "pubs": ["ifip-iot2025","mwscas2024","wilsey2008self","vemuri2008safety","anderson2008use"]},
+          {"id": "cryptography", "name": "Cryptographic Design", "short": "Cryptography", "claim": "Hash functions, post-quantum primitives, and the ledgers that depend on them.", "tag": "cryptographic-design", "pubs": ["cryptography10030032","11414067","cryptography8030040","saraji2021blockchain","Borowczak2018ISC2-BLESS"]},
+          {"id": "ai-security", "name": "AI Security & Privacy", "short": "AI Security", "claim": "What a learning model gives away, what corrupts it, and what it can be trusted to detect.", "tag": "ai-security", "pubs": ["11373715","cars-2025","cars-2024","inl-poster-2023","foster2023faster","ises-2022","wsdm-2022","inl-poster-2021","INL-innovation","SDM-2021","wolf2021data","ieee-big-data-2021","wolf2021jangseung","9516772","9534017","inl-poster-2020","ICMLA","ContinuousSpyHunter"]},
+          {"id": "autonomous", "name": "Autonomous Systems & IoT", "short": "Autonomy & IoT", "claim": "Coordination that survives contact with the field.", "tag": "autonomous-systems", "pubs": ["icce-2020-sharks","icce-2020-canary","MDDevConnect20","9109421","smartcities2019","19MDDevConnect","8595464","TampaDevConnect","Borowczak2018ISC2-5GWork","Borowczak2018ISC2","Borowczak2018ISVLSI","Borowczak2018SCHIRP","Borowczak2018ToR","borowczak-wycbyersec"]},
+          {"id": "education", "name": "Education & Workforce", "short": "Education", "claim": "Computing and cybersecurity education, from K-12 classrooms to graduate research.", "tag": "education", "pubs": ["borowczak2026allowed","borowczak2026trust","mair2026peertutor","asee_peer2025","borowczak2025","edsci2025","borowczak2025ai","1742","asee_peer2024","asee_peer_41204","asee_peer_41203","reynolds2022confusion","educsci12010004","burrows2022stem","nicek1221","asee-Bekir","asee-NSFWySLICE","bekir-design-thinking","aera-2021-fostering","iceti-2021-eval","BurrBoroMuga20212c","bekir-stem-micro-cred","borowczak-dber","mugayitoglu2021university","educsci11010021","nicek1220","IntegratedOuteach","NSAShowcaseFa20","asee_peer_31078","data_coral2","borowczak2020self","aste2020","19nicek12","19nice","asee_peer_27365","asee_peer_27304","Borowczak2019Fueling","Borowczak2019CSUnplugged","educsci9010066","BorowBurrows2016o9","burrows2019lesson","burrows_borowczak_2019","nicek12-borowczak","rmcwic18a","rmcwic18b","GenCyberNSTA","showcaseRAMPED","csintegrated","NSAShowcaseFa18","2018AAS...23212201B","asee_peer_30370","NSAShowcaseSp18","FliGridSITE","bleedingedge","integratedstem","Borowczak2017AuthInquiry","borowczak2017harden","borowczak2017interactive","burrows2017Netlogo","NLOGO_TeacherUsingCS","WebNotebookes","GuffyClassroomSupport","Borowczak2017Naturally","Burrows2017PreServiceCS","borowczak2016developing","burrows2016arduinos","borowczak2016enabling","burrows2016authentic","borowczak2016gis","burrows2016visualization","NonIntrusive","rwcompute","CollaborationBorowczak","partnership_burrows_myers","borowczak2015communication","Engineering_partners","burrows2014online","IntegrateBurrowsBOrowczak","burrows2013enhancing","robots_21","borowczak-youdemo","youdemo_20","burrows2012teaching","qualities_videos","youdemo_info","bigbang","borowczak2011youdemo","colder","engineerit","hunt2010go","burrows2010improving","hadaway2010engineering"]}
+        ],
+        "places": [
+          ["p", "Shadow AI", "side-channel", "silicon"],
+          ["p", "Aegis", "side-channel", "silicon"],
+          ["p", "LATTE", "side-channel", "silicon"],
+          ["p", "Security in Automobile Systems", "side-channel", "silicon"],
+          ["x", "sdmlp-dpa-logic", "side-channel", "silicon"],
+          ["x", "sfsm-secure-fsm", "side-channel", "logic"],
+          ["x", "fsm-power-encoding", "side-channel", "logic"],
+          ["x", "fsm-transition-recovery", "side-channel", "logic"],
+          ["x", "design-for-security-iot", "side-channel", "logic"],
+          ["p", "Homomorphic Acceleration Side-Channel Attacks", "side-channel", "architecture"],
+          ["x", "control-flow-power", "side-channel", "architecture"],
+          ["p", "Trace-AI", "side-channel", "algorithms"],
+          ["x", "gift-sbox-leakage", "side-channel", "algorithms"],
+          ["x", "tvla-gift-cofb", "side-channel", "algorithms"],
+          ["x", "aes-sbox-normality", "side-channel", "algorithms"],
+          ["x", "stealing-ml-parameters", "side-channel", "algorithms"],
+          ["x", "tp-net-privacy", "side-channel", "algorithms"],
+          ["p", "Dark Matter", "hardware-trust", "silicon"],
+          ["p", "Trojan Detection Using Side Channel Analysis", "hardware-trust", "silicon"],
+          ["p", "Attacks on Memristor Devices", "hardware-trust", "silicon"],
+          ["p", "FPGA-based Memristor Pattern Generator and Tester", "hardware-trust", "silicon"],
+          ["p", "RTL Insight", "hardware-trust", "logic"],
+          ["p", "Dark Logic", "hardware-trust", "logic"],
+          ["p", "Circe", "hardware-trust", "logic"],
+          ["p", "Dark Fabric", "hardware-trust", "logic"],
+          ["p", "Converting Scan Dumps to Gold", "hardware-trust", "logic"],
+          ["p", "Formal Verification of a RISC-V Processor", "hardware-trust", "architecture"],
+          ["p", "Polymorphic Encrypted Components", "architectures", "logic"],
+          ["p", "Signal Insight", "architectures", "logic"],
+          ["p", "Encrypted Processor Framework & Accelerator", "architectures", "architecture"],
+          ["p", "Side-Channel-Resistant Computer Architecture", "architectures", "architecture"],
+          ["x", "saga-in-memory", "architectures", "architecture"],
+          ["x", "usb-self-protecting", "architectures", "architecture"],
+          ["x", "avionics-safety-design", "architectures", "architecture"],
+          ["p", "LATTE", "cryptography", "algorithms"],
+          ["p", "Encrypted Processor Framework & Accelerator", "cryptography", "algorithms"],
+          ["x", "mintt-lattice-hash", "cryptography", "algorithms"],
+          ["x", "sha256-avalanche", "cryptography", "algorithms"],
+          ["x", "blockchain-elections", "cryptography", "networks"],
+          ["x", "carbon-credit-chain", "cryptography", "networks"],
+          ["p", "Aegis", "ai-security", "algorithms"],
+          ["p", "Shadow AI", "ai-security", "algorithms"],
+          ["p", "Trace-AI", "ai-security", "algorithms"],
+          ["x", "stealing-ml-parameters", "ai-security", "algorithms"],
+          ["x", "tp-net-privacy", "ai-security", "algorithms"],
+          ["x", "jangseung-poisoning", "ai-security", "algorithms"],
+          ["x", "dicpf-private-fair-learning", "ai-security", "algorithms"],
+          ["x", "gcn-private-attributes", "ai-security", "algorithms"],
+          ["x", "pcu-fl-private-aggregation", "ai-security", "algorithms"],
+          ["x", "disco-suitability", "ai-security", "algorithms"],
+          ["x", "malicious-url-features", "ai-security", "networks"],
+          ["x", "tlsh-ransomware", "ai-security", "networks"],
+          ["x", "spy-hunter-keystrokes", "ai-security", "networks"],
+          ["p", "CHIRP", "autonomous", "networks"],
+          ["p", "Router Canaries for Home Networks", "autonomous", "networks"],
+          ["x", "s-chirp", "autonomous", "networks"],
+          ["x", "router-canaries", "autonomous", "networks"],
+          ["x", "portable-tor-router", "autonomous", "networks"],
+          ["x", "design-for-security-iot", "autonomous", "networks"],
+          ["p", "SHARKS", "autonomous", "swarms"],
+          ["p", "PUPS", "autonomous", "swarms"],
+          ["x", "sharks-swarms", "autonomous", "swarms"],
+          ["x", "sharks-3d", "autonomous", "swarms"],
+          ["x", "swarm-ejection-defense", "autonomous", "swarms"],
+          ["x", "evo-schirp", "autonomous", "swarms"],
+          ["x", "trust-but-verify", "education", "all"],
+          ["x", "genai-peer-tutor", "education", "all"],
+          ["x", "flexible-learning-cycles", "education", "all"],
+          ["x", "cyber-microcredentials", "education", "all"],
+          ["x", "wyslice-cs-integration", "education", "all"],
+          ["x", "integrated-outreach", "education", "all"],
+          ["x", "allowed-to-embedded", "education", "all"],
+          ["x", "ants-go-marching", "education", "all"],
+          ["x", "arduinos-and-games", "education", "all"],
+          ["x", "astronomy-stem-pld", "education", "all"],
+          ["x", "authentic-science-lassi", "education", "all"],
+          ["x", "block-of-code", "education", "all"],
+          ["x", "cloud-notebooks", "education", "all"],
+          ["x", "conflict-lesson-study", "education", "all"],
+          ["x", "confusion-over-models", "education", "all"],
+          ["x", "cs-outreach-engagement", "education", "all"],
+          ["x", "cyber-authentic-inquiry", "education", "all"],
+          ["x", "cyber-microcredential-framework", "education", "all"],
+          ["x", "cyber-pd-lesson-plans", "education", "all"],
+          ["x", "freshman-soft-skills", "education", "all"],
+          ["x", "future-faculty-step", "education", "all"],
+          ["x", "gencyber-badge", "education", "all"],
+          ["x", "laramie-river-scouts", "education", "all"],
+          ["x", "mill-creek-source-tracking", "education", "all"],
+          ["x", "robotics-science-art", "education", "all"],
+          ["x", "science-in-hand", "education", "all"],
+          ["x", "small-sample-likert", "education", "all"],
+          ["x", "stem-partnerships", "education", "all"],
+          ["x", "stem-team-communication", "education", "all"],
+          ["x", "storm-water-derivative", "education", "all"],
+          ["x", "virtual-summer-camp", "education", "all"],
+          ["x", "youdemo-video-assessment", "education", "all"],
+          null
+        ],
+        "projects": {
+          "SHARKS": {"s": "Bio-Inspired Swarm Coordination for Contested Missions", "u": "/projects/sharks.html", "done": false},
+          "PUPS": {"s": "Platform for Untethered Payload Swarms", "u": "/projects/pups.html", "done": false},
+          "Shadow AI": {"s": "Workload Detection Through Side Channel Analysis", "u": "/projects/shadow-ai.html", "done": false},
+          "Trace-AI": {"s": "Provenance and Attribution for AI Workloads", "u": "/projects/trace-ai.html", "done": false},
+          "Aegis": {"s": "AI Model Exfiltration and Protection Through Side Channel Analysis", "u": "/projects/aegis.html", "done": false},
+          "LATTE": {"s": "LATtice Trace Exploration", "u": "/projects/latte.html", "done": false},
+          "RTL Insight": {"s": "Static Analysis for RTL", "u": "/projects/rtl-insight.html", "done": false},
+          "Circe": {"s": "Cross-Model Identification of Robustness, Correctness & Errors in LLM-Generated RTL Assertions", "u": "/projects/circe.html", "done": false},
+          "Dark Logic": {"s": "Complexity Reduction for Formal Verification", "u": "/projects/dark-logic.html", "done": false},
+          "Dark Matter": {"s": "Analog and Mixed-Signal Trojans", "u": "/projects/dark-matter.html", "done": false},
+          "CHIRP": {"s": "Ultra-Lightweight IoT Communication", "u": "/projects/chirp.html", "done": false},
+          "Encrypted Processor Framework & Accelerator": {"s": "A Framework for Fast, Secure Processing", "u": "/projects/encrypted-processor.html", "done": false},
+          "Side-Channel-Resistant Computer Architecture": {"s": "Partially Homomorphic Execution in Real Hardware", "u": "/projects/side-channel-resistant-architecture.html", "done": false},
+          "Signal Insight": {"s": "Information Theory for Power Estimation and Optimization", "u": "/projects/signal-insight.html", "done": false},
+          "Polymorphic Encrypted Components": {"s": "Building Blocks That Never Look the Same Twice", "u": "/projects/polymorphic-components.html", "done": false},
+          "Dark Fabric": {"s": "AI-Based FPGA Trojans", "u": null, "done": true},
+          "Trojan Detection Using Side Channel Analysis": {"s": "Detecting Hardware Trojans With Machine Learning", "u": null, "done": true},
+          "Attacks on Memristor Devices": {"s": "Security Implications of Emerging Memory", "u": null, "done": true},
+          "FPGA-based Memristor Pattern Generator and Tester": {"s": "Characterizing Memristors in Hardware", "u": null, "done": true},
+          "Converting Scan Dumps to Gold": {"s": "Locating Regions of Interest in Scan Data", "u": null, "done": true},
+          "Formal Verification of a RISC-V Processor": {"s": "Understanding Formal Verification Through Application", "u": "/projects/formal_verification_of_processors.html", "done": true},
+          "Homomorphic Acceleration Side-Channel Attacks": {"s": "Information Leakage in Homomorphic Accelerators", "u": "/projects/homomorphic_side_channels.html", "done": true},
+          "Security in Automobile Systems": {"s": "Fault Injection Against STM32 Microcontrollers", "u": "/projects/fault_injection_stm32.html", "done": true},
+          "Router Canaries for Home Networks": {"s": "Proactive Defense at the Edge of the Home", "u": "/projects/router_canaries.html", "done": true}
+        },
+        "papers": {
+          "sha256-avalanche": {"t": "One Bit In, Half the Bits Out: The Avalanche Inside SHA-256", "u": "/papers/sha256-avalanche/", "k": "Cryptography 2024 and 2026", "c": ["cryptography8030040","cryptography10030032"]},
+          "ants-go-marching": {"t": "Ants Go Marching: Teaching Teachers Computer Science with an Ant Colony", "u": "/papers/ants-go-marching/", "k": "Education Sciences 2019", "c": ["educsci9010066","burrows2017Netlogo"]},
+          "cyber-microcredentials": {"t": "Beyond Coding: A Cybersecurity Microcredential Built with Teachers", "u": "/papers/cyber-microcredentials/", "k": "Education Sciences 2022 and ASEE 2021", "c": ["educsci12010004","asee-Bekir"]},
+          "design-for-security-iot": {"t": "Security as a Design Dial: A Quiet Bus and a Shuffled Schedule", "u": "/papers/design-for-security-iot/", "k": "IEEE ISVLSI 2018", "c": ["Borowczak2018ISVLSI"]},
+          "fsm-power-encoding": {"t": "Secure State Encoding: Hiding a Controller's Steps from Its Power Draw", "u": "/papers/fsm-power-encoding/", "k": "Journal of Electronic Testing 2019", "c": ["JETTD","LPFSMrAgrawal"]},
+          "integrated-outreach": {"t": "Cyber Camp: How Three Summer Camps Built Interest in Cybersecurity", "u": "/papers/integrated-outreach/", "k": "Education Sciences 2020 and ASEE 2019", "c": ["IntegratedOuteach","asee_peer_27365"]},
+          "s-chirp": {"t": "Round-Robin Talk for Tiny Devices: CHIRP and S-CHIRP", "u": "/papers/s-chirp/", "k": "IEEE ICCE 2018 and IEEE Potentials 2019", "c": ["Borowczak2018SCHIRP","8595464"]},
+          "saga-in-memory": {"t": "Ordering In-Memory Logic: How a Genetic Algorithm Saves Memory Cells", "u": "/papers/saga-in-memory/", "k": "IEEE MWSCAS 2024", "c": ["mwscas2024"]},
+          "sharks-swarms": {"t": "Circling Swarms: Two Rules That Hold a Perimeter, and the Intruders That Break It", "u": "/papers/sharks-swarms/", "k": "IEEE ISC2 2018 and 2019", "c": ["Borowczak2018ISC2","smartcities2019"]},
+          "small-sample-likert": {"t": "Seventeen Campers: Weighing Survey Evidence When the Group Is Small", "u": "/papers/small-sample-likert/", "k": "Problems of Education in the 21st Century 2024", "c": ["1742"]},
+          "spy-hunter-keystrokes": {"t": "Spy Hunter: Recognizing a Typist by Rhythm Alone", "u": "/papers/spy-hunter-keystrokes/", "k": "IEEE ICMLA 2019", "c": ["ICMLA","ContinuousSpyHunter"]},
+          "trust-but-verify": {"t": "Trust but Verify: How 147 Engineering Students Use Generative AI", "u": "/papers/trust-but-verify/", "k": "ASEE Southeastern Section 2026", "c": ["borowczak2026trust"]},
+          "evo-schirp": {"t": "Evolving a Swarm's Conversation Schedule: EVO-SCHIRP", "u": "/papers/evo-schirp/", "k": "IEEE ISC2 2018", "c": ["Borowczak2018ISC2-5GWork"]},
+          "gift-sbox-leakage": {"t": "Seven S-Boxes on Trial: Scoring a Cipher's Power Leak", "u": "/papers/gift-sbox-leakage/", "k": "IEEE ISVLSI 2021", "c": ["9516763"]},
+          "jangseung-poisoning": {"t": "Jangseung: A Guard at the Door of a Learning Model", "u": "/papers/jangseung-poisoning/", "k": "IEEE ISC2 2021", "c": ["wolf2021jangseung"]},
+          "malicious-url-features": {"t": "Reading a Link Without Clicking It: Fifteen Clues to a Malicious URL", "u": "/papers/malicious-url-features/", "k": "IEEE CARS 2024", "c": ["cars-2024"]},
+          "pcu-fl-private-aggregation": {"t": "Private Averages for Edge Devices: Noise in Whole Numbers", "u": "/papers/pcu-fl-private-aggregation/", "k": "IEEE CARS 2025", "c": ["cars-2025"]},
+          "router-canaries": {"t": "Router Canaries: Catching a Flood by How Little It Varies", "u": "/papers/router-canaries/", "k": "IEEE ICCE-Berlin 2020", "c": ["icce-2020-canary"]},
+          "sdmlp-dpa-logic": {"t": "SDMLp: A Logic Cell That Spends the Same Energy Every Clock", "u": "/papers/sdmlp-dpa-logic/", "k": "IEEE HOST 2012", "c": ["ramakrishnan2012sdmlp"]},
+          "sfsm-secure-fsm": {"t": "S*FSM: Rebuilding State Machines So the Power Meter Reads the Same Every Tick", "u": "/papers/sfsm-secure-fsm/", "k": "BioMedCom 2012, MWSCAS 2013, ISVLSI 2014", "c": ["borowczak2012s","borowczak2013secure","borowczak2014enabling"]},
+          "stealing-ml-parameters": {"t": "Stealing a Model's Settings from Its Power Draw", "u": "/papers/stealing-ml-parameters/", "k": "IEEE ISVLSI 2021", "c": ["9516772"]},
+          "swarm-ejection-defense": {"t": "Breaking Formation: How a Swarm Slips Past the Drones That Corral It", "u": "/papers/swarm-ejection-defense/", "k": "IEEE ICCE-Berlin 2020", "c": ["icce-2020-sharks"]},
+          "tlsh-ransomware": {"t": "Near Copies, Near Names: Fuzzy Hashing Four Ransomware Campaigns", "u": "/papers/tlsh-ransomware/", "k": "IEEE Big Data 2021", "c": ["ieee-big-data-2021"]},
+          "tp-net-privacy": {"t": "Hiding a Network's Size in Random Sub-Networks", "u": "/papers/tp-net-privacy/", "k": "IEEE iSES 2022", "c": ["ises-2022"]},
+          "allowed-to-embedded": {"t": "From Allowed to Embedded: AI Policies Across 71 Engineering Courses", "u": "/papers/allowed-to-embedded/", "k": "ASEE Annual Conference 2026", "c": ["borowczak2026allowed"]},
+          "carbon-credit-chain": {"t": "Carbon Credits on a Shared Ledger", "u": "/papers/carbon-credit-chain/", "k": "arXiv white paper 2021", "c": ["saraji2021blockchain"]},
+          "dicpf-private-fair-learning": {"t": "Fair Without Asking: A Model That Never Sees the Private Column", "u": "/papers/dicpf-private-fair-learning/", "k": "IEEE IJCNN 2021", "c": ["9534017"]},
+          "disco-suitability": {"t": "Fit to Read: Checking a Binary Before a Model Names Its Functions", "u": "/papers/disco-suitability/", "k": "IEEE Resilience Week 2021", "c": ["wolf2021data"]},
+          "freshman-soft-skills": {"t": "Soft Skills, Hard Numbers: Six Questions Before and After One Class", "u": "/papers/freshman-soft-skills/", "k": "ASEE First Year Engineering Experience 2017", "c": ["borowczak2017harden"]},
+          "fsm-transition-recovery": {"t": "Reading a State Machine from Its Power Draw", "u": "/papers/fsm-transition-recovery/", "k": "IEEE ICCD 2022", "c": ["iccd-2022"]},
+          "gcn-private-attributes": {"t": "Friends Who Tell: Guarding Private Attributes in a Graph Network", "u": "/papers/gcn-private-attributes/", "k": "ACM WWW 2022", "c": ["wsdm-2022"]},
+          "lazy-streams": {"t": "Lazy Streams in C++: Computing Only What Is Asked For", "u": "/papers/lazy-streams/", "k": "Morehead Electronic Journal of Applicable Mathematics 2005", "c": ["renz2005implementing"]},
+          "portable-tor-router": {"t": "A Privacy Box for Every Device: The Portable Tor Router", "u": "/papers/portable-tor-router/", "k": "IEEE ICCE 2018", "c": ["Borowczak2018ToR"]},
+          "retail-liability-models": {"t": "Scoring Cashier Risk: Eight Models and a Map of 28 Numbers", "u": "/papers/retail-liability-models/", "k": "ICIAI 2018", "c": ["Yang:2018:PLM:3194206.3195587"]},
+          "sharks-3d": {"t": "Wrapping a Target in a Swarm: SHARKS in Three Dimensions", "u": "/papers/sharks-3d/", "k": "IEEE Consumer Electronics Magazine 2020", "c": ["9109421"]},
+          "usb-self-protecting": {"t": "A Flash Drive That Locks When It Is Read Out of Order", "u": "/papers/usb-self-protecting/", "k": "Annual Simulation Symposium 2008", "c": ["anderson2008use"]},
+          "arduinos-and-games": {"t": "Arduinos and Games: Two Days of Computer Science for Teachers", "u": "/papers/arduinos-and-games/", "k": "ASEE Annual Conference 2016", "c": ["burrows2016arduinos"]},
+          "astronomy-stem-pld": {"t": "Time for Practice: Three Astronomy Summers for K–12 Teachers", "u": "/papers/astronomy-stem-pld/", "k": "Education Sciences 2021", "c": ["educsci11010021"]},
+          "avionics-safety-design": {"t": "Proofs That Become Alarms: Safety-Centric Design for Drone Avionics", "u": "/papers/avionics-safety-design/", "k": "IEEE NAECON 2008", "c": ["vemuri2008safety"]},
+          "blockchain-elections": {"t": "Two Chains for One Election: Blockchain Voting Built by Students", "u": "/papers/blockchain-elections/", "k": "IEEE ISC2 2018", "c": ["Borowczak2018ISC2-BLESS"]},
+          "cloud-notebooks": {"t": "Code in a Browser Tab: Cloud Notebooks in Teacher Training", "u": "/papers/cloud-notebooks/", "k": "ASEE Annual Conference 2017", "c": ["borowczak2017interactive"]},
+          "confusion-over-models": {"t": "One Word, Two Meanings: “Modeling” in a Teacher PD", "u": "/papers/confusion-over-models/", "k": "SAGE Open 2022", "c": ["reynolds2022confusion"]},
+          "cyber-authentic-inquiry": {"t": "Plan Against Product: Twelve Student Projects in a Cybersecurity Course", "u": "/papers/cyber-authentic-inquiry/", "k": "ASEE Annual Conference 2018", "c": ["asee_peer_30370"]},
+          "cyber-pd-lesson-plans": {"t": "From Workshop to Lesson Plan: Grading 46 Plans After a Cybersecurity PD", "u": "/papers/cyber-pd-lesson-plans/", "k": "ASEE 2022", "c": ["asee_peer_41203"]},
+          "flexible-learning-cycles": {"t": "Sprints for CS1: Retakes, Reinforcement, and a 92 Percent Pass Rate", "u": "/papers/flexible-learning-cycles/", "k": "ASEE Annual Conference 2025", "c": ["asee_peer2025"]},
+          "genai-peer-tutor": {"t": "A Tutor That Will Not Give the Answer: Prompting AI to Coach Source Evaluation", "u": "/papers/genai-peer-tutor/", "k": "The Pedagogical Promptbook 2026", "c": ["mair2026peertutor"]},
+          "virtual-summer-camp": {"t": "Camp on Screen: Two Virtual Summers of Computer Science", "u": "/papers/virtual-summer-camp/", "k": "ASEE Annual Conference 2022", "c": ["asee_peer_41204"]},
+          "wyslice-cs-integration": {"t": "Computer Science in Every Subject: WySLICE in Wyoming's K–⁠8 Classrooms", "u": "/papers/wyslice-cs-integration/", "k": "ASEE 2021 and ASEE 2024", "c": ["asee-NSFWySLICE","asee_peer2024"]},
+          "block-of-code": {"t": "A Block of Code: Programming with Blocks You Can Hold", "u": "/papers/block-of-code/", "k": "ASEE Annual Conference 2016", "c": ["borowczak2016developing"]},
+          "conflict-lesson-study": {"t": "One Lesson, Taught Three Times: Action Research and Lesson Study in Engineering", "u": "/papers/conflict-lesson-study/", "k": "Educational Action Research 2019", "c": ["burrows2019lesson"]},
+          "cs-outreach-engagement": {"t": "Four Ways to Hold a Room: Building a Cyber Camp Around Engagement", "u": "/papers/cs-outreach-engagement/", "k": "ASEE Annual Conference 2020", "c": ["asee_peer_31078"]},
+          "cyber-microcredential-framework": {"t": "More Hours, Lower Scores: Two Pilots of a Teacher Cybersecurity Course", "u": "/papers/cyber-microcredential-framework/", "k": "Journal of Systemics, Cybernetics and Informatics 2021", "c": ["mugayitoglu2021university","iceti-2021-eval"]},
+          "future-faculty-step": {"t": "Twenty Hours a Week in High School: Training Future Engineering Faculty", "u": "/papers/future-faculty-step/", "k": "ASEE 2010", "c": ["burrows2010improving"]},
+          "gencyber-badge": {"t": "A Badge for Camp: Research Before Sophomore Year", "u": "/papers/gencyber-badge/", "k": "ASEE Annual Conference 2019", "c": ["asee_peer_27304"]},
+          "laramie-river-scouts": {"t": "Was the River Fixed? Girl Scouts Test a Laramie River Restoration", "u": "/papers/laramie-river-scouts/", "k": "Education Sciences 2018", "c": ["integratedstem"]},
+          "mill-creek-source-tracking": {"t": "Whose Bacteria? Tracing Mill Creek's Pollution in a High School Lab", "u": "/papers/mill-creek-source-tracking/", "k": "ASEE 2010", "c": ["hadaway2010engineering"]},
+          "robotics-science-art": {"t": "Science and Art Form: Two Weeks of Robots for 13 Teachers", "u": "/papers/robotics-science-art/", "k": "Problems of Education in the 21st Century 2012", "c": ["burrows2012teaching"]},
+          "stem-partnerships": {"t": "More Hours, Less Partnership: Three Engineering Teams in Secondary Classrooms", "u": "/papers/stem-partnerships/", "k": "Education Sciences 2025", "c": ["edsci2025"]},
+          "storm-water-derivative": {"t": "Go With the Flow: Calculus from a Rainstorm in a Tray", "u": "/papers/storm-water-derivative/", "k": "ASEE Annual Conference 2010", "c": ["hunt2010go"]},
+          "youdemo-video-assessment": {"t": "Rate as You Watch: Continuous Video Assessment for Future Science Teachers", "u": "/papers/youdemo-video-assessment/", "k": "CITE Journal 2016", "c": ["borowczak2016enabling"]},
+          "aes-sbox-normality": {"t": "Bell Curves on Trial: Normality in AES Power Traces", "u": "/papers/aes-sbox-normality/", "k": "Journal of Cybersecurity and Privacy 2023", "c": ["jcp3040038"]},
+          "authentic-science-lassi": {"t": "The Middle Dip: 23 Teachers Doing Real Astronomy", "u": "/papers/authentic-science-lassi/", "k": "Problems of Education in the 21st Century 2016", "c": ["burrows2016authentic"]},
+          "control-flow-power": {"t": "Same Work, Different Path: Reading Control Flow from Power", "u": "/papers/control-flow-power/", "k": "Journal of Cybersecurity and Privacy 2023", "c": ["jcp3030018"]},
+          "science-in-hand": {"t": "Science in Hand: A Coffee Pot, a Room of Beakers, and Context in High School Science", "u": "/papers/science-in-hand/", "k": "Problems of Education in the 21st Century 2013", "c": ["burrows2013enhancing"]},
+          "stem-team-communication": {"t": "Reading a Team by Its Traffic: Three Capstone Teams and How They Talked", "u": "/papers/stem-team-communication/", "k": "Problems of Education in the 21st Century 2015", "c": ["borowczak2015communication"]},
+          "tvla-gift-cofb": {"t": "Fixed or Random? A Leakage Test for GIFT-COFB", "u": "/papers/tvla-gift-cofb/", "k": "NIST Lightweight Cryptography Workshop 2022", "c": ["nist-lwc-2022"]},
+          "cressint-tf-binding": {"t": "One Letter Changed: Finding the DNA Variants That Move Plant Gene Switches", "u": "/papers/cressint-tf-binding/", "k": "Current Plant Biology 2015", "c": ["chen2015cressint"]},
+          "mintt-lattice-hash": {"t": "Squeezing Bits on a Lattice: MiNTT, a Post-Quantum Compression Function", "u": "/papers/mintt-lattice-hash/", "k": "IEEE Access 2026", "c": ["11414067"]}
+        },
+        "pubs": {
+          "borowczak2026allowed": {"t": "From Allowed to Embedded: Student Perceptions of AI Use Across Engineering Courses", "y": "2026", "u": "https://doi.org/10.18260/1-2--59546"},
+          "borowczak2026trust": {"t": "Trust but Verify: Engineering Students' Adoption of Generative AI and Pedagogical Implications Across Disciplines", "y": "2026", "u": "https://doi.org/10.18260/1-2--58017"},
+          "cryptography10030032": {"t": "Relaxation of Strict Avalanche Criterion on All SHA-256 Sub-Function Combinations", "y": "2026", "u": "https://doi.org/10.3390/cryptography10030032"},
+          "11414067": {"t": "MiNTT: A Family of Module Lattice-based Cryptographic Compression Functions", "y": "2026", "u": "https://doi.org/10.1109/ACCESS.2026.3668453"},
+          "11373715": {"t": "A Statistical Approach for Keystroke Continuous Authentication Subversion", "y": "2026", "u": "https://doi.org/10.1109/ACCESS.2026.3662283"},
+          "mair2026peertutor": {"t": "Generative AI Peer Tutoring to Support Peer-Reviewed Source Identification and Evaluation", "y": "2026", "u": "https://doi.org/10.59668/2340.26762"},
+          "ifip-iot2025": {"t": "LMAP - Low-cost Microcontroller Architecture Platform", "y": "2025", "u": ""},
+          "cars-2025": {"t": "Discrete Gaussian Integer Aggregation and Trust-Budget Gating for Federated Learning in IoT-Enabled CPS", "y": "2025", "u": "https://doi.org/10.1109/CARS67163.2025.11337755"},
+          "asee_peer2025": {"t": "Flexible Learning Cycles: Introducing an Agile Constructivist Pedagogy", "y": "2025", "u": "https://doi.org/10.18260/1-2--56579"},
+          "borowczak2025": {"t": "Integrating Micro:bits for Cross-Disciplinary Computer Science Instruction: A Virtual Collaborative Model for STEM and Beyond", "y": "2025", "u": ""},
+          "edsci2025": {"t": "Building Successful STEM Partnerships in Education: Strategies for Enhancing Collaboration", "y": "2025", "u": "https://doi.org/10.3390/educsci15070893"},
+          "borowczak2025ai": {"t": "Integrating Generative AI into Microelectronics Education: Implications for Learning and Pedagogical Practice", "y": "2025", "u": "https://doi.org/10.1145/3716368.3735255"},
+          "ifip-iot2024": {"t": "Hardware Trojan Key-Corruption Detection with Automated Neural Architecture Search", "y": "2024", "u": ""},
+          "cars-2024": {"t": "Feature Selection Framework for Optimizing ML-based Malicious URL Detection", "y": "2024", "u": "https://doi.org/10.1109/CARS61786.2024.10778786"},
+          "1742": {"t": "Quantitative Techniques With Small Sample Sizes: An Educational Summer Camp Example", "y": "2024", "u": "https://doi.org/10.33225/pec/24.82.507"},
+          "mwscas2024": {"t": "SAGA: Synthesis Augmentation with Genetic Algorithms for In-Memory Sequence Optimization", "y": "2024", "u": ""},
+          "asee_peer2024": {"t": "Integrating Computing Throughout K-12 While Bridging the Digital Divide", "y": "2024", "u": "https://doi.org/10.18260/1-2--46898"},
+          "cryptography8030040": {"t": "Strict Avalanche Criterion of SHA-256 and Sub-Function-Removed Variants", "y": "2024", "u": "https://doi.org/10.3390/cryptography8030040"},
+          "asemf2023": {"t": "Capabilities of Generative Artificial Intelligence for Circuit Design Automation", "y": "2023", "u": ""},
+          "inl-poster-2023": {"t": "Faster Cyberattack Response Using STIG", "y": "2023", "u": ""},
+          "jcp3040038": {"t": "Challenging Assumptions of Normality in AES s-Box Configurations under Side-Channel Analysis", "y": "2023", "u": "https://doi.org/10.3390/jcp3040038"},
+          "jcp3030018": {"t": "Power-Based Side-Channel Attacks on Program Control Flow with Machine Learning Models", "y": "2023", "u": "https://doi.org/10.3390/jcp3030018"},
+          "foster2023faster": {"t": "Faster Cyberattack Response Using STIG", "y": "2023", "u": ""},
+          "borowczak-ises": {"t": "Using Power to Uncover the Secrets from Within: A Hands-on Exploration of Side-Channels", "y": "2022", "u": ""},
+          "asee_peer_41204": {"t": "The Artful Craft of Improving Virtual Summer Camps in the Midst of COVID-19 (Work in Progress)", "y": "2022", "u": "https://doi.org/10.18260/1-2--41204"},
+          "asee_peer_41203": {"t": "On the Development of Cybersecurity and Computing Centric Professional Developments and the Subsequent Implementation of Topics in K12 Lesson Plans (RTP)", "y": "2022", "u": "https://doi.org/10.18260/1-2--41203"},
+          "nist-lwc-2022": {"t": "TVLA, Correlation Power Analysis and Side-Channel Leakage Assessment Metrics", "y": "2022", "u": "https://csrc.nist.gov/csrc/media/Events/2022/lightweight-cryptography-workshop-2022/documents/papers/tvla-correlation-power-analysis-and-side-channel-leakage-assessment-metrics.pdf"},
+          "reynolds2022confusion": {"t": "Confusion Over Models: Exploring Discourse in a STEM Professional Development", "y": "2022", "u": "https://doi.org/10.1177/21582440221097916"},
+          "educsci12010004": {"t": "Computer Science beyond Coding: Partnering to Create Teacher Cybersecurity Microcredentials", "y": "2022", "u": "https://doi.org/10.3390/educsci12010004"},
+          "ises-2022": {"t": "TP-NET: Training Privacy-Preserving Deep Neural Networks Under Side-Channel Power Attacks", "y": "2022", "u": "https://doi.org/10.1109/iSES54909.2022.00095"},
+          "iccd-2022": {"t": "Transition Recovery Attack on Embedded State Machines Using Power Analysis", "y": "2022", "u": "https://doi.org/10.1109/ICCD56317.2022.00090"},
+          "wsdm-2022": {"t": "Learning Privacy-Preserving Graph Convolutional Network with Partially Observed Sensitive Attributes", "y": "2022", "u": "https://doi.org/10.1145/3485447.3511975"},
+          "Borowczak2022": {"t": "S*FSMs for Reduced Information Leakage: Power Side Channel Protection Through Secure Encoding", "y": "2022", "u": "https://doi.org/10.1007/978-3-030-78841-4_14"},
+          "burrows2022stem": {"t": "Intentional Focus on Integrated STEM: Was Costner the Original STEM Influencer?", "y": "2022", "u": ""},
+          "nicek1221": {"t": "K-12 Teachers Experiences of Cybersecurity During the Micro-credential", "y": "2021", "u": ""},
+          "inl-poster-2021": {"t": "Data Analysis for Flexible Test Corpora in Structured Intelligence", "y": "2021", "u": ""},
+          "asee-Bekir": {"t": "Designing a Creative Cybersecurity Micro-credential Course for Educators: Challenges and Successes", "y": "2021", "u": ""},
+          "asee-NSFWySLICE": {"t": "WySLICE - Integrating Computer Science throughout Existing K-12 Core Disciplinary Areas", "y": "2021", "u": "https://doi.org/10.18260/1-2--38225"},
+          "bekir-design-thinking": {"t": "Using Design Thinking Approach: Micro-credential Professional Development in Cybersecurity Education K-12 Teachers.", "y": "2021", "u": ""},
+          "INL-innovation": {"t": "Side Channels and ML Defense: Power Analysis to Define ML Vulnerabilities", "y": "2021", "u": ""},
+          "aera-2021-fostering": {"t": "Fostering accessibility: Creating high-quality, competency-based computer science micro-credentials for K-12 teachers", "y": "2021", "u": ""},
+          "SDM-2021": {"t": "Doctoral Poster Presentation", "y": "2021", "u": ""},
+          "iceti-2021-eval": {"t": "A University's developmental framework: Creating, implementing, and evaluating a K-12 teacher cybersecurity micro-credential course [Best Paper Award]", "y": "2021", "u": ""},
+          "BurrBoroMuga20212c": {"t": "Assisting K-12 Teachers to Make the Connection between Computational Thinking in Cybersecurity Unplugged Activities and Mathematical Mindset through A Cybersecurity Micro-credential", "y": "2021", "u": "https://www.learntechlib.org/p/219108"},
+          "bekir-stem-micro-cred": {"t": "Lessons learned on integrating STEM into a micro-credential cybersecurity", "y": "2021", "u": ""},
+          "borowczak-dber": {"t": "Weaving together Cybersecurity & CS into Existing STEM Disciplines: Learning from K12 Experiences", "y": "2021", "u": ""},
+          "borowczak-codebreaker": {"t": "Systems Have Leaky Side Channels And Attackers Know It What Can You Do?", "y": "2021", "u": ""},
+          "mugayitoglu2021university": {"t": "A University's developmental framework: Creating, implementing, and evaluating a K-12 teacher cybersecurity micro-credential course", "y": "2021", "u": "https://www.iiisci.org/Journal/PDV/sci/pdfs/EB219EV21.pdf"},
+          "educsci11010021": {"t": "Integrated STEM for Teacher Professional Learning and Development: “I Need Time for Practice”", "y": "2021", "u": "https://doi.org/10.3390/educsci11010021"},
+          "wolf2021data": {"t": "Data-Driven Suitability Analysis to Enable Machine Learning Explainability and Security", "y": "2021", "u": "https://doi.org/10.1109/RWS52686.2021.9611792"},
+          "ieee-big-data-2021": {"t": "Comparing Ransomware using TLSH and @DisCo Analysis Frameworks", "y": "2021", "u": "https://doi.org/10.1109/BigData52589.2021.9671573"},
+          "wolf2021jangseung": {"t": "Jangseung: A Guardian for Machine Learning Algorithms to Protect Against Poisoning Attacks", "y": "2021", "u": "https://doi.org/10.1109/ISC253183.2021.9562816"},
+          "9516772": {"t": "Stealing Machine Learning Parameters via Side Channel Power Attacks", "y": "2021", "u": "https://doi.org/10.1109/ISVLSI51109.2021.00052"},
+          "9516763": {"t": "Side-channel Leakage Assessment Metrics: A Case Study of GIFT Block Ciphers", "y": "2021", "u": "https://doi.org/10.1109/ISVLSI51109.2021.00051"},
+          "9534017": {"t": "Privacy-Preserving Fair Machine Learning Without Collecting Sensitive Demographic Data", "y": "2021", "u": "https://doi.org/10.1109/IJCNN52387.2021.9534017"},
+          "saraji2021blockchain": {"t": "A Blockchain-based Carbon Credit Ecosystem", "y": "2021", "u": "https://arxiv.org/abs/2107.00185"},
+          "borowczak-boise": {"t": "Exploiting Simplified Models of Complex Systems; Exploiting (and protecting) Side Channels", "y": "2020", "u": ""},
+          "nicek1220": {"t": "The Importance of Cybersecurity in STEM and CS: a K-12 Micro-credential", "y": "2020", "u": ""},
+          "IntegratedOuteach": {"t": "Integrated Outreach: Increasing Engagement in Computer Science and Cybersecurity", "y": "2020", "u": "https://doi.org/10.3390/educsci10120353"},
+          "icce-2020-sharks": {"t": "Defensive Strategies for Autonomous Decentralized Lightweight Swarms", "y": "2020", "u": "https://doi.org/10.1109/ICCE-Berlin50680.2020.9352161"},
+          "icce-2020-canary": {"t": "Detecting DDoS Attacks Near The Edge with Router Canaries", "y": "2020", "u": "https://doi.org/10.1109/ICCE-Berlin50680.2020.9352164"},
+          "MDDevConnect20": {"t": "Methods for Adaptive Autonomous Drone Swarm Attack Resilience", "y": "2020", "u": ""},
+          "NSAShowcaseFa20": {"t": "Hosting a Virtual Teacher Camp", "y": "2020", "u": ""},
+          "inl-poster-2020": {"t": "Machine Learning Fragility, Resiliency, and Reliability", "y": "2020", "u": ""},
+          "asee_peer_31078": {"t": "Constructing and Refining Computer Science Outreach Focused on Student Engagement", "y": "2020", "u": "https://doi.org/10.18260/1-2--34327"},
+          "data_coral2": {"t": "Teaching Data Collection and Analysis: Using Data Corral Technology to Create Lesson Plans for STEM Secondary Teachers", "y": "2020", "u": ""},
+          "9109421": {"t": "Secure and Resilient Swarms: Autonomous Decentralized Lightweight UAVs to the Rescue", "y": "2020", "u": "https://doi.org/10.1109/MCE.2020.2969174"},
+          "borowczak2020self": {"t": "Self-paced E-learning: Exploring the Development of a Cybersecurity Micro-credential through K-12 Teacher Professional Development", "y": "2020", "u": ""},
+          "aste2020": {"t": "Integrating Computer Science Into K-12 Science It's Not Programming, It's Problem Solving", "y": "2020", "u": ""},
+          "ICMLA": {"t": "One-class Classification to Continuously Authenticate Users Based on Keystroke Timing Dynamics", "y": "2019", "u": "https://doi.org/10.1109/ICMLA.2019.00207"},
+          "19nicek12": {"t": "Teaching Cybersecurity Through Physical Computing: A MicroBit Approach", "y": "2019", "u": ""},
+          "19nice": {"t": "Raising Cybersecurity Expectations through Outreach Opportunities and Real-World Experience", "y": "2019", "u": ""},
+          "smartcities2019": {"t": "Adversarial Impacts on Autonomous Decentralized Lightweight Swarms", "y": "2019", "u": ""},
+          "19MDDevConnect": {"t": "Autonomous Decentralized Swarms with Adversarial Resistance", "y": "2019", "u": ""},
+          "JETTD": {"t": "A State Machine Encoding Methodology Against Power Analysis Attacks", "y": "2019", "u": "https://doi.org/10.1007/s10836-019-05821-z"},
+          "asee_peer_27365": {"t": "Building Collaboration and Securing Interest in Computer Science Education through Outreach Opportunities", "y": "2019", "u": "https://doi.org/10.18260/1-2--32484"},
+          "asee_peer_27304": {"t": "Novel STEM Research Programs Could Minimize Attrition in Undergraduate Engineering", "y": "2019", "u": "https://doi.org/10.18260/1-2--33136"},
+          "Borowczak2019Fueling": {"t": "Fueling Cybersecurity Interest through Authentic Experience, Competition, and Teamwork", "y": "2019", "u": ""},
+          "Borowczak2019CSUnplugged": {"t": "CS:Unplugged", "y": "2019", "u": ""},
+          "educsci9010066": {"t": "Ants Go Marching-Integrating Computer Science into Teacher Professional Development with NetLogo", "y": "2019", "u": "https://doi.org/10.3390/educsci9010066"},
+          "BorowBurrows2016o9": {"t": "CyberSecurity and Technology: How Do They Fit into a Science Classroom?", "y": "2019", "u": ""},
+          "iet:/content/journals/10.1049/iet-cdt.2018.5186": {"t": "Mitigating early-boot information leakage using SFSM", "y": "2019", "u": "https://doi.org/10.1049/iet-cdt.2018.5186"},
+          "burrows2019lesson": {"t": "Computer Science and Engineering: Utilizing Action Research and Lesson Study", "y": "2019", "u": "https://doi.org/10.1080/09650792.2019.1566082"},
+          "LPFSMrAgrawal": {"t": "A State Encoding Methodology for Side-Channel Security vs. Power Trade-off Exploration", "y": "2019", "u": "https://doi.org/10.1109/VLSID.2019.00031"},
+          "8595464": {"t": "S-CHIRP: Securing Communications in Lightweight Peer-to-Peer Networks in the IoT", "y": "2019", "u": "https://doi.org/10.1109/MPOT.2018.2850600"},
+          "ContinuousSpyHunter": {"t": "Dynamic Anonymized Evaluation for Behavioral Continuous Authentication", "y": "2019", "u": "https://arxiv.org/abs/1903.03132"},
+          "burrows_borowczak_2019": {"t": "CyberSecurity and Technology: How Do They Fit into a Science Classroom?", "y": "2019", "u": "https://doi.org/10.31235/osf.io/jre5k"},
+          "nicek12-borowczak": {"t": "Cybersecurity in Existing STEM Courses- PDs that connect Cybersecurity to the NGSS & Common Core", "y": "2018", "u": ""},
+          "rmcwic18a": {"t": "Accessible Computer Science Education", "y": "2018", "u": ""},
+          "rmcwic18b": {"t": "Accessible Computer Science Education Workshop Presentation", "y": "2018", "u": ""},
+          "TampaDevConnect": {"t": "Lightweight Command, Control, and Communication for Heterogenous Agent Swarms", "y": "2018", "u": ""},
+          "GenCyberNSTA": {"t": "GenCyber Wyoming: COWPOKES, Professional Development, Camp, & Experiences", "y": "2018", "u": ""},
+          "showcaseRAMPED": {"t": "Science Teacher Lesson Showcasing Engineering from RAMPED II", "y": "2018", "u": ""},
+          "csintegrated": {"t": "Integrating computer science in K-12 classes", "y": "2018", "u": ""},
+          "NSAShowcaseFa18": {"t": "Micro:Badge for Cybersecurity Engagement", "y": "2018", "u": ""},
+          "Borowczak2018ISC2-BLESS": {"t": "Blockchain-Based Election Infrastructures", "y": "2018", "u": "https://doi.org/10.1109/ISC2.2018.8656988"},
+          "Borowczak2018ISC2-5GWork": {"t": "EVO-SCHIRP: Evolved Secure Swarm Communications", "y": "2018", "u": "https://doi.org/10.1109/ISC2.2018.8656982"},
+          "Borowczak2018ISC2": {"t": "Secure and Decentralized Swarm Behavior with Autonomous Agents for Smart Cities", "y": "2018", "u": "https://goo.gl/i45ivW"},
+          "Borowczak2018ISVLSI": {"t": "Designing for Security Within and Between IoT Devices", "y": "2018", "u": "https://doi.org/10.1109/ISVLSI.2018.00129"},
+          "2018AAS...23212201B": {"t": "Noyce SWARMS Scholars and Two Professional Development Models (LASSI and RAMPED): Summer 2015, 2016, and 2017", "y": "2018", "u": ""},
+          "asee_peer_30370": {"t": "Enabling Advanced Topics in Computing and Engineering Through Authentic Inquiry: A Cybersecurity Case Study", "y": "2018", "u": "https://doi.org/10.18260/1-2--30370"},
+          "NSAShowcaseSp18": {"t": "Computer Science GenCyber Expo: Microbits and Pin Guessers", "y": "2018", "u": ""},
+          "FliGridSITE": {"t": "Using Flipgrid with K12 STEM teachers: Successes and challenges", "y": "2018", "u": ""},
+          "Borowczak2018SCHIRP": {"t": "S-CHIRP: Secure Communication for Heterogeneous IoTs with Round-Robin Protection", "y": "2018", "u": "https://goo.gl/LQzAVh"},
+          "Borowczak2018ToR": {"t": "Portable Tor Router: Easily Enabling Web Privacy for Consumers", "y": "2018", "u": "https://doi.org/10.1109/ICCE.2018.8326333"},
+          "bleedingedge": {"t": "Developing interest bleeding edge STEM fields like cybersecurity", "y": "2018", "u": ""},
+          "integratedstem": {"t": "Integrated STEM: Focus on Informal Education and Community Collaboration through Engineering", "y": "2018", "u": "https://doi.org/10.3390/educsci8010004"},
+          "Yang:2018:PLM:3194206.3195587": {"t": "Predictive Liability Models and Visualizations of High Dimensional Retail Employee Data", "y": "2018", "u": "https://doi.org/10.1145/3194206.3195587"},
+          "Borowczak2017AuthInquiry": {"t": "Developing Collegiate Cybersecurity Interest through Authentic Inquiry", "y": "2017", "u": "https://goo.gl/g6zhRR"},
+          "borowczak2017harden": {"t": "Hardening Freshman Engineering Student Soft Skills", "y": "2017", "u": "https://doi.org/10.18260/1-2--29416"},
+          "borowczak2017interactive": {"t": "Interactive Web Notebooks Using the Cloud to Enable CS in K-16+ Classrooms and PDs", "y": "2017", "u": "https://doi.org/10.18260/1-2--28571"},
+          "burrows2017Netlogo": {"t": "Teaching Teachers to Think Like Engineers Using NetLogo", "y": "2017", "u": "https://goo.gl/3wbjif"},
+          "borowczak-wycbyersec": {"t": "Attack! Of the IoT: Are your devices becoming digital informants?", "y": "2017", "u": ""},
+          "NLOGO_TeacherUsingCS": {"t": "NetLogo: Teachers Using Computer Science", "y": "2017", "u": ""},
+          "WebNotebookes": {"t": "Interactive Web Notebooks: Expanding Teacher and Student Preparation", "y": "2017", "u": ""},
+          "GuffyClassroomSupport": {"t": "Support in the classroom: SWARMS scholars' perceptions before and after beginning to teach", "y": "2017", "u": ""},
+          "Borowczak2017Naturally": {"t": "Naturally Inspired - Modeling Natural Systems to Teach Computer Science Fundamentals", "y": "2017", "u": ""},
+          "Burrows2017PreServiceCS": {"t": "Pre-Service Teachers' Computer Science and Engineering Perspectives: What is This?", "y": "2017", "u": ""},
+          "borowczak2016developing": {"t": "Developing a Creative K-12 Manipulative: An ECECS Capstone", "y": "2016", "u": "https://doi.org/10.18260/p.26718"},
+          "burrows2016arduinos": {"t": "Arduinos and Games: K-12 Teachers Explore Computer Science", "y": "2016", "u": "https://doi.org/10.18260/p.26275"},
+          "borowczak-iac": {"t": "Hardware Security in the Era of Big Data, the IoT and Connected Medical Devices", "y": "2016", "u": ""},
+          "borowczak2016enabling": {"t": "Enabling Collaboration and Video Assessment: Exposing Trends in Science Preservice Teachers' Assessments", "y": "2016", "u": "https://citejournal.org/volume-16/issue-2-16/science/enabling-collaboration-and-video-assessment-exposing-trends-in-science-preservice-teachers-assessments/"},
+          "burrows2016authentic": {"t": "Authentic Science Experiences: Pre-collegiate Science Educators' Successes and Challenges During Professional Development", "y": "2016", "u": "https://doi.org/10.33225/pec/16.70.59"},
+          "borowczak2016gis": {"t": "GIS Technology+Socio-Scientific Issues=Teacher and Student Learning", "y": "2016", "u": ""},
+          "burrows2016visualization": {"t": "Visualization Basics, UGame-ICompute: An ITEST Year-3 Summary of K-12 Teacher/Student Observations in the Field", "y": "2016", "u": ""},
+          "NonIntrusive": {"t": "Non-intrusive assessment of communication and collaboration in STEM", "y": "2016", "u": ""},
+          "rwcompute": {"t": "Real world computing in K-20 classrooms through NGSS", "y": "2016", "u": ""},
+          "CollaborationBorowczak": {"t": "Collaboration and communication: Assessment using an open version control tool", "y": "2015", "u": ""},
+          "partnership_burrows_myers": {"t": "Partnerships: A systemic study of two professional developments", "y": "2015", "u": ""},
+          "chen2015cressint": {"t": "CressInt: A user-friendly web resource for genome-scale exploration of gene regulation in Arabidopsis thaliana", "y": "2015", "u": "https://doi.org/10.1016/j.cpb.2015.09.001"},
+          "borowczak2015communication": {"t": "Communication in STEM education: A non-intrusive method for assessment & K20 educator feedback", "y": "2015", "u": "http://www.scientiasocialis.lt/pec/node/966"},
+          "Engineering_partners": {"t": "Engineering and teacher partners in STEM education: What do engineers think?", "y": "2015", "u": ""},
+          "borowczak2014enabling": {"t": "Enabling side channel secure FSMs in the presence of low power requirements", "y": "2014", "u": "https://doi.org/10.1109/ISVLSI.2014.78"},
+          "burrows2014online": {"t": "Online STEM integration: Pre-service science teachers in the Director's Chair .", "y": "2014", "u": "https://goo.gl/x7u44W"},
+          "IntegrateBurrowsBOrowczak": {"t": "Integrated STEM: What does it mean to educators?", "y": "2014", "u": ""},
+          "burrows2013enhancing": {"t": "Enhancing pedagogy with context and partnerships: Science in hand", "y": "2013", "u": "https://scientiasocialis.lt/pec/node/files/pdf/vol54/7-13.Burrows_Vol.54.pdf"},
+          "borowczak2013secure": {"t": "Secure controllers: Requirements of S*FSM", "y": "2013", "u": "https://doi.org/10.1109/MWSCAS.2013.6674708"},
+          "robots_21": {"t": "Robotics in the 21st century: Making STEM come alive with computer science", "y": "2013", "u": ""},
+          "borowczak-youdemo": {"t": "YouDemo.info: Effective use of videos in the classroom", "y": "2012", "u": ""},
+          "youdemo_20": {"t": "Video characteristics: YouDemo.info.", "y": "2012", "u": ""},
+          "burrows2012teaching": {"t": "Teaching computer science & engineering through robotics: Science & art form", "y": "2012", "u": "http://www.scientiasocialis.lt/pec/node/768"},
+          "borowczak2012s": {"t": "S*FSM: A Paradigm Shift for Attack Resistant FSM Designs and Encodings", "y": "2012", "u": "https://doi.org/10.1109/BioMedCom.2012.22"},
+          "ramakrishnan2012sdmlp": {"t": "SDMLp: On the use of complementary Pass transistor Logic for design of DPA resistant circuits", "y": "2012", "u": "https://doi.org/10.1109/HST.2012.6224315"},
+          "qualities_videos": {"t": "Which qualities matter most in creating (STEM) methods videos?", "y": "2012", "u": ""},
+          "youdemo_info": {"t": "Video characteristics: YouDemo.info.", "y": "2012", "u": ""},
+          "bigbang": {"t": "There was a big bang: But can you still hear it?", "y": "2011", "u": ""},
+          "borowczak2011youdemo": {"t": "YouDemo: Capturing live data from videos", "y": "2011", "u": ""},
+          "colder": {"t": "It's getting colder - but can you tell?", "y": "2010", "u": ""},
+          "engineerit": {"t": "Engineer it!", "y": "2010", "u": ""},
+          "hunt2010go": {"t": "Go With the Flow: Describing Storm Water Runoff Rates Using the Derivative", "y": "2010", "u": "https://doi.org/10.18260/1-2--16900"},
+          "burrows2010improving": {"t": "Improving Future Faculty with Graduate Engineering Education", "y": "2010", "u": "https://doi.org/10.18260/1-2--16917"},
+          "hadaway2010engineering": {"t": "Engineering Education Collaboration: Innovative Pedagogical Methods for High School and University Environmentalists", "y": "2010", "u": "https://doi.org/10.18260/1-2--16896"},
+          "wilsey2008self": {"t": "Self-protecting storage device", "y": "2008", "u": ""},
+          "vemuri2008safety": {"t": "Safety-Centric Design of Distributed Embedded Avionics", "y": "2008", "u": "https://doi.org/10.1109/NAECON.2008.4806561"},
+          "anderson2008use": {"t": "The Use of Device Simulation in Development of USB Storage Devices", "y": "2008", "u": "https://doi.org/10.1109/ANSS-41.2008.34"},
+          "renz2005implementing": {"t": "Implementing lazy streams in C++", "y": "2005", "u": "https://scholarworks.moreheadstate.edu/mejam_archives/5"}
+        }
+      }
     }
   </script>
 </div>
 
 <script src="/research/research-scene-levels.js" defer></script>
+
+<script src="/research/research-scene-map.js" defer></script>
 
 <script src="/research/research-scene.js" defer></script>
 
