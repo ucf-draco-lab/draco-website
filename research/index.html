@@ -300,6 +300,10 @@
   
 
   
+    <link href="/_styles/research-scene.css" rel="stylesheet">
+  
+
+  
     <link href="/_styles/rule.css" rel="stylesheet">
   
 
@@ -963,6 +967,382 @@
 -->
 
 <h2 id="from-silicon-to-swarms">From Silicon to Swarms</h2>
+
+<div class="rs" id="research-scene" data-rs="" hidden="">
+  <p class="rs-intro">The scene starts above a swarm in flight. Drag the slider to descend from the formation to a single transistor, one layer at a time; the stack below follows each step.</p>
+
+  <div class="rs-head">
+    <div class="rs-hud">
+      <p class="rs-kicker" data-rs-kicker="">Layer 6 of 6</p>
+      <p class="rs-title">
+        <span class="rs-name" data-rs-name="">Swarms</span>
+        <span class="rs-what" data-rs-what="">Groups of autonomous vehicles that coordinate without a leader.</span>
+      </p>
+    </div>
+    <div class="rs-tools">
+      <button type="button" class="rs-tool" data-rs-pause="" aria-pressed="false"><i class="icon fa-solid fa-pause"></i><span data-rs-pause-text="">Pause</span>
+      </button>
+      <button type="button" class="rs-tool rs-tool-hunt" data-rs-hunt="" aria-pressed="false"><i class="icon fa-solid fa-crosshairs"></i><span data-rs-hunt-text="">Trace a fault</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="rs-stage" data-rs-stage="">
+    <canvas class="rs-canvas" data-rs-canvas="" role="img" aria-label="Wireframe drawing of 11 quadcopters flying in formation over a grid, joined by radio links."></canvas>
+    
+    <div class="rs-marks" data-rs-marks=""></div>
+  </div>
+
+  
+  <div class="rs-probe" data-rs-probe="" hidden="">
+    <p class="rs-probe-text" data-rs-result="" role="status"></p>
+    <button type="button" class="rs-go" data-rs-descend="" hidden="">
+      <span>Descend<span class="rs-go-where" data-rs-descend-text=""></span></span><i class="icon fa-solid fa-arrow-down"></i></button>
+  </div>
+
+  <div class="rs-zoom" role="group" aria-label="Zoom through the stack, from swarms to silicon">
+    <button type="button" class="rs-step" data-rs-step="-1" aria-label="Zoom out one layer"><i class="icon fa-solid fa-magnifying-glass-minus"></i></button>
+    <div class="rs-track">
+      <input class="rs-range" data-rs-range="" type="range" min="0" max="5" step="0.001" value="0" aria-label="Layer in view" aria-valuetext="Layer 6 of 6: Swarms">
+      <ol class="rs-ticks" style="--rs-steps: 5;">
+        
+          
+          <li style="--rs-i: 0;">
+            <button type="button" class="rs-tick" data-rs-level="swarms" aria-current="true">
+              <span class="rs-tick-n" aria-hidden="true">06</span>
+              <span class="rs-tick-name">Swarms</span>
+            </button>
+          </li>
+        
+          
+          <li style="--rs-i: 1;">
+            <button type="button" class="rs-tick" data-rs-level="networks">
+              <span class="rs-tick-n" aria-hidden="true">05</span>
+              <span class="rs-tick-name">Networks</span>
+            </button>
+          </li>
+        
+          
+          <li style="--rs-i: 2;">
+            <button type="button" class="rs-tick" data-rs-level="algorithms">
+              <span class="rs-tick-n" aria-hidden="true">04</span>
+              <span class="rs-tick-name">Algorithms</span>
+            </button>
+          </li>
+        
+          
+          <li style="--rs-i: 3;">
+            <button type="button" class="rs-tick" data-rs-level="architecture">
+              <span class="rs-tick-n" aria-hidden="true">03</span>
+              <span class="rs-tick-name">Architecture</span>
+            </button>
+          </li>
+        
+          
+          <li style="--rs-i: 4;">
+            <button type="button" class="rs-tick" data-rs-level="logic">
+              <span class="rs-tick-n" aria-hidden="true">02</span>
+              <span class="rs-tick-name">Logic</span>
+            </button>
+          </li>
+        
+          
+          <li style="--rs-i: 5;">
+            <button type="button" class="rs-tick" data-rs-level="silicon">
+              <span class="rs-tick-n" aria-hidden="true">01</span>
+              <span class="rs-tick-name">Silicon</span>
+            </button>
+          </li>
+        
+      </ol>
+    </div>
+    <button type="button" class="rs-step" data-rs-step="1" aria-label="Zoom in one layer"><i class="icon fa-solid fa-magnifying-glass-plus"></i></button>
+  </div>
+
+  
+  <p class="rs-said" data-rs-said="" role="status"></p>
+
+  
+  <div class="rs-brief" data-rs-brief="" hidden="">
+    <p class="rs-kicker" data-rs-brief-kicker=""></p>
+    <p class="rs-brief-done">The fault began in one transistor, and every layer above it inherited the weakness.</p>
+    <ol class="rs-chain" data-rs-chain=""></ol>
+    <p class="rs-brief-note">This scenario is an illustration written for this page. It describes no specific incident and no published result.</p>
+    <p class="rs-brief-actions">
+      <button type="button" class="rs-go" data-rs-again=""><i class="icon fa-solid fa-rotate-right"></i><span>Trace another fault</span>
+      </button>
+      <button type="button" class="rs-quiet" data-rs-leave="">Leave the trace</button>
+    </p>
+  </div>
+
+  
+  
+    <p class="rs-at" data-rs-at="swarms">
+      <span class="rs-at-label">Thrusts at this layer</span>
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-autonomous"><i class="icon fa-solid fa-circle-nodes"></i><span>Autonomous Systems &amp; IoT</span></a>
+        
+      
+        
+        
+      
+      <a class="rs-at-work" href="#rm-layer-swarms"><i class="icon fa-solid fa-arrow-down"></i><span>Work at this layer</span></a>
+    </p>
+  
+    <p class="rs-at" data-rs-at="networks" hidden="">
+      <span class="rs-at-label">Thrusts at this layer</span>
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-cryptography"><i class="icon fa-solid fa-key"></i><span>Cryptographic Design</span></a>
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-ai-security"><i class="icon fa-solid fa-brain"></i><span>AI Security &amp; Privacy</span></a>
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-autonomous"><i class="icon fa-solid fa-circle-nodes"></i><span>Autonomous Systems &amp; IoT</span></a>
+        
+      
+        
+        
+      
+      <a class="rs-at-work" href="#rm-layer-networks"><i class="icon fa-solid fa-arrow-down"></i><span>Work at this layer</span></a>
+    </p>
+  
+    <p class="rs-at" data-rs-at="algorithms" hidden="">
+      <span class="rs-at-label">Thrusts at this layer</span>
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-side-channel"><i class="icon fa-solid fa-wave-square"></i><span>Side Channel Analysis</span></a>
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-cryptography"><i class="icon fa-solid fa-key"></i><span>Cryptographic Design</span></a>
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-ai-security"><i class="icon fa-solid fa-brain"></i><span>AI Security &amp; Privacy</span></a>
+        
+      
+        
+        
+      
+        
+        
+      
+      <a class="rs-at-work" href="#rm-layer-algorithms"><i class="icon fa-solid fa-arrow-down"></i><span>Work at this layer</span></a>
+    </p>
+  
+    <p class="rs-at" data-rs-at="architecture" hidden="">
+      <span class="rs-at-label">Thrusts at this layer</span>
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-side-channel"><i class="icon fa-solid fa-wave-square"></i><span>Side Channel Analysis</span></a>
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-hardware-trust"><i class="icon fa-solid fa-bug"></i><span>Hardware Trojans &amp; Trust</span></a>
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-architectures"><i class="icon fa-solid fa-microchip"></i><span>Secure &amp; Resilient Architectures</span></a>
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+      <a class="rs-at-work" href="#rm-layer-architecture"><i class="icon fa-solid fa-arrow-down"></i><span>Work at this layer</span></a>
+    </p>
+  
+    <p class="rs-at" data-rs-at="logic" hidden="">
+      <span class="rs-at-label">Thrusts at this layer</span>
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-side-channel"><i class="icon fa-solid fa-wave-square"></i><span>Side Channel Analysis</span></a>
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-hardware-trust"><i class="icon fa-solid fa-bug"></i><span>Hardware Trojans &amp; Trust</span></a>
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-architectures"><i class="icon fa-solid fa-microchip"></i><span>Secure &amp; Resilient Architectures</span></a>
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+      <a class="rs-at-work" href="#rm-layer-logic"><i class="icon fa-solid fa-arrow-down"></i><span>Work at this layer</span></a>
+    </p>
+  
+    <p class="rs-at" data-rs-at="silicon" hidden="">
+      <span class="rs-at-label">Thrusts at this layer</span>
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-side-channel"><i class="icon fa-solid fa-wave-square"></i><span>Side Channel Analysis</span></a>
+        
+      
+        
+        
+          <a class="rs-at-thrust" href="#rm-thrust-hardware-trust"><i class="icon fa-solid fa-bug"></i><span>Hardware Trojans &amp; Trust</span></a>
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+        
+        
+      
+      <a class="rs-at-work" href="#rm-layer-silicon"><i class="icon fa-solid fa-arrow-down"></i><span>Work at this layer</span></a>
+    </p>
+  
+
+  <script type="application/json" data-rs-data="">
+    {
+      "layers": [
+        
+          
+          {
+            "id": "swarms",
+            "level": 6,
+            "name": "Swarms",
+            "what": "Groups of autonomous vehicles that coordinate without a leader.",
+            "alt": "Wireframe drawing of 11 quadcopters flying in formation over a grid, joined by radio links.",
+            "hunt": {"clue":"A fault has reached the swarm, and one vehicle no longer holds its place in the formation. Point at the ground to steer the group, then select the vehicle that fails to follow.","found":"This vehicle has left its slot and acts on commands the group never sent. The cause sits one layer down, in its radio links.","chain":"A vehicle follows forged commands out of the formation."}
+          },
+        
+          
+          {
+            "id": "networks",
+            "level": 5,
+            "name": "Networks",
+            "what": "Embedded devices, home routers, and the protocols that connect them.",
+            "alt": "Wireframe drawing of a mesh network in which vehicles, a ground station, a router, and small sensors exchange packets.",
+            "hunt": {"clue":"One device in this mesh sends every packet twice. Watch the links, then select that device.","found":"This device injects a copy of each packet, and every copy carries a valid authentication code. The cause sits one layer down, in the cipher that guards the group key.","chain":"A device that holds the group key injects packets the group accepts."}
+          },
+        
+          
+          {
+            "id": "algorithms",
+            "level": 4,
+            "name": "Algorithms",
+            "what": "Ciphers, hash functions, and machine-learning models.",
+            "alt": "Wireframe drawing of a two-round block cipher with its key schedule, above a small neural network.",
+            "hunt": {"clue":"The activity of one cipher operation follows the key, bit for bit. Compare the strip above each operation with the strip under the key, then select the match.","found":"The mathematics of the cipher still holds, yet the activity of this operation matches the key in every sample. The cause sits one layer down, in the processor that runs it.","chain":"The activity of one cipher operation gives up the key."}
+          },
+        
+          
+          {
+            "id": "architecture",
+            "level": 3,
+            "name": "Architecture",
+            "what": "Processors, accelerators, and memory.",
+            "alt": "Wireframe drawing of a system-on-chip in which a five-stage processor, a cache, memory, a cipher core, a radio, sensors, and power management share one bus.",
+            "hunt": {"clue":"One block holds its operand in the clear, and every other block shows a masked value. Select the block that leaks.","found":"This block holds its operand unmasked, and each operation hands an observer another trace of that value. The cause sits one layer down, in the logic.","chain":"The key sits unmasked in the block that uses it."}
+          },
+        
+          
+          {
+            "id": "logic",
+            "level": 2,
+            "name": "Logic",
+            "what": "Gates, state machines, and the register-transfer level (RTL) code that describes them.",
+            "alt": "Wireframe drawing of a gate-level netlist with two flip-flops and the four states they can hold.",
+            "hunt": {"clue":"One gate carries no name, because the approved netlist does not list it. Select that gate.","found":"This gate taps two wires and drives a line that leaves the design, and no review of the approved netlist would have found it. One layer remains, the transistors themselves.","chain":"An unlisted gate carries the value out of the design."}
+          },
+        
+          
+          {
+            "id": "silicon",
+            "level": 1,
+            "name": "Silicon",
+            "what": "Transistors, analog and mixed-signal blocks, and the power and electromagnetic signals a chip gives off as it works.",
+            "alt": "Wireframe drawing of a two-input NAND gate as four transistors, beside traces of its inputs, its output, and its supply current.",
+            "hunt": {"clue":"One transistor is wider than its design calls for. Select it.","found":"This transistor is wider than designed, and the supply current rises each time it conducts. Power draw follows the data, and the fault began here.","chain":"An oversized transistor ties the supply current to the data."}
+          }
+        
+      ],
+      "hunt": {"start":"Trace a fault","leave":"Leave the trace","again":"Trace another fault","hint":"Select a part of the drawing to probe it.","keys":"The arrow keys move from part to part.","miss":"That part is not the fault.","done":"The fault began in one transistor, and every layer above it inherited the weakness.","note":"This scenario is an illustration written for this page. It describes no specific incident and no published result."}
+    }
+  </script>
+</div>
+
+<script src="/research/research-scene-levels.js" defer></script>
+
+<script src="/research/research-scene.js" defer></script>
 
 <p>The stack below has six layers, each built on the one beneath it. Seven research thrusts cross them, and each bar marks the layers where a thrust has projects or papers.</p>
 
