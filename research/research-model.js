@@ -7,9 +7,14 @@
  * so a view can be linked. Without this script the page shows every view, one
  * after another, and the same links jump between them.
  *
- * Two events tie the model to the rest of the page. "rm:view" leaves the model
- * each time a view is drawn (detail: kind, id), and "rm:choose", sent to the
- * model, asks it for a view (same detail; an empty kind is the thrust index).
+ * Three events tie the model to the rest of the page. "rm:view" leaves the
+ * model each time a view is drawn (detail: kind, id), and "rm:choose", sent to
+ * the model, asks it for a view (same detail; an empty kind is the thrust
+ * index). "rm:route", sent by the scene above, names the route down the stack
+ * that the scene follows (detail: id, name, cells, key), and the stack marks
+ * the cells where the lab's work along that route sits. The scene may start
+ * before this script does, so it also leaves its route on the model's root as
+ * rsRoute.
  */
 (function () {
   "use strict";
@@ -306,6 +311,23 @@
     writeAddress();
   });
 
+  // The scene above the stack follows one route down it, and asks for a dot
+  // on each cell where the lab's work along that route sits (detail: cells,
+  // each "thrust:layer", and key, the words for the dots).
+  var routeKey = root.querySelector("[data-rm-route-key]");
+  var routeText = routeKey ? routeKey.querySelector("[data-rm-route-text]") : null;
+  function showRoute(asked) {
+    var cells = (asked && asked.cells) || [];
+    slots.forEach(function (slot) {
+      var col = slot.closest(".rm-col");
+      var cell = (col ? col.getAttribute("data-rm-thrust") : "") + ":" + slot.getAttribute("data-rm-slot");
+      slot.classList.toggle("is-route", slot.hasAttribute("data-on") && cells.indexOf(cell) >= 0);
+    });
+    if (routeKey) routeKey.hidden = !cells.length;
+    if (routeText) routeText.textContent = (asked && asked.key) || "";
+  }
+  root.addEventListener("rm:route", function (event) { showRoute(event.detail); });
+
   window.addEventListener("hashchange", function () {
     var asked = readAddress();
     if (!asked || !/^#rm-(thrust|layer)-/.test(window.location.hash)) return;
@@ -335,4 +357,5 @@
   var asked = readAddress();
   if (asked) state = asked;
   render();
+  if (root.rsRoute) showRoute(root.rsRoute);
 })();
