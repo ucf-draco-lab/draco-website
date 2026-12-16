@@ -87,6 +87,7 @@
     var ARM = 0.2; // hub to motor, along each axis
     var ROTOR = 0.13; // rotor radius
     var SPAN = 0.66; // width of one vehicle, rotor tip to rotor tip
+    var METERS = 0.8; // that width in meters (a mid-size quadcopter), for the probe's readings
     var HUB = [0.055, 0.03, 0.09];
     var MOTORS = [[ARM, ARM], [-ARM, ARM], [-ARM, -ARM], [ARM, -ARM]];
     // places in the formation: across, and ahead (the leader flies at the far point)
@@ -414,7 +415,7 @@
           return {
             id: d.i, x: d.px, y: d.py, w: SPAN * 1.2 * d.ps, h: SPAN * 0.8 * d.ps, tag: "ne",
             name: "V-" + two(d.i + 1),
-            reading: d.off.toFixed(1) + " widths off its slot"
+            reading: (d.off * METERS).toFixed(1) + " meters off course"
           };
         });
       },
