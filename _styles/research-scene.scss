@@ -2,10 +2,10 @@
 ---
 
 // The scene on /research/ (_includes/research-scene.html): a canvas stage, the
-// slider that zooms it through the layers of the stack, and the panel of the
-// fault trace. Ruled rows and plain controls, theme variables only, so it holds
-// in all six color themes; research-scene.js reads the same variables for the
-// drawing itself.
+// slider that zooms it through the layers of the stack, the panel of the fault
+// trace, and the panel under the research map. Ruled rows and plain controls,
+// theme variables only, so it holds in all six color themes; research-scene.js
+// reads the same variables for the drawing itself.
 
 $rs-stack: 900px; // below it the switches sit under the words above the stage
 $rs-names: 720px; // below it the slider's marks show numbers only
@@ -97,7 +97,38 @@ $rs-narrow: 620px; // phone: the stage runs to the edges of the screen
 .rs-tools {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+// the two views, one switch: the drawing of the system, or the research map
+.rs-lens {
+  display: inline-flex;
+}
+
+.rs .rs-lens-button {
+  border-radius: 0;
+}
+
+.rs .rs-lens-button:first-child {
+  border-radius: var(--rounded) 0 0 var(--rounded);
+}
+
+.rs .rs-lens-button:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--rounded) var(--rounded) 0;
+}
+
+.rs-lens-button[aria-pressed="true"] {
+  position: relative;
+  border-color: var(--primary);
+  background: #{"color-mix(in srgb, var(--primary) 18%, transparent)"};
+  color: var(--text);
+}
+
+.rs .rs-tool[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .rs-tool {
@@ -193,8 +224,25 @@ $rs-narrow: 620px; // phone: the stage runs to the edges of the screen
 }
 
 .rs-hunting .rs-stage,
-.rs-hunting .rs-mark {
+.rs-hunting .rs-mark,
+.rs-stage.is-steer {
   cursor: crosshair;
+}
+
+.rs-stage.is-point {
+  cursor: pointer;
+}
+
+// The map's buttons are for the keyboard: the mouse and touch reach the map
+// through the canvas, which finds what lies nearest the pointer.
+.rs .rs-node {
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.rs .rs-node:focus-visible {
+  outline: 1px dashed var(--accent);
+  outline-offset: 2px;
 }
 
 // ── The slider ──────────────────────────────────────────────────────────────
@@ -364,6 +412,12 @@ $rs-narrow: 620px; // phone: the stage runs to the edges of the screen
   color: var(--accent);
 }
 
+// the layer the model below shows; a second press lets it go
+.rs .rs-tick.is-chosen {
+  border-radius: var(--rounded);
+  background: #{"color-mix(in srgb, var(--accent) 14%, transparent)"};
+}
+
 // the layers where the thrust chosen on the stack below has work
 .rs-tick::after {
   content: "";
@@ -529,6 +583,80 @@ $rs-narrow: 620px; // phone: the stage runs to the edges of the screen
   color: var(--text);
 }
 
+// ── Under the research map: what is chosen, and where it leads ──────────────
+
+.rs-pick {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 24px;
+  min-height: 92px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rs-line);
+}
+
+.rs-pick-body {
+  min-width: 0;
+}
+
+.rs-pick .rs-kicker {
+  margin-bottom: 2px;
+}
+
+.rs .rs-pick-title {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--heading);
+  font-size: 1.1rem;
+  font-weight: var(--semi-bold);
+  line-height: 1.4;
+}
+
+.rs-pick-title a {
+  text-decoration: none;
+}
+
+.rs .rs-pick-line {
+  margin: 4px 0 0;
+  color: var(--dark-gray);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.rs .rs-pick-facts {
+  margin: 6px 0 0;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.rs .rs-pick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.rs-pick-links a {
+  font-weight: var(--semi-bold);
+}
+
+.rs .rs-pick-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.rs-pick-clear .icon {
+  margin: 0;
+  font-size: 0.85em;
+}
+
 // ── The thrusts that work at the layer in view ──────────────────────────────
 
 .rs-at {
@@ -610,6 +738,15 @@ $rs-narrow: 620px; // phone: the stage runs to the edges of the screen
     margin-right: -40px;
     margin-left: -40px;
     aspect-ratio: 5 / 4;
+  }
+
+  // on a phone the map needs more height than the drawing: six bands, one above the other
+  .rs-mapping .rs-stage {
+    aspect-ratio: 4 / 5;
+  }
+
+  .rs-pick {
+    flex-direction: column;
   }
 
   .rs .rs-probe-text {

@@ -23,10 +23,12 @@
  *   arm(pick)       plant the fault in one part (pick(n) returns a whole number
  *                   below n); arm() with no argument removes it
  *   fault()         the id of the part that carries the fault, or -1
- * env carries the pointer (x and y in units, and whether it is over the stage),
- * whether a fault trace is on (hunt), whether it has found its part at this
- * layer (found), and from, the id of the part of the layer above that this
- * layer sits in.
+ * A drawing may also have
+ *   press(point)    a click or a tap on the stage, at x and y in units; it
+ *                   returns true if the drawing acted on it
+ * env carries whether a fault trace is on (hunt), whether it has found its
+ * part at this layer (found), and from, the id of the part of the layer above
+ * that this layer sits in.
  */
 (function () {
   "use strict";
@@ -102,7 +104,9 @@
     var clock = 0;
     var faulty = -1;
     var anchor = { x: 0, z: 0, vx: 0, vz: 0, turn: 0 };
-    var way = { x: 0, z: 0, held: 0 };
+    // where the group is headed; "set" once a visitor has sent it somewhere, and "age" since then
+    var way = { x: 0, z: 0, set: false, age: 0 };
+    var REACH_X = 1.7, NEAR_Z = -1.1, FAR_Z = 2.3; // the ground a visitor can send the group to
     var drones = SLOTS.map(function (slot, i) {
       return {
         i: i, sx: slot[0], sz: slot[1], lift: 1 + LIFT[i], phase: rand() * TAU,
@@ -172,21 +176,24 @@
       });
     }
 
-    function step(dt, env) {
+    // A click on the ground sends the group there, and it holds that spot until
+    // the next click. A spot past the edge of the field stops at the edge.
+    function press(point) {
+      var hit = ground(point.x, point.y);
+      if (!hit) return false;
+      way.x = clamp(hit.x, -REACH_X, REACH_X);
+      way.z = clamp(hit.z, NEAR_Z, FAR_Z);
+      way.set = true;
+      way.age = 0;
+      return true;
+    }
+
+    function step(dt) {
       clock += dt;
-      var pointer = env && env.pointer;
-      if (pointer && pointer.on) {
-        var hit = ground(pointer.x, pointer.y);
-        if (hit) {
-          way.x = clamp(hit.x, -1.3, 1.3);
-          way.z = clamp(hit.z, -1, 1.8);
-          way.held = 2.5;
-        }
-      }
-      if (way.held > 0) {
-        way.held -= dt;
+      if (way.set) {
+        way.age += dt;
       } else {
-        // left alone, the group flies a slow oval
+        // until a visitor sends it somewhere, the group flies a slow oval
         way.x = 0.8 * Math.sin(clock * 0.21);
         way.z = 0.3 + 0.6 * Math.cos(clock * 0.21);
       }
@@ -342,14 +349,21 @@
       });
       g.stroke("accent", 0.5, 1, [2, 5]);
 
-      // where the pointer has sent the group
-      if (way.held > 0) {
+      // where a click has sent the group: a mark that stays on the ground, brighter
+      // while the group is on its way, and a ring that spreads from it at the click
+      if (way.set) {
+        var dx = anchor.x - way.x, dz = anchor.z - way.z;
         g.begin();
         ring(g, way.x, way.z, 0.16, 20);
         ring(g, way.x, way.z, 0.3, 24);
         project(way.x - 0.4, 0, way.z); g.M(qx, qy); project(way.x + 0.4, 0, way.z); g.L(qx, qy);
         project(way.x, 0, way.z - 0.4); g.M(qx, qy); project(way.x, 0, way.z + 0.4); g.L(qx, qy);
-        g.stroke("accent", 0.75 * Math.min(1, way.held), 1.2);
+        g.stroke("accent", 0.35 + 0.45 * smooth(0.04, 0.35, Math.sqrt(dx * dx + dz * dz)), 1.2);
+        if (way.age < 0.9) {
+          g.begin();
+          ring(g, way.x, way.z, 0.16 + way.age * 1.1, 36);
+          g.stroke("accent", 0.9 * (1 - way.age / 0.9), 1.5);
+        }
       }
 
       // each vehicle's height above the ground
@@ -405,7 +419,8 @@
         });
       },
       arm: function (pick) { faulty = pick ? 1 + pick(drones.length - 1) : -1; },
-      fault: function () { return faulty; }
+      fault: function () { return faulty; },
+      press: press
     };
   }
 
@@ -477,7 +492,7 @@
         node.sent += 1;
         node.flash = 1;
         if (node.i === faulty) {
-          // the fault: a copy of the packet follows it out
+          // the fault: an extra packet follows each one out
           packets.push({ from: node.i, to: to, u: -0.17, v: speed, copy: true });
           node.twice += 1;
         }
@@ -613,7 +628,8 @@
           return {
             id: node.i, x: node.x, y: node.y, r: node.r * 1.25, tag: node.i ? "ne" : "se",
             name: node.tag,
-            reading: node.sent + " sent, " + node.twice + " of them twice"
+            reading: node.sent + (node.sent === 1 ? " packet" : " packets") + " sent, " +
+              (node.twice ? node.twice + (node.twice === 1 ? " extra" : " extras") : "no extras")
           };
         });
       },

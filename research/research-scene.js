@@ -15,6 +15,12 @@
  *
  * The fault trace is an optional game. Each drawing hides one faulty part;
  * finding it opens the way one layer down, where the cause is.
+ *
+ * The stage has a second view, the research map (research-scene-map.js): the
+ * same layers as bands, each with a miniature of its drawing, crossed by the
+ * lab's thrusts and their work. Switching views pulls the camera back from the
+ * drawing in view to its miniature on the map, or closes in on one. The slider
+ * moves between bands on the map as it moves between layers in the drawing.
  */
 (function () {
   "use strict";
@@ -76,13 +82,25 @@
   var againButton = one("[data-rs-again]");
   var leaveButton = one("[data-rs-leave]");
   var zoomBar = one(".rs-zoom");
+  var lensButtons = all("[data-rs-lens]");
+  var pick = one("[data-rs-pick]");
+  var pickKicker = one("[data-rs-pick-kicker]");
+  var pickTitle = one("[data-rs-pick-title]");
+  var pickLine = one("[data-rs-pick-line]");
+  var pickFacts = one("[data-rs-pick-facts]");
+  var pickLinks = one("[data-rs-pick-links]");
+  var pickClear = one("[data-rs-pick-clear]");
   var model = document.querySelector("[data-rm]");
 
   var clamp = kit.clamp;
   var smooth = kit.smooth;
   var MONO = '"IBM Plex Mono", ui-monospace, monospace';
   var NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
-  var QUIET = { pointer: null, hunt: false, found: false };
+  var QUIET = { hunt: false, found: false };
+  var LENS_TIME = 0.95; // seconds the camera takes between the drawing and the map
+  var map = kit.map && data.map ? kit.map(data.map, layers) : null;
+  var say = data.words || {}; // the words of the map and of the swarm's ground
+  var mapSay = say.map || {};
 
   var W = 1, H = 1, dpr = 1, base = 100; // base: pixels to one unit of a drawing at rest
   var pos = 0; // the layer in view
@@ -104,8 +122,18 @@
   var refresh = 0;
   var toParts = false; // the next set of part buttons takes the focus
   var hunt = null;
-  var modelLayer = "";
+  var modelKind = "", modelId = ""; // what the research model below shows: a layer, a thrust, or its index ("")
   var colors = {};
+  var steered = false; // the visitor has sent the swarm somewhere
+  var steering = false; // the stage takes clicks on the ground
+  var lens = "system"; // the view asked for: the drawing ("system") or the research map ("map")
+  var mapT = 0; // 0 shows the drawing and 1 the map; between them, the camera is moving
+  var lensTile = 0; // the layer whose miniature the camera pulls back from, or closes in on
+  var sel = null; // what is chosen on the map: a thrust, a piece of work, or a publication
+  var hover = null; // what the mouse is on, on the map
+  var mapFocus = null; // what the keyboard is on, on the map
+  var mapButtons = [];
+  var laidOut = 0, placed = -1; // the map's layout, and the layout its buttons were placed for
 
   function still() {
     return !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -248,13 +276,11 @@
   }
 
   function env(index) {
-    var here = resting() === index && pointer.on && !paused;
     var above = index > 0 ? levels[index - 1].portal({ found: !!hunt && !!hunt.found[index - 1] }) : null;
     return {
       hunt: !!hunt,
       found: !!hunt && !!hunt.found[index],
-      from: above ? above.id : -1,
-      pointer: here ? { x: (pointer.x - W / 2) / base, y: (pointer.y - H / 2) / base, on: true } : null
+      from: above ? above.id : -1
     };
   }
 
@@ -361,6 +387,12 @@
   }
 
   function render() {
+    if (mapT > 0) {
+      renderMap();
+      return;
+    }
+    // the map's buttons go with the map, even when the lens changed in one jump
+    if (mapButtons.length) dropMapMarks();
     var view = span();
     var low = view.low, f = view.f;
     var cx = W / 2, cy = H / 2;
@@ -480,7 +512,386 @@
     ctx.fillStyle = colors.soft;
     ctx.fillText(two(here.level) + " " + here.name.toUpperCase(), 24, H - 22);
 
+    // a drawing that answers clicks on its ground (the swarm) says so until the first one
+    var steer = rest >= 0 && !!levels[rest].press;
+    if (steer !== steering) {
+      steering = steer;
+      stage.classList.toggle("is-steer", steer);
+    }
+    if (steer && !steered) {
+      var tap = !!window.matchMedia && window.matchMedia("(hover: none)").matches;
+      var line = (tap ? say.steerTouch : say.steer) || "";
+      if (line) plate(line.toUpperCase(), 22, 24, "soft", 0.92, "left");
+    }
+
     placeMarks(rest, fx, fy, dw, dh, open);
+  }
+
+  // ── The research map ──────────────────────────────────────────────────────
+
+  function ease(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  // The camera between the two views. At 0 it shows one layer's drawing just as
+  // the stage shows it, and at 1 the whole map, with that drawing in its band.
+  function camera() {
+    var tile = map.tiles[lensTile];
+    var e = ease(mapT);
+    var x = tile.x + tile.w / 2, y = tile.y + tile.h / 2;
+    return { fx: x, fy: y, cx: W / 2 + (x - W / 2) * e, cy: H / 2 + (y - H / 2) * e, s: Math.pow(base / tile.k, 1 - e) };
+  }
+
+  var paint = {
+    ctx: ctx,
+    font: "500 10px " + MONO,
+    color: function (name) { return colors[name] || name; },
+    plate: function (text, x, y, color, alpha, align, lit) { plate(text, x, y, color, alpha, align, lit); }
+  };
+
+  function renderMap() {
+    var cam = camera();
+    var settled = mapT >= 1;
+    var near = Math.round(pos);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "0.5px";
+    var lit = map.light(sel || (settled && hover && hover.kind !== "tile" ? hover : null));
+    map.draw(paint, cam, {
+      alpha: smooth(0.3, 0.95, mapT),
+      focus: pos,
+      lit: lit,
+      bloom: !!sel,
+      hover: settled ? hover : null,
+      focusMark: keys ? mapFocus : null,
+      labels: settled
+    });
+    map.tiles.forEach(function (tile, i) {
+      if (i !== lensTile) drawTile(i, cam, smooth(0.45, 1, mapT), 0, i === near);
+    });
+    drawTile(lensTile, cam, 1, 1 - smooth(0, 0.75, mapT), lensTile === near);
+    corners(W / 2, H / 2, W - 16, H - 16, 12, "line", 1, 1.2);
+    if (steering) {
+      steering = false;
+      stage.classList.remove("is-steer");
+    }
+    if (!door.hidden) door.hidden = true;
+    if (marked !== -1) buildMarks(-1);
+    placeMapMarks(settled);
+  }
+
+  // One layer's drawing in its band of the map. "open" widens its frame toward
+  // the whole stage, for the drawing the camera is leaving or reaching.
+  function drawTile(i, cam, alpha, open, here) {
+    var tile = map.tiles[i];
+    var w = tile.w * cam.s, h = tile.h * cam.s;
+    var x = cam.cx + (tile.x - cam.fx) * cam.s, y = cam.cy + (tile.y - cam.fy) * cam.s;
+    var left = x * (1 - open), top = y * (1 - open);
+    var right = x + w + (W - x - w) * open, bottom = y + h + (H - y - h) * open;
+    if (alpha < 0.01 || left > W || top > H || right < 0 || bottom < 0) return;
+    var pointed = (hover && hover.kind === "tile" && hover.i === i) ||
+      (keys && mapFocus && mapFocus.kind === "tile" && mapFocus.i === i);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, right - left, bottom - top);
+    ctx.clip();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(left, top, right - left, bottom - top);
+    var k = tile.k * cam.s;
+    pen.set(x + w / 2, y + h / 2, k, k / base, alpha);
+    levels[i].draw(pen, env(i));
+    ctx.restore();
+    var shut = 1 - open;
+    if (shut < 0.02) return;
+    corners(x + w / 2, y + h / 2, w, h, Math.min(9, w / 4), here || pointed ? "accent" : "line", alpha * shut, here || pointed ? 1.6 : 1.1);
+    if (pointed) {
+      ctx.globalAlpha = 0.5 * alpha * shut;
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, w, h);
+    }
+    // the layer's number, and its name where the miniature is wide enough
+    var name = two(layers[i].level) + (w > 84 ? " " + layers[i].name.toUpperCase() : "");
+    plate(name, x + 3, y + h - 12, here || pointed ? "accent" : "soft", alpha * shut * smooth(0.55, 1, mapT), "left");
+  }
+
+  // the map's buttons: one for each miniature, thrust, and piece of work, for the keyboard
+  function buildMapMarks() {
+    var things = map.tiles.map(function (tile) { return { kind: "tile", i: tile.i }; })
+      .concat(map.thrusts)
+      .concat(map.items);
+    things.forEach(function (thing, n) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "rs-mark rs-node";
+      button.rsMap = thing;
+      button.tabIndex = n ? -1 : 0;
+      button.setAttribute("aria-label", nameOf(thing));
+      if (thing.kind !== "tile") button.setAttribute("aria-pressed", sel === thing ? "true" : "false");
+      marks.appendChild(button);
+      mapButtons.push(button);
+    });
+    placed = -1;
+  }
+
+  function dropMapMarks() {
+    var hadFocus = mapButtons.indexOf(document.activeElement) >= 0;
+    mapButtons.forEach(function (button) { button.remove(); });
+    mapButtons = [];
+    mapFocus = null;
+    if (hadFocus) range.focus({ preventScroll: true });
+  }
+
+  function placeMapMarks(settled) {
+    if (!settled) {
+      if (mapButtons.length) dropMapMarks();
+      return;
+    }
+    if (!mapButtons.length) buildMapMarks();
+    if (placed === laidOut) return;
+    placed = laidOut;
+    mapButtons.forEach(function (button) {
+      var thing = button.rsMap;
+      var x, y, w, h;
+      if (thing.kind === "tile") {
+        var tile = map.tiles[thing.i];
+        x = tile.x + tile.w / 2;
+        y = tile.y + tile.h / 2;
+        w = tile.w;
+        h = tile.h;
+      } else {
+        var spot = map.spot(thing);
+        x = spot.x;
+        y = spot.y;
+        w = h = spot.r * 2;
+      }
+      button.rsX = x;
+      button.rsY = y;
+      button.style.width = w + "px";
+      button.style.height = h + "px";
+      button.style.transform = "translate(" + (x - w / 2).toFixed(1) + "px," + (y - h / 2).toFixed(1) + "px)";
+    });
+  }
+
+  function listOf(names) {
+    if (names.length < 3) return names.join(" and ");
+    return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
+  }
+
+  // the layers a thrust works at, from the lowest up, as the model names them
+  function spanOf(thrust) {
+    if (thrust.through) return mapSay.every || "Every layer";
+    var low = layers[thrust.bottom], high = layers[thrust.top];
+    return low === high ? low.name : low.name + " to " + high.name.toLowerCase();
+  }
+
+  // where a piece of work sits: its thrusts, and the layers in each
+  function placesOf(item) {
+    return listOf(item.thrusts.map(function (thrust) {
+      var rows = [];
+      item.places.forEach(function (place) {
+        if (place.thrust !== thrust) return;
+        rows.push(place.row < 0 ? (mapSay.across || "across the stack") : layers[place.row].name);
+      });
+      return thrust.short + " (" + listOf(rows) + ")";
+    }));
+  }
+
+  function plural(n, one, many) {
+    return (n < 10 ? NUMBERS[n] : String(n)) + " " + (n === 1 ? one : many);
+  }
+
+  function nameOf(thing) {
+    if (thing.kind === "tile") {
+      var layer = layers[thing.i];
+      return (mapSay.zoom || "Zoom into") + " " + layer.name + ", layer " + layer.level + " of " + layers.length;
+    }
+    if (thing.kind === "thrust") {
+      var projects = 0, papers = 0;
+      thing.items.forEach(function (item) { if (item.kind === "project") projects += 1; else papers += 1; });
+      return thing.name + ": " + (mapSay.thrust || "thrust").toLowerCase() + ", " + spanOf(thing).toLowerCase() + ", " +
+        listOf([plural(projects, "project", "projects"), plural(papers, "interactive paper", "interactive papers"),
+          plural(thing.pubs.length, "publication", "publications")]);
+    }
+    var kind = thing.kind === "project" ? (thing.done ? mapSay.completed : mapSay.project) : mapSay.paper;
+    return thing.title + ": " + String(kind || "").toLowerCase() + ", " + placesOf(thing);
+  }
+
+  function link(text, href, outside) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = text;
+    if (outside) {
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
+    return a;
+  }
+
+  // the panel under the map: what is chosen, and where it leads
+  function showPick() {
+    if (!pick) return;
+    pick.hidden = lens !== "map";
+    if (pick.hidden) return;
+    var title = null, line = "", facts = [], links = [];
+    pickLinks.textContent = "";
+    pickTitle.textContent = "";
+    if (!sel) {
+      pickKicker.textContent = mapSay.kicker || "";
+      pickTitle.textContent = mapSay.title || "";
+      pickLine.textContent = mapSay.hint || "";
+      pickFacts.textContent = "";
+      pickFacts.hidden = true;
+      pickLinks.hidden = true;
+      pickClear.hidden = true;
+      return;
+    }
+    if (sel.kind === "thrust") {
+      var projects = 0, papers = 0;
+      sel.items.forEach(function (item) { if (item.kind === "project") projects += 1; else papers += 1; });
+      pickKicker.textContent = (mapSay.thrust || "Thrust") + " · " + spanOf(sel);
+      title = link(sel.name, "#rm-thrust-" + sel.id);
+      line = sel.claim;
+      facts = [plural(projects, "project", "projects"), plural(papers, "interactive paper", "interactive papers"),
+        plural(sel.pubs.length, "publication", "publications")];
+      links.push(link(mapSay.show_thrust || "Show this thrust in the model", "#rm-thrust-" + sel.id));
+      var pubs = model && sel.tag ? model.querySelector('[data-rm-pubs="' + sel.tag + '"]') : null;
+      if (pubs) {
+        var all = link(mapSay.show_pubs || "List its publications", pubs.getAttribute("href"));
+        all.setAttribute("data-rs-pubs", sel.tag);
+        links.push(all);
+      }
+    } else if (sel.kind === "pub") {
+      pickKicker.textContent = (mapSay.publication || "Publication") + (sel.year ? " · " + sel.year : "") + " · " +
+        listOf(sel.thrusts.map(function (thrust) { return thrust.short; }));
+      title = sel.url ? link(sel.title, sel.url, true) : null;
+      if (!title) pickTitle.textContent = sel.title;
+      if (sel.citedBy.length) {
+        line = (mapSay.rebuilt || "Rebuilt in the browser as") + " " + listOf(sel.citedBy.map(function (item) { return item.title; })) + ".";
+        // one paper: a plain link; several: each by its own title, so no two links read alike
+        sel.citedBy.forEach(function (item) {
+          links.push(link(sel.citedBy.length > 1 ? shortTitle(item.title) : mapSay.open_paper || "Read the interactive paper", item.url));
+        });
+      }
+      if (sel.url) links.push(link(mapSay.open_pub || "Read the publication", sel.url, true));
+    } else {
+      var kind = sel.kind === "project" ? (sel.done ? mapSay.completed : mapSay.project) : mapSay.paper;
+      pickKicker.textContent = kind + " · " + placesOf(sel);
+      title = sel.url ? link(sel.title, sel.url) : null;
+      if (!title) pickTitle.textContent = sel.title;
+      line = sel.kind === "project" ? sel.line : sel.venue;
+      if (sel.url) links.push(link(sel.kind === "project" ? mapSay.open_project || "Open the project" : mapSay.open_paper || "Read the interactive paper", sel.url));
+      sel.cites.forEach(function (pub) {
+        if (pub.url) links.push(link((mapSay.rebuilds || "Rebuilds") + ": " + shortTitle(pub.title) + (pub.year ? " (" + pub.year + ")" : ""), pub.url, true));
+      });
+    }
+    if (title) pickTitle.appendChild(title);
+    pickLine.textContent = line || "";
+    pickFacts.textContent = facts.join(" · ");
+    pickFacts.hidden = !facts.length;
+    links.forEach(function (a) { pickLinks.appendChild(a); });
+    pickLinks.hidden = !links.length;
+    pickClear.hidden = false;
+  }
+
+  function shortTitle(text) {
+    return text.length > 70 ? text.slice(0, 68).replace(/\s+\S*$/, "") + "…" : text;
+  }
+
+  function chooseModel(kind, id) {
+    if (model) model.dispatchEvent(new CustomEvent("rm:choose", { detail: { kind: kind, id: id } }));
+  }
+
+  // choose something on the map; choosing it again lets it go
+  function select(thing, user) {
+    if (!thing || thing.kind === "tile") return;
+    if (sel === thing) {
+      clearSel(user);
+      return;
+    }
+    sel = thing;
+    if (user && thing.kind === "thrust") chooseModel("thrust", thing.id);
+    if (user && thing.kind !== "thrust" && modelKind === "thrust") chooseModel("", "");
+    afterPick();
+  }
+
+  function clearSel(user) {
+    if (!sel) return false;
+    var was = sel;
+    sel = null;
+    if (user && was.kind === "thrust" && modelKind === "thrust" && modelId === was.id) chooseModel("", "");
+    afterPick();
+    return true;
+  }
+
+  function afterPick() {
+    mapButtons.forEach(function (button) {
+      if (button.rsMap.kind !== "tile") button.setAttribute("aria-pressed", sel === button.rsMap ? "true" : "false");
+    });
+    showPick();
+    wake();
+  }
+
+  function same(a, b) {
+    return a === b || (!!a && !!b && a.kind === "tile" && b.kind === "tile" && a.i === b.i);
+  }
+
+  // Switch views. The camera pulls back from the layer in view to the map, or
+  // closes in on the band in view. A fault trace keeps to the drawing.
+  function setLens(want) {
+    if (!map || want === lens || (want === "map" && hunt)) return;
+    lens = want;
+    started = true;
+    if (glide || dragging || pos !== Math.round(pos)) {
+      // a zoom on its way ends on its layer first
+      glide = null;
+      dragging = false;
+      pos = dest = clamp(Math.round(dest), 0, last);
+      arrive(false);
+    }
+    lensTile = Math.round(pos);
+    hover = null;
+    stage.classList.remove("is-point");
+    root.classList.toggle("rs-mapping", lens === "map");
+    lensButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-rs-lens") === lens ? "true" : "false");
+    });
+    resize();
+    if (still() || !started || !onScreen()) mapT = lens === "map" ? 1 : 0;
+    canvas.setAttribute("aria-label", lens === "map" ? mapSay.alt || "" : layers[Math.round(pos)].alt || "");
+    if (said) said.textContent = lens === "map" ? mapSay.kicker || "" : "Layer " + layers[Math.round(pos)].level + " of " + layers.length + ": " + layers[Math.round(pos)].name + ".";
+    report();
+    showPick();
+    wake();
+  }
+
+  // from a miniature on the map into its layer's drawing
+  function enterTile(index, keyboard) {
+    if (hunt) return;
+    index = clamp(index, 0, last);
+    if (index !== pos || index !== dest) {
+      glide = null;
+      dragging = false;
+      pos = dest = index;
+      arrive(false);
+    }
+    tellModel(index);
+    setLens("system");
+    if (keyboard) range.focus({ preventScroll: true });
+  }
+
+  function mapClick(x, y) {
+    var thing = map.at(x, y, !!sel);
+    if (!thing) {
+      clearSel(true);
+    } else if (thing.kind === "tile") {
+      enterTile(thing.i, false);
+    } else {
+      select(thing, true);
+    }
   }
 
   // ── The buttons laid over the drawing ─────────────────────────────────────
@@ -544,11 +955,11 @@
     toParts = false;
   }
 
-  // the part button nearest to one, in the direction of an arrow key
+  // the button on the stage nearest to one, in the direction of an arrow key
   function neighbor(from, key) {
     var way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
     var best = null, bestScore = Infinity;
-    buttons.forEach(function (button) {
+    (mapButtons.indexOf(from) >= 0 ? mapButtons : buttons).forEach(function (button) {
       if (button === from) return;
       var dx = button.rsX - from.rsX, dy = button.rsY - from.rsY;
       var ahead = dx * way[0] + dy * way[1];
@@ -572,7 +983,7 @@
     var layer = layers[index];
     shown = index;
     if (nameText) nameText.textContent = layer.name;
-    canvas.setAttribute("aria-label", layer.alt || layer.name);
+    canvas.setAttribute("aria-label", (lens === "map" ? mapSay.alt : layer.alt) || layer.name);
     range.setAttribute("aria-valuetext", "Layer " + layer.level + " of " + layers.length + ": " + layer.name);
     ticks.forEach(function (tick, n) {
       if (n === index) tick.setAttribute("aria-current", "true");
@@ -600,8 +1011,8 @@
     var found = !!hunt && !!hunt.found[index];
     if (kicker) {
       kicker.textContent = hunt
-        ? "Fault trace · " + (index + 1) + " of " + layers.length + " · " + count(hunt.probes, "probe")
-        : "Layer " + layer.level + " of " + layers.length;
+        ? "Fault trace · step " + (index + 1) + " of " + layers.length + " · " + (hunt.probes ? count(hunt.probes, "probe") : "no probes yet")
+        : (lens === "map" ? (mapSay.kicker || "Research map") + " · " : "") + "Layer " + layer.level + " of " + layers.length;
     }
     if (whatText) whatText.textContent = hunt ? (found ? clue.found : clue.clue) || "" : layer.what;
     if (probeRow) probeRow.hidden = !hunt;
@@ -632,8 +1043,8 @@
   }
 
   function tellModel(index) {
-    if (!model || layers[index].id === modelLayer) return;
-    model.dispatchEvent(new CustomEvent("rm:choose", { detail: { kind: "layer", id: layers[index].id } }));
+    if (!model || (modelKind === "layer" && layers[index].id === modelId)) return;
+    chooseModel("layer", layers[index].id);
   }
 
   // the end of a zoom
@@ -695,7 +1106,7 @@
   }
 
   function running() {
-    return visible && !document.hidden && (!paused || !!glide || dragging);
+    return visible && !document.hidden && (!paused || !!glide || dragging || mapT !== (lens === "map" ? 1 : 0));
   }
 
   function wake() {
@@ -707,11 +1118,19 @@
     var dt = before ? Math.min(0.05, (now - before) / 1000) : 0.016;
     before = now;
     if (glide) moveGlide(now);
+    var wantT = lens === "map" ? 1 : 0;
+    if (mapT !== wantT) mapT = still() ? wantT : clamp(mapT + (wantT ? dt : -dt) / LENS_TIME, 0, 1);
     if (!paused) {
       var view = span();
       clock += dt;
-      if (view.f < 1) levels[view.low].step(dt, env(view.low));
-      if (view.f > 0) levels[view.low + 1].step(dt, env(view.low + 1));
+      if (mapT > 0) {
+        // the map shows every layer at once
+        levels.forEach(function (level, n) { level.step(dt, env(n)); });
+        map.step(dt, !!sel);
+      } else {
+        if (view.f < 1) levels[view.low].step(dt, env(view.low));
+        if (view.f > 0) levels[view.low + 1].step(dt, env(view.low + 1));
+      }
     }
     refresh -= dt;
     var near = Math.round(pos);
@@ -756,6 +1175,10 @@
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     base = Math.min(W / 3, H / 2) * 0.96;
+    if (map) {
+      map.layout(W, H);
+      laidOut += 1;
+    }
     wake();
   }
 
@@ -781,7 +1204,21 @@
     }
   }
 
+  // the map waits while a trace is on: its button is shut, and a trace started from the map returns to the drawing
+  function lockLens(locked) {
+    lensButtons.forEach(function (button) {
+      if (button.getAttribute("data-rs-lens") !== "map") return;
+      if (locked) button.setAttribute("aria-disabled", "true");
+      else button.removeAttribute("aria-disabled");
+    });
+  }
+
   function startHunt() {
+    if (lens === "map") {
+      setLens("system");
+      mapT = 0;
+    }
+    lockLens(true);
     hunt = {
       open: 0, probes: 0, done: false, summary: false,
       found: [], readings: [], missed: [],
@@ -805,6 +1242,7 @@
     if (!hunt) return;
     levels.forEach(function (level) { level.arm(); });
     hunt = null;
+    lockLens(false);
     root.classList.remove("rs-hunting");
     huntButton.setAttribute("aria-pressed", "false");
     if (huntText) huntText.textContent = words.start || "Trace a fault";
@@ -890,7 +1328,20 @@
     if (button.hasAttribute("data-rs-step")) {
       go(dest + Number(button.getAttribute("data-rs-step")), true, true);
     } else if (button.hasAttribute("data-rs-level")) {
-      go(ticks.indexOf(button), true, true);
+      var index = ticks.indexOf(button);
+      // a second press on the layer the model shows lets it go: the model returns to its index
+      if (index === dest && modelKind === "layer" && modelId === layers[index].id) chooseModel("", "");
+      else go(index, true, true);
+    } else if (button.hasAttribute("data-rs-lens")) {
+      setLens(button.getAttribute("data-rs-lens"));
+    } else if (button.rsMap) {
+      // a key press on one of the map's buttons; the mouse and touch reach the map through the canvas
+      if (button.rsMap.kind === "tile") enterTile(button.rsMap.i, true);
+      else select(button.rsMap, true);
+    } else if (button === pickClear) {
+      clearSel(true);
+      var back = mapButtons.filter(function (item) { return item.tabIndex === 0; })[0];
+      if (back) back.focus({ preventScroll: true });
     } else if (button === door) {
       doorOver = doorFocus = false;
       go(resting() + 1, true, true);
@@ -941,11 +1392,17 @@
 
   marks.addEventListener("focusin", function (event) {
     focused = event.target.classList.contains("rs-mark") ? event.target.rsPart : null;
+    mapFocus = event.target.rsMap || null;
     doorFocus = event.target === door;
+    // the map's buttons keep one place in the tab order: the last one used
+    if (mapFocus) {
+      mapButtons.forEach(function (button) { button.tabIndex = button === event.target ? 0 : -1; });
+    }
     wake();
   });
   marks.addEventListener("focusout", function () {
     focused = null;
+    mapFocus = null;
     doorFocus = false;
     wake();
   });
@@ -965,6 +1422,14 @@
     pointer.on = true;
     pointer.mouse = event.pointerType === "mouse";
     keys = false;
+    if (mapT >= 1) {
+      // the map lights what the mouse is on
+      var under = pointer.mouse ? map.at(pointer.x, pointer.y, !!sel) : null;
+      if (!same(under, hover)) {
+        hover = under;
+        stage.classList.toggle("is-point", !!under);
+      }
+    }
     wake();
   }
   stage.addEventListener("pointermove", point);
@@ -972,21 +1437,98 @@
   ["pointerleave", "pointercancel"].forEach(function (type) {
     stage.addEventListener(type, function () {
       pointer.on = false;
+      hover = null;
+      stage.classList.remove("is-point");
       wake();
     });
   });
+
+  // A click or a tap on the drawing itself, not on a button over it: on the
+  // swarm it sends the group to that spot of the ground, and on the map it
+  // chooses what is there, or lets the choice go if nothing is.
+  stage.addEventListener("click", function (event) {
+    if (event.target !== canvas) return;
+    var box = canvas.getBoundingClientRect();
+    var x = event.clientX - box.left, y = event.clientY - box.top;
+    if (mapT > 0) {
+      if (mapT >= 1) mapClick(x, y);
+      return;
+    }
+    var rest = resting();
+    if (rest < 0 || !levels[rest].press) return;
+    if (levels[rest].press({ x: (x - W / 2) / base, y: (y - H / 2) / base })) {
+      steered = true;
+      started = true;
+      // A paused drawing (as it starts for a visitor who asked for less motion)
+      // shows the swarm already there: six seconds of flight, in one frame.
+      if (paused) {
+        for (var n = 0; n < 240; n++) levels[rest].step(1 / 40, env(rest));
+      }
+      wake();
+    }
+  });
+
   root.addEventListener("keydown", function () {
     keys = true;
   });
+
+  // Escape lets go of what is chosen: first on the map, then on the model below.
+  // It works while the focus is in the scene, or after a click on the drawing
+  // (the canvas takes no focus), until a click somewhere else on the page.
+  var engaged = false;
+  document.addEventListener("pointerdown", function (event) {
+    engaged = root.contains(event.target);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" && event.key !== "Esc") return;
+    var at = document.activeElement;
+    if (!root.contains(at) && !(engaged && (!at || at === document.body))) return;
+    if (clearSel(true)) {
+      event.preventDefault();
+    } else if (modelKind) {
+      chooseModel("", "");
+      event.preventDefault();
+    }
+  });
+
+  // the publications of a thrust, from the panel under the map: the model's own link sets the filter
+  if (pick) {
+    pick.addEventListener("click", function (event) {
+      var asked = event.target.closest ? event.target.closest("[data-rs-pubs]") : null;
+      if (!asked || !model || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var own = model.querySelector('[data-rm-pubs="' + asked.getAttribute("data-rs-pubs") + '"]');
+      if (!own) return;
+      event.preventDefault();
+      own.click();
+    });
+  }
 
   // a layer chosen on the research model brings the scene to it
   document.addEventListener("rm:view", function (event) {
     var detail = event.detail || {};
     var index = -1;
-    modelLayer = detail.kind === "layer" ? detail.id : "";
+    modelKind = detail.kind || "";
+    modelId = detail.id || "";
     layers.forEach(function (layer, n) {
-      if (layer.id === modelLayer) index = n;
+      if (modelKind === "layer" && layer.id === modelId) index = n;
     });
+    // the layer the model shows is chosen on the slider too; a second press there lets it go
+    ticks.forEach(function (tick) {
+      var on = modelKind === "layer" && tick.getAttribute("data-rs-level") === modelId;
+      tick.classList.toggle("is-chosen", on);
+      tick.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    // a thrust chosen there is the thrust chosen on the map
+    if (map) {
+      var thrust = modelKind === "thrust" ? map.thrust(modelId) : null;
+      if (thrust && sel !== thrust) {
+        sel = thrust;
+        afterPick();
+      } else if (!thrust && sel && sel.kind === "thrust") {
+        sel = null;
+        afterPick();
+      }
+    }
     // a thrust chosen there marks the layers it works at along the slider
     var works = {};
     if (detail.kind === "thrust" && model) {
@@ -1014,6 +1556,7 @@
 
   readColors();
   warm(6);
+  ticks.forEach(function (tick) { tick.setAttribute("aria-pressed", "false"); });
   if (still()) {
     // a visitor who asked for less motion starts with the drawing at rest, and may set it going
     paused = true;
