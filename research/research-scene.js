@@ -915,8 +915,10 @@
         button.style.height = tall + "px";
         button.style.transform = "translate(" + (x - wide / 2).toFixed(1) + "px," + (y - tall / 2).toFixed(1) + "px)";
         if (relabel) {
-          var label = part.name + ": " + part.reading + (hunt.checked[want][part.id] ? ". Checked: not the fault." : ".");
+          var checked = !!hunt.checked[want][part.id];
+          var label = part.name + ": " + part.reading + (checked ? ". Checked: not the fault." : ".");
           if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+          if (button.getAttribute("aria-pressed") !== String(checked)) button.setAttribute("aria-pressed", String(checked));
         }
       });
     }
@@ -1221,7 +1223,7 @@
     lockLens(true);
     hunt = {
       open: 0, probes: 0, done: false, summary: false,
-      found: [], readings: [], missed: [],
+      found: [], readings: [], missed: [], last: [],
       checked: layers.map(function () { return {}; })
     };
     levels.forEach(function (level) {
@@ -1253,7 +1255,11 @@
 
   function probe(id) {
     var index = resting();
-    if (!hunt || index < 0 || hunt.found[index] || hunt.checked[index][id]) return;
+    if (!hunt || index < 0 || hunt.found[index]) return;
+    if (hunt.checked[index][id]) {
+      unprobe(index, id);
+      return;
+    }
     var part = partOf(index, id);
     if (!part) return;
     var reading = part.name + ": " + part.reading + ".";
@@ -1278,11 +1284,34 @@
       }
     } else {
       hunt.checked[index][id] = true;
+      hunt.last[index] = id;
       hunt.missed[index] = reading + " " + (words.miss || "");
       report();
       refresh = 0;
     }
     wake();
+  }
+
+  // A second press on a part already probed takes the probe back: its mark
+  // clears, it no longer counts, and if its reading shows, the hint returns.
+  function unprobe(index, id) {
+    delete hunt.checked[index][id];
+    hunt.probes = Math.max(0, hunt.probes - 1);
+    if (hunt.last[index] === id) {
+      hunt.last[index] = null;
+      hunt.missed[index] = null;
+    }
+    report();
+    refresh = 0;
+    wake();
+  }
+
+  // Escape takes back the probe whose reading shows, as a second press on its part does
+  function releaseProbe() {
+    var index = resting();
+    if (!hunt || index < 0 || hunt.found[index] || hunt.last[index] == null) return false;
+    unprobe(index, hunt.last[index]);
+    return true;
   }
 
   // ── Listening ─────────────────────────────────────────────────────────────
@@ -1472,7 +1501,8 @@
     keys = true;
   });
 
-  // Escape lets go of what is chosen: first on the map, then on the model below.
+  // Escape lets go of what is chosen: first a probe during a trace, then a
+  // choice on the map, then the model below.
   // It works while the focus is in the scene, or after a click on the drawing
   // (the canvas takes no focus), until a click somewhere else on the page.
   var engaged = false;
@@ -1483,7 +1513,7 @@
     if (event.key !== "Escape" && event.key !== "Esc") return;
     var at = document.activeElement;
     if (!root.contains(at) && !(engaged && (!at || at === document.body))) return;
-    if (clearSel(true)) {
+    if (releaseProbe() || clearSel(true)) {
       event.preventDefault();
     } else if (modelKind) {
       chooseModel("", "");
