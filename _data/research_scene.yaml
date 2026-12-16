@@ -1,0 +1,79 @@
+# The scene on /research/: a wireframe drawing of one system, a swarm of
+# vehicles, that a slider zooms through layer by layer, from the formation down
+# to the transistors of one gate. _includes/research-scene.html lays it out,
+# research/research-scene-levels.js draws each layer, and
+# research/research-scene.js runs the stage, the slider, and the fault trace.
+#
+# The layers themselves (names, what each is made of, how it fails) come from
+# _data/research_model.yaml. This file holds only the words the scene adds:
+#   intro          the line above the scene
+#   levels.<id>    one entry per layer id in research_model.yaml
+#     alt          what the drawing shows, for a visitor who cannot see it
+#     hunt         the fault trace at this layer:
+#       clue       what to look for, and what to select
+#       found      what the faulty part is doing, and where the trace goes next
+#       chain      one line for the summary, read from silicon up to the swarm
+#   hunt           the words around the fault trace as a whole
+#
+# The fault trace is a scenario written for this page. Its six steps follow the
+# "fails" line of each layer in research_model.yaml; keep the two in step. The
+# clue and the found line each hold to about 170 characters, the room the
+# scene gives them above the stage.
+
+intro: >-
+  The scene starts above a swarm in flight. Drag the slider to descend from the
+  formation to a single transistor, one layer at a time; the stack below
+  follows each step.
+
+levels:
+  swarms:
+    alt: Wireframe drawing of 11 quadcopters flying in formation over a grid, joined by radio links.
+    hunt:
+      clue: A fault has reached the swarm, and one vehicle no longer holds its place in the formation. Point at the ground to steer the group, then select the vehicle that fails to follow.
+      found: This vehicle has left its slot and acts on commands the group never sent. The cause sits one layer down, in its radio links.
+      chain: A vehicle follows forged commands out of the formation.
+
+  networks:
+    alt: Wireframe drawing of a mesh network in which vehicles, a ground station, a router, and small sensors exchange packets.
+    hunt:
+      clue: One device in this mesh sends every packet twice. Watch the links, then select that device.
+      found: This device injects a copy of each packet, and every copy carries a valid authentication code. The cause sits one layer down, in the cipher that guards the group key.
+      chain: A device that holds the group key injects packets the group accepts.
+
+  algorithms:
+    alt: Wireframe drawing of a two-round block cipher with its key schedule, above a small neural network.
+    hunt:
+      clue: The activity of one cipher operation follows the key, bit for bit. Compare the strip above each operation with the strip under the key, then select the match.
+      found: The mathematics of the cipher still holds, yet the activity of this operation matches the key in every sample. The cause sits one layer down, in the processor that runs it.
+      chain: The activity of one cipher operation gives up the key.
+
+  architecture:
+    alt: Wireframe drawing of a system-on-chip in which a five-stage processor, a cache, memory, a cipher core, a radio, sensors, and power management share one bus.
+    hunt:
+      clue: One block holds its operand in the clear, and every other block shows a masked value. Select the block that leaks.
+      found: This block holds its operand unmasked, and each operation hands an observer another trace of that value. The cause sits one layer down, in the logic.
+      chain: The key sits unmasked in the block that uses it.
+
+  logic:
+    alt: Wireframe drawing of a gate-level netlist with two flip-flops and the four states they can hold.
+    hunt:
+      clue: One gate carries no name, because the approved netlist does not list it. Select that gate.
+      found: This gate taps two wires and drives a line that leaves the design, and no review of the approved netlist would have found it. One layer remains, the transistors themselves.
+      chain: An unlisted gate carries the value out of the design.
+
+  silicon:
+    alt: Wireframe drawing of a two-input NAND gate as four transistors, beside traces of its inputs, its output, and its supply current.
+    hunt:
+      clue: One transistor is wider than its design calls for. Select it.
+      found: This transistor is wider than designed, and the supply current rises each time it conducts. Power draw follows the data, and the fault began here.
+      chain: An oversized transistor ties the supply current to the data.
+
+hunt:
+  start: Trace a fault
+  leave: Leave the trace
+  again: Trace another fault
+  hint: Select a part of the drawing to probe it.
+  keys: The arrow keys move from part to part.
+  miss: That part is not the fault.
+  done: The fault began in one transistor, and every layer above it inherited the weakness.
+  note: This scenario is an illustration written for this page. It describes no specific incident and no published result.
