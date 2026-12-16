@@ -660,7 +660,7 @@
     if (index === pos) {
       glide = null;
       arrive(announce);
-    } else if (still() || !started || !visible || document.hidden) {
+    } else if (still() || !started || !onScreen()) {
       // no one sees a glide off screen: the scene waits on the new layer instead
       pos = index;
       glide = null;
@@ -687,6 +687,12 @@
   }
 
   // ── The loop ──────────────────────────────────────────────────────────────
+
+  // whether the stage shows on screen right now (the observer below reports a frame late)
+  function onScreen() {
+    var box = stage.getBoundingClientRect();
+    return !document.hidden && box.bottom > 0 && box.top < (window.innerHeight || document.documentElement.clientHeight);
+  }
 
   function running() {
     return visible && !document.hidden && (!paused || !!glide || dragging);
