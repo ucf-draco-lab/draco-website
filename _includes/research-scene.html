@@ -6,10 +6,16 @@
   layer chosen on the stack, and the other way round.
 
   The layers come from _data/research_model.yaml and the words the scene adds
-  from _data/research_scene.yaml. research/research-scene-levels.js draws each
-  layer, and research/research-scene.js runs the stage, the slider, and the
-  fault trace (an optional game: find the faulty part at each layer). During a
-  trace the words above the stage give the clue for the layer in view.
+  from _data/research_scene.yaml. research/research-scene-levels.js and
+  research/research-scene-routes.js draw each layer, and
+  research/research-scene.js runs the stage, the slider, and the fault trace
+  (an optional game: find the faulty part at each layer). During a trace the
+  words above the stage give the clue for the layer in view.
+
+  Four routes lead down the stack, one for each part of a vehicle: its radio,
+  its vision, its schedule, and its flight control. The switch above the stage
+  picks one, and each route shows its own drawings where it needs them and
+  tells its own fault story.
 
   A second view, the research map (research/research-scene-map.js), lays the
   same layers out as bands crossed by the lab's thrusts, with every project,
@@ -26,6 +32,7 @@
 {% assign top_layer = layers_down | first %}
 {% assign bottom_layer = layers_down | last %}
 {% assign rs_none = "" | split: "," %}
+{% assign first_route = scene.routes | first %}
 
 <div class="rs" id="research-scene" data-rs hidden>
   <p class="rs-intro">{{ scene.intro }}</p>
@@ -39,16 +46,6 @@
       </p>
     </div>
     <div class="rs-tools">
-      <div class="rs-lens" role="group" aria-label="{{ scene.map.views }}">
-        <button type="button" class="rs-tool rs-lens-button" data-rs-lens="system" aria-pressed="true">
-          {%- include icon.html icon="fa-solid fa-layer-group" -%}
-          <span>{{ scene.map.system }}</span>
-        </button>
-        <button type="button" class="rs-tool rs-lens-button" data-rs-lens="map" aria-pressed="false">
-          {%- include icon.html icon="fa-solid fa-diagram-project" -%}
-          <span>{{ scene.map.label }}</span>
-        </button>
-      </div>
       <button type="button" class="rs-tool" data-rs-pause aria-pressed="false">
         {%- include icon.html icon="fa-solid fa-pause" -%}
         <span data-rs-pause-text>Pause</span>
@@ -60,8 +57,34 @@
     </div>
   </div>
 
+  {% comment %} The two switches: the view (the drawing or the research map), and the route it follows down the stack {% endcomment %}
+  <div class="rs-views" data-rs-views>
+    <div class="rs-lens" role="group" aria-label="{{ scene.map.views }}">
+      <button type="button" class="rs-tool rs-lens-button" data-rs-lens="system" aria-pressed="true">
+        {%- include icon.html icon="fa-solid fa-layer-group" -%}
+        <span>{{ scene.map.system }}</span>
+      </button>
+      <button type="button" class="rs-tool rs-lens-button" data-rs-lens="map" aria-pressed="false">
+        {%- include icon.html icon="fa-solid fa-diagram-project" -%}
+        <span>{{ scene.map.label }}</span>
+      </button>
+    </div>
+    <div class="rs-route" role="group" aria-label="{{ scene.follow }}">
+      <span class="rs-route-label" aria-hidden="true">{{ scene.follow }}</span>
+      <span class="rs-route-buttons">
+        {%- for route in scene.routes %}
+        <button type="button" class="rs-tool rs-route-button" data-rs-route="{{ route.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+          {%- include icon.html icon=route.icon -%}
+          <span>{{ route.name }}</span>
+        </button>
+        {%- endfor %}
+      </span>
+    </div>
+    <p class="rs-route-line" data-rs-route-line>{{ first_route.line }}</p>
+  </div>
+
   <div class="rs-stage" data-rs-stage>
-    <canvas class="rs-canvas" data-rs-canvas role="img" aria-label="{{ scene.levels[top_layer.id].alt | escape }}"></canvas>
+    <canvas class="rs-canvas" data-rs-canvas role="img" aria-label="{{ first_route.levels[top_layer.id].alt | escape }}"></canvas>
     {% comment %} buttons laid over the drawing: the way into the next layer, and the parts to probe during a fault trace {% endcomment %}
     <div class="rs-marks" data-rs-marks></div>
   </div>
@@ -129,9 +152,9 @@
   {% comment %} The end of a fault trace: the chain of causes, from the transistor up to the swarm {% endcomment %}
   <div class="rs-brief" data-rs-brief hidden>
     <p class="rs-kicker" data-rs-brief-kicker></p>
-    <p class="rs-brief-done">{{ scene.hunt.done }}</p>
+    <p class="rs-brief-done" data-rs-brief-done>{{ first_route.done }}</p>
     <ol class="rs-chain" data-rs-chain></ol>
-    <p class="rs-brief-note">{{ scene.hunt.note }}</p>
+    <p class="rs-brief-note" data-rs-brief-note>{{ first_route.note }}</p>
     <p class="rs-brief-actions">
       <button type="button" class="rs-go" data-rs-again>
         {%- include icon.html icon="fa-solid fa-rotate-right" -%}
@@ -159,21 +182,35 @@
     {
       "layers": [
         {% for layer in layers_down %}
-          {% assign words = scene.levels[layer.id] %}
           {
             "id": {{ layer.id | jsonify }},
             "level": {{ n_layers | minus: forloop.index0 }},
             "name": {{ layer.name | jsonify }},
-            "what": {{ layer.what | jsonify }},
-            "alt": {{ words.alt | jsonify }},
-            "hunt": {{ words.hunt | jsonify }}
+            "what": {{ layer.what | jsonify }}
           }{% unless forloop.last %},{% endunless %}
         {% endfor %}
+      ],
+      {% comment %} each route's words for each layer, its summary, and the work along it {% endcomment %}
+      "routes": [
+        {%- for route in scene.routes %}
+        {
+          "id": {{ route.id | jsonify }},
+          "name": {{ route.name | jsonify }},
+          "line": {{ route.line | jsonify }},
+          "levels": {{ route.levels | jsonify }},
+          "done": {{ route.done | jsonify }},
+          "note": {{ route.note | jsonify }},
+          "work": {{ route.work | default: rs_none | jsonify }}
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
       ],
       "hunt": {{ scene.hunt | jsonify }},
       "words": {
         "steer": {{ scene.steer | jsonify }},
         "steerTouch": {{ scene.steer_touch | jsonify }},
+        "follow": {{ scene.follow | jsonify }},
+        "following": {{ scene.following | jsonify }},
+        "routeKey": {{ scene.route_key | jsonify }},
         "map": {{ scene.map | jsonify }}
       },
       {% comment %}
@@ -222,5 +259,6 @@
 </div>
 
 <script src="{{ "/research/research-scene-levels.js" | relative_url }}" defer></script>
+<script src="{{ "/research/research-scene-routes.js" | relative_url }}" defer></script>
 <script src="{{ "/research/research-scene-map.js" | relative_url }}" defer></script>
 <script src="{{ "/research/research-scene.js" | relative_url }}" defer></script>

@@ -135,6 +135,12 @@
     {% endfor %}
   </div>
 
+  {% comment %} The route the scene above follows down the stack: research-model.js puts a dot on each cell where its work sits {% endcomment %}
+  <p class="rm-route-key" data-rm-route-key hidden>
+    <span class="rm-route-dot" aria-hidden="true"></span>
+    <span data-rm-route-text></span>
+  </p>
+
   {% comment %} What the stack is showing, and the way down to the details {% endcomment %}
   <div class="rm-caption">
     <p class="rm-caption-text" data-rm-caption role="status">{{ rm_prompt }}</p>

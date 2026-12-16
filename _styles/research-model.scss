@@ -368,6 +368,45 @@ $rm-narrow: 620px; // phone: compact rows
   }
 }
 
+// the route the scene above follows: a dot on each cell where its work sits
+.rm-slot.is-route::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--background);
+}
+
+.rm .rm-route-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.rm-route-key[hidden] {
+  display: none;
+}
+
+.rm-route-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
 // what the stack is showing, and the way down to the details
 .rm-caption {
   margin: 16px 0 0;
