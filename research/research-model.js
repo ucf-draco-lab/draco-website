@@ -6,6 +6,10 @@
  * or thrust link inside the panel. The choice is kept in ?layer= or ?thrust=
  * so a view can be linked. Without this script the page shows every view, one
  * after another, and the same links jump between them.
+ *
+ * Two events tie the model to the rest of the page. "rm:view" leaves the model
+ * each time a view is drawn (detail: kind, id), and "rm:choose", sent to the
+ * model, asks it for a view (same detail; an empty kind is the thrust index).
  */
 (function () {
   "use strict";
@@ -114,6 +118,9 @@
     if (jumpText) {
       jumpText.textContent = (state.kind && jump.getAttribute("data-rm-jump-" + state.kind)) || jumpHome;
     }
+
+    // the scene above the stack (research-scene.js) follows the view on show
+    root.dispatchEvent(new CustomEvent("rm:view", { bubbles: true, detail: { kind: state.kind, id: state.id } }));
   }
 
   // ── Keeping the view in the address ───────────────────────────────────────
@@ -284,6 +291,19 @@
   });
   ["mouseout", "focusout"].forEach(function (type) {
     panel.addEventListener(type, function (event) { peek(event, false); });
+  });
+
+  // Another part of the page asks for a view: the scene above the stack does,
+  // as its slider moves. Nothing toggles, and the page and the focus stay put.
+  root.addEventListener("rm:choose", function (event) {
+    var asked = event.detail || {};
+    var list = asked.kind === "layer" ? layerIds : asked.kind === "thrust" ? thrustIds : null;
+    if (asked.kind && (!list || list.indexOf(asked.id) < 0)) return;
+    var next = asked.kind ? { kind: asked.kind, id: asked.id } : { kind: "", id: "" };
+    if (next.kind === state.kind && next.id === state.id) return;
+    state = next;
+    render();
+    writeAddress();
   });
 
   window.addEventListener("hashchange", function () {

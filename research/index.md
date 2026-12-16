@@ -29,6 +29,8 @@ With over a dozen active researchers and nationally recognized cybersecurity edu
 
 ## From Silicon to Swarms
 
+{% include research-scene.html %}
+
 The stack below has {{ layers_word }} layers, each built on the one beneath it. {{ thrusts_word | capitalize }} research thrusts cross them, and each bar marks the layers where a thrust has projects or papers.
 
 {% include research-model.html %}
