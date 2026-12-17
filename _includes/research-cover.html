@@ -1,0 +1,22 @@
+{% comment %}
+  The research page opens on a choice: the scene full screen, or the page
+  itself (research/research-immersive.js makes it). That script runs once the
+  page has loaded, so until it does, a plain cover in the page's background
+  color keeps the page from showing for a moment and then vanishing behind
+  the choice. The cover goes up only when the choice or the full-screen view
+  will show: not for an address that asks for the page (?view=page) or names
+  a place on it (#...), and not when this visit has already chosen the page.
+  If the script never runs, the cover lifts by itself (_styles/research-immersive.scss).
+{% endcomment %}
+<script>
+  (function () {
+    try {
+      var view = new URLSearchParams(window.location.search).get("view");
+      var kept = window.sessionStorage.getItem("draco-research-view");
+      if (view === "page" || (view !== "stack" && (window.location.hash || kept === "page"))) return;
+      document.documentElement.classList.add("rs-cover");
+    } catch (error) {
+      // a browser that keeps nothing for the visit shows the page as it is
+    }
+  })();
+</script>

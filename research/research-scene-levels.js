@@ -31,12 +31,16 @@
  *                   than one route keeps one simulation and changes what it
  *                   shows and what goes wrong in it
  *   doors()         ways across to another route from this layer: route, x, y,
- *                   w, h, and a tag and lead for the label, as in parts()
+ *                   w, h, and a tag and lead for the label, as in parts(). A
+ *                   door marked drawn is one the drawing draws itself (the
+ *                   stage only lays a button over it), and a door may lead
+ *                   along the route in view, which takes the visitor down
  * portal(env) may also carry w and h, the size of the frame drawn around the
  * way down when no part holds it, and tag and lead for its label.
  * env carries whether a fault trace is on (hunt), whether it has found its
- * part at this layer (found), and from, the id of the part of the layer above
- * that this layer sits in.
+ * part at this layer (found), from, the id of the part of the layer above
+ * that this layer sits in, and hot, the route of the door under the pointer
+ * or with the focus.
  */
 (function () {
   "use strict";
@@ -141,6 +145,184 @@
     });
     var packets = [];
     var nextPacket = 0;
+
+    // The detail: V-01 again, seen from above in a frame of its own at the top
+    // right of the drawing, with a row for each route down the stack. Each row
+    // names one part of the vehicle: its camera (vision), the flight controller
+    // that drives its rotors (flight), the flight computer that sets when it
+    // talks (schedule), and its radio's antenna (radio). A row is the way to
+    // follow that part down the stack, and the row of the route in view is lit.
+    // Where a column of rows would reach down into the formation (a phone, a
+    // tablet, a small laptop), the rows stand side by side in a strip instead,
+    // without the vehicle.
+    // "at" is where the part sits along the vehicle, from its nose (-1) to its tail (1).
+    var ROWS = [
+      { route: "vision", name: "VISION", at: -0.95 },
+      { route: "flight", name: "FLIGHT CONTROL", short: "FLIGHT", at: -0.3 },
+      { route: "schedule", name: "SCHEDULE", at: 0.3 },
+      { route: "radio", name: "RADIO", at: 0.95 }
+    ];
+    var detail = null; // the detail as last drawn at rest: its frame and rows, in units
+
+    // The detail's frame, rows, and vehicle at k pixels to a unit. Its sizes
+    // are set in pixels, so a row stays one tap tall on a small screen. Its
+    // foot stays above the highest the lead vehicle's name climbs, about half
+    // a unit above the middle of the drawing.
+    function detailAt(k) {
+      var small = k < 190;
+      var size = small ? 8 : 9;
+      var chars = 0;
+      ROWS.forEach(function (row) { chars = Math.max(chars, (small && row.short ? row.short : row.name).length); });
+      var rowH = Math.max(0.07, 24 / k), head = (small ? 18 : 24) / k, foot = 8 / k;
+      var w = 0.96, h = head + rowH * ROWS.length + foot;
+      var x1 = 1.46, y0 = -0.96, x0 = x1 - w;
+      if (y0 + h > -0.52) return stripAt(k, small);
+      var tagW = (chars * size * 0.6 + 18) / k; // monospaced: each character is 0.6 of the type size
+      var room = w - tagW - 0.03;
+      var s = Math.max(0.06, Math.min(room / 2.9, (rowH * ROWS.length) / 2.7, 0.16));
+      return {
+        small: small, size: size, x0: x0, y0: y0, x1: x1, y1: y0 + h, w: w, h: h, rowH: rowH, head: head,
+        tagW: tagW, s: s, vx: x0 + tagW + 0.03 + room / 2, vy: y0 + head + (rowH * ROWS.length) / 2
+      };
+    }
+
+    // The rows side by side: a tab for each part, each one tap tall and as
+    // wide as its name, the whole strip set against the right of the drawing.
+    function stripAt(k, small) {
+      var size = small ? 8 : 9, tabH = 26 / k, head = 16 / k, foot = 5 / k;
+      var widths = function (short) {
+        return ROWS.map(function (row) {
+          // room for the name, and for the check that follows it once the route is traced
+          return ((short && row.short ? row.short : row.name).length * size * 0.6 + 34) / k;
+        });
+      };
+      var tabs = widths(false), sum = function (list) { return list.reduce(function (a, b) { return a + b; }, 0); };
+      var short = sum(tabs) > 2.8;
+      if (short) tabs = widths(true);
+      var w = sum(tabs), x1 = 1.46, y0 = -0.96, x0 = x1 - w, edges = [x0];
+      tabs.forEach(function (tab) { edges.push(edges[edges.length - 1] + tab); });
+      return {
+        strip: true, small: small, short: short, size: size, x0: x0, y0: y0, x1: x1, y1: y0 + head + tabH + foot,
+        w: w, h: head + tabH + foot, head: head, rowH: tabH, edges: edges
+      };
+    }
+
+    function rowY(box, i) {
+      return box.strip ? box.y0 + box.head + box.rowH / 2 : box.y0 + box.head + box.rowH * (i + 0.5);
+    }
+
+    // the middle of a row across: the detail's middle in a column, or the tab's in a strip
+    function rowX(box, i) {
+      return box.strip ? (box.edges[i] + box.edges[i + 1]) / 2 : box.x0 + box.w / 2;
+    }
+
+    // V-01 from above, its nose up: four rotors, the body, and the four parts of the rows
+    function plan(g, box, lit) {
+      var s = box.s, vx = box.vx, vy = box.vy, m, a;
+      var on = function (route) { return lit === route ? "accent" : "primary"; };
+      // rotors, each with one blade turning, and the arms out to them
+      g.begin();
+      for (m = 0; m < 4; m++) {
+        var rx = vx + (m % 2 ? 0.8 : -0.8) * s, ry = vy + (m < 2 ? -0.7 : 0.7) * s;
+        g.circle(rx, ry, 0.42 * s);
+        a = clock * 9 * (m % 3 ? 1 : -1) + m;
+        g.M(rx + Math.cos(a) * 0.36 * s, ry + Math.sin(a) * 0.36 * s).L(rx - Math.cos(a) * 0.36 * s, ry - Math.sin(a) * 0.36 * s);
+        g.M(vx + (m % 2 ? 0.2 : -0.2) * s, vy + (m < 2 ? -0.45 : 0.45) * s).L(rx, ry);
+      }
+      g.stroke(on("flight"), lit === "flight" ? 1 : 0.75, 1);
+      g.begin().round(vx - 0.22 * s, vy - 0.8 * s, 0.44 * s, 1.6 * s, 0.12 * s).stroke("primary", 0.9, 1.2);
+      // the camera at the nose, and the view it takes ahead
+      g.begin().circle(vx, vy - 0.95 * s, 0.1 * s)
+        .M(vx - 0.06 * s, vy - 1.03 * s).L(vx - 0.34 * s, vy - 1.38 * s)
+        .M(vx + 0.06 * s, vy - 1.03 * s).L(vx + 0.34 * s, vy - 1.38 * s)
+        .stroke(on("vision"), lit === "vision" ? 1 : 0.8, 1.1);
+      // the flight controller: a gyroscope's ring and cross
+      g.begin().circle(vx, vy - 0.3 * s, 0.13 * s)
+        .M(vx - 0.13 * s, vy - 0.3 * s).L(vx + 0.13 * s, vy - 0.3 * s)
+        .M(vx, vy - 0.43 * s).L(vx, vy - 0.17 * s)
+        .stroke(on("flight"), lit === "flight" ? 1 : 0.8, 1.1);
+      // the flight computer: a chip with its pins
+      g.begin().rect(vx - 0.13 * s, vy + 0.17 * s, 0.26 * s, 0.26 * s);
+      for (m = 0; m < 3; m++) {
+        var py = vy + (0.22 + m * 0.08) * s;
+        g.M(vx - 0.13 * s, py).L(vx - 0.2 * s, py).M(vx + 0.13 * s, py).L(vx + 0.2 * s, py);
+      }
+      g.stroke(on("schedule"), lit === "schedule" ? 1 : 0.8, 1.1);
+      // the radio's antenna at the tail, and the waves it sends
+      g.begin().M(vx, vy + 0.8 * s).L(vx, vy + 0.95 * s)
+        .arc(vx, vy + 0.95 * s, 0.16 * s, Math.PI / 2 - 0.7, Math.PI / 2 + 0.7)
+        .M(vx + Math.cos(Math.PI / 2 - 0.7) * 0.28 * s, vy + 0.95 * s + Math.sin(Math.PI / 2 - 0.7) * 0.28 * s)
+        .arc(vx, vy + 0.95 * s, 0.28 * s, Math.PI / 2 - 0.7, Math.PI / 2 + 0.7)
+        .stroke(on("radio"), lit === "radio" ? 1 : 0.8, 1.1);
+      g.dot(vx, vy + 0.95 * s, 1.6, on("radio"), 1);
+    }
+
+    // The detail and its rows, laid out at k pixels to a unit, the drawing's
+    // scale at rest, so a zoom carries the detail off with the rest of the
+    // drawing. hot names the row under the pointer, or with the focus, and
+    // a check follows the name of each route traced to the bottom (done).
+    function drawDetail(g, hot, k, done) {
+      var box = detail = detailAt(k);
+      var x0 = box.x0, y0 = box.y0, w = box.w, h = box.h, tick = 10 / k;
+      // a line from the detail back to the vehicle it shows
+      var lead = drones[0];
+      if (box.strip) {
+        // straight down from the strip, from above the vehicle where the strip reaches that far
+        var foot = Math.max(x0 + 8 / k, Math.min(box.x1 - 8 / k, lead.px));
+        if (lead.py > box.y1 + 0.04) g.begin().M(foot, box.y1).L(lead.px, lead.py - 0.06).stroke("gray", 0.5, 1, [3, 4]);
+      } else if (lead.px < x0 - 0.04 || lead.py > box.y1 + 0.04) {
+        g.begin().M(x0 - 2 / k, y0 + box.head + box.rowH * 0.5).L(lead.px + 0.05, lead.py - 0.02).stroke("gray", 0.5, 1, [3, 4]);
+      }
+      g.begin().rect(x0, y0, w, h).fill("bg", 0.88);
+      g.begin()
+        .M(x0, y0 + tick).L(x0, y0).L(x0 + tick, y0)
+        .M(x0 + w - tick, y0).L(x0 + w, y0).L(x0 + w, y0 + tick)
+        .M(x0 + w, y0 + h - tick).L(x0 + w, y0 + h).L(x0 + w - tick, y0 + h)
+        .M(x0 + tick, y0 + h).L(x0, y0 + h).L(x0, y0 + h - tick)
+        .stroke("soft", 0.8, 1.2);
+      g.text(box.small ? "V-01 · FOLLOW A PART" : "V-01 · SELECT A PART TO FOLLOW IT DOWN", x0 + 8 / k, y0 + box.head * 0.55, {
+        size: box.small ? 7.5 : 8.5, color: "soft", align: "left"
+      });
+      if (box.strip) {
+        drawTabs(g, box, hot, k, done);
+        return;
+      }
+      ROWS.forEach(function (row, i) {
+        var y = rowY(box, i), lit = row.route === mode, pointed = row.route === hot;
+        if (pointed) g.begin().rect(x0 + 1 / k, y - box.rowH / 2, w - 2 / k, box.rowH).fill("accent", 0.1);
+        if (lit) g.begin().M(x0 + 2 / k, y - box.rowH * 0.34).L(x0 + 2 / k, y + box.rowH * 0.34).stroke("accent", 1, 2.2);
+        var name = box.small && row.short ? row.short : row.name;
+        g.text(name, x0 + 10 / k, y, { size: box.size, color: lit || pointed ? "accent" : "soft", align: "left" });
+        var from = x0 + (10 + name.length * box.size * 0.6 + 6) / k;
+        if (done[row.route]) {
+          g.begin().M(from, y).L(from + 3 / k, y + 3 / k).L(from + 8 / k, y - 4 / k).stroke(lit || pointed ? "accent" : "soft", 1, 1.4);
+          from += 12 / k;
+        }
+        // the leader from the name to its part
+        var px = box.vx, py = box.vy + row.at * box.s;
+        g.begin().M(from, y).L(px - 0.3 * box.s, y).L(px - 0.05 * box.s, py)
+          .stroke(lit || pointed ? "accent" : "gray", lit || pointed ? 0.95 : 0.55, 1, lit || pointed ? null : [2, 3]);
+      });
+      plan(g, box, hot || mode);
+    }
+
+    // the strip's tabs: the route in view underlined, the one under the pointer filled
+    function drawTabs(g, box, hot, k, done) {
+      var top = box.y0 + box.head, bottom = top + box.rowH;
+      ROWS.forEach(function (row, i) {
+        var left = box.edges[i], right = box.edges[i + 1], lit = row.route === mode, pointed = row.route === hot;
+        if (pointed) g.begin().rect(left + 1 / k, top, right - left - 2 / k, box.rowH).fill("accent", 0.12);
+        if (i) g.begin().M(left, top + 5 / k).L(left, bottom - 5 / k).stroke("line", 1, 1);
+        if (lit) g.begin().M(left + 6 / k, bottom - 1.5 / k).L(right - 6 / k, bottom - 1.5 / k).stroke("accent", 1, 2.2);
+        var name = box.short && row.short ? row.short : row.name;
+        var x = left + 10 / k, y = top + box.rowH / 2;
+        g.text(name, x, y, { size: box.size, color: lit || pointed ? "accent" : "soft", align: "left" });
+        if (done[row.route]) {
+          var from = x + (name.length * box.size * 0.6 + 6) / k;
+          g.begin().M(from, y).L(from + 3 / k, y + 3 / k).L(from + 8 / k, y - 4 / k).stroke(lit || pointed ? "accent" : "soft", 1, 1.4);
+        }
+      });
+    }
 
     function project(X, Y, Z) {
       var y = Y - EYE;
@@ -455,6 +637,10 @@
         g.text("V-" + two(d.i + 1), qx, qy, { size: 9, color: "gray", alpha: shade, min: 100, base: "bottom" });
         if (mode === "flight" && g.k * g.z > 100) battery(g, qx, qy, d, shade);
       });
+
+      // the four ways down, outside a fault trace (a trace keeps to its route);
+      // a miniature on the research map has no room for them
+      if (env && !env.hunt && g.k > 80) drawDetail(g, env.hot || "", g.k / g.z, env.traced || {});
     }
 
     // the charge left in a vehicle's battery: a small cell beside its name
@@ -485,6 +671,8 @@
     return {
       step: step,
       draw: draw,
+      // the routes in the order the detail shows them, from the camera to the radio
+      order: ROWS.map(function (row) { return row.route; }),
       portal: function (env) {
         var d = drones[env && env.found && faulty >= 0 ? faulty : 0];
         return { x: d.px, y: d.py, s: 0.05, id: d.i };
@@ -492,7 +680,8 @@
       parts: function () {
         return drones.map(function (d) {
           return {
-            id: d.i, x: d.px, y: d.py, w: SPAN * 1.2 * d.ps, h: SPAN * 0.8 * d.ps, tag: "ne",
+            // labels leave to the upper left, clear of the detail at the top right
+            id: d.i, x: d.px, y: d.py, w: SPAN * 1.2 * d.ps, h: SPAN * 0.8 * d.ps, tag: "nw",
             name: "V-" + two(d.i + 1),
             reading: reading(d)
           };
@@ -511,7 +700,19 @@
         drones.forEach(function (d) { d.sent = d.heard = d.cut = 0; });
         packets = [];
       },
-      press: press
+      // the rows of the detail, the route in view among them: the way to follow each part of V-01 down
+      doors: function () {
+        if (!detail) return [];
+        return ROWS.map(function (row, i) {
+          var w = detail.strip ? detail.edges[i + 1] - detail.edges[i] : detail.w;
+          return { route: row.route, x: rowX(detail, i), y: rowY(detail, i), w: w, h: detail.rowH, drawn: true };
+        });
+      },
+      press: function (point) {
+        // a click inside the detail is not a spot on the ground
+        if (detail && point.x > detail.x0 && point.y < detail.y1) return false;
+        return press(point);
+      }
     };
   }
 

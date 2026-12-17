@@ -3,6 +3,8 @@ title: Research
 nav:
   order: 1
   tooltip: Research thrusts, projects, and published works
+# the page opens on a choice between the scene full screen and the page itself
+gate: true
 ---
 
 {% assign model = site.data.research_model %}
