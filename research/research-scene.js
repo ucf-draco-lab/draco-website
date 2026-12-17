@@ -1166,32 +1166,64 @@
     report();
   }
 
-  // The layers' descriptions run to different lengths. Outside a fault trace
-  // the description keeps the height of the longest one at its width, so the
-  // stage and the buttons stay put as the layer in view changes; a trace's
-  // clues keep the heights the style sheet gives them.
-  var heldWidth = -1;
+  // The layers' descriptions run to different lengths, and so do a fault
+  // trace's clues and findings. The words above the stage keep the height of
+  // the longest of their kind at their width: outside a trace, the six
+  // descriptions; during one, every clue and finding on the route in view, and
+  // the trace's own line above them at its longest (it counts probes in words
+  // up to nine). The stage and the buttons then stay put as the layer in view,
+  // or the step of the trace, changes. Full screen, the stage has a row of its
+  // own, so a trace's words there take only the room they need, and the
+  // reading under them stays near.
+  var heldKey = "";
   var heldHeight = "";
+  var heldKick = "";
   function hold(again) {
     if (!whatText) return;
-    if (hunt) {
+    if (hunt && immersed) {
       whatText.style.minHeight = "";
+      if (kicker) kicker.style.minHeight = "";
       return;
     }
-    var width = whatText.clientWidth;
-    if (again || width !== heldWidth) {
-      var text = whatText.textContent;
-      var most = 0;
-      whatText.style.minHeight = "";
-      layers.forEach(function (layer) {
-        whatText.textContent = layer.what;
-        most = Math.max(most, whatText.getBoundingClientRect().height);
+    var key = whatText.clientWidth + " " + (kicker ? kicker.clientWidth : 0) + (hunt ? " " + route.id : "");
+    if (again || key !== heldKey) {
+      var texts = [];
+      var kicks = [];
+      layers.forEach(function (layer, index) {
+        var clue = told(index).hunt || {};
+        if (!hunt) texts.push(layer.what);
+        else texts.push(clue.clue || "", clue.found || "");
       });
-      whatText.textContent = text;
-      heldWidth = width;
-      heldHeight = width && most ? Math.ceil(most) + "px" : "";
+      if (hunt) {
+        [0, last].forEach(function (index) {
+          [0, 3, 7, 8, 88].forEach(function (probes) { kicks.push(traceLine(index, probes)); });
+        });
+      }
+      heldKey = key;
+      heldHeight = tallest(whatText, texts);
+      heldKick = kicker && hunt ? tallest(kicker, kicks) : "";
     }
     whatText.style.minHeight = heldHeight;
+    if (kicker) kicker.style.minHeight = heldKick;
+  }
+
+  // the height of the tallest of these lines in this element, at its width
+  function tallest(element, lines) {
+    var text = element.textContent;
+    var most = 0;
+    element.style.minHeight = "";
+    lines.forEach(function (line) {
+      element.textContent = line;
+      most = Math.max(most, element.getBoundingClientRect().height);
+    });
+    element.textContent = text;
+    return element.clientWidth && most ? Math.ceil(most) + "px" : "";
+  }
+
+  // the line above a fault trace's clue: the route, the step, and the probes so far
+  function traceLine(index, probes) {
+    return "Fault trace · " + route.name + " · step " + (index + 1) + " of " + layers.length + " · " +
+      (probes ? count(probes, "probe") : "no probes yet");
   }
 
   // what to do at the start of each step of a fault trace; a screen without a pointer hears nothing of keys
@@ -1210,8 +1242,7 @@
     var found = !!hunt && !!hunt.found[index];
     if (kicker) {
       kicker.textContent = hunt
-        ? "Fault trace · " + route.name + " · step " + (index + 1) + " of " + layers.length + " · " +
-          (hunt.probes ? count(hunt.probes, "probe") : "no probes yet")
+        ? traceLine(index, hunt.probes)
         : (lens === "map" ? (mapSay.kicker || "Research map") + " · " : "") + "Layer " + layer.level + " of " + layers.length;
     }
     if (whatText) {
