@@ -60,10 +60,12 @@
 # field, at about an eighth-grade reading level, with the same everyday words
 # for the field's terms throughout: a "parts list" for a netlist, a "circuit
 # diagram" for a schematic, a "tick" for a clock cycle, a "leak test" for a
-# t-test, and an "AI model" for a neural network. Each clue and found line holds
-# to about 220 characters. The panel above the stage keeps the height of the
-# longest line on the route in view, so a longer line lowers the stage for the
-# whole trace.
+# t-test, and an "AI model" for a neural network. The note at the end of each
+# summary also gives the field's own name for each attack, in parentheses after
+# the plain words, for a reader who knows the field. Each clue and found line
+# holds to about 220 characters. The panel above the stage keeps the height of
+# the longest line on the route in view, so a longer line lowers the stage for
+# the whole trace.
 
 intro: >-
   The scene starts above a swarm in flight. Click or tap a spot on the ground
@@ -125,7 +127,7 @@ routes:
           found: "This transistor is wider than designed, so each time the gate switches, it pulls a bigger burst of power. Someone outside the chip can measure that burst."
           chain: "One extra-wide transistor makes each switch pull a burst of power that can be measured."
     done: "The trace ends at one extra-wide transistor in a gate missing from the parts list. Together they let anyone who measures the chip's power read the key. Every layer above inherited the leak — up to the vehicle that left the formation."
-    note: "This story was made up for this page. It links together kinds of attack that researchers know well: a hidden part slipped into a chip, a key that leaks through the chip's power, and fake commands. It describes no real event or published result."
+    note: "This story was made up for this page. It links together kinds of attack that researchers know well: a hidden part slipped into a chip (a hardware Trojan), a key that leaks through the chip's power (a power side channel), and fake commands made with that key (spoofing). It describes no real event or published result."
     work:
       - layer: swarms
         projects: [SHARKS]
@@ -184,7 +186,7 @@ routes:
           found: "This cell has only one output wire, so it spends energy only when its value turns from 0 to 1. The bars under it spell out the data it holds."
           chain: "Unlike the cells around it, one plain cell spends energy only when its value turns to 1."
     done: "The trace ends at one plain cell in a row built to spend the same energy on every tick. Its power gave away the AI model a ground sensor runs. A stranger now flies that model in step with the group — without a word on the radio."
-    note: "This story was made up for this page. It links together kinds of attack that researchers know well: reading an AI model through its power use, a missing defense, and a copied member of a swarm. It describes no real event or published result."
+    note: "This story was made up for this page. It links together kinds of attack that researchers know well: reading an AI model through its power use (power analysis), defenses that each skip one part (shuffling, masking, and dual-rail logic), and a copied member of a swarm (a clone attack). It describes no real event or published result."
     work:
       - layer: swarms
         papers: [swarm-ejection-defense]
@@ -240,7 +242,7 @@ routes:
           found: "This cell has only one output wire, so it spends energy only when its bit turns from 0 to 1. Its bars mark each step the scheduler takes."
           chain: "A plain cell that stores the scheduler's state spends energy only when its bit turns to 1."
     done: "The trace ends at one plain cell that stores the scheduler's state. Its energy marks each step, the steps reveal the random numbers, and the numbers give away the talk order — so a jammer knows when one vehicle will speak."
-    note: "This story was made up for this page. It links together kinds of attack that researchers know well: a circuit whose power gives away its steps, a shuffle that leaks, and a jammer that waits for its target to talk. It describes no real event or published result."
+    note: "This story was made up for this page. It links together kinds of attack that researchers know well: a circuit whose power gives away its steps (a power side channel in a state machine), a shuffle that leaks (flagged by TVLA), and a jammer that waits for its target to talk (selective jamming). It describes no real event or published result."
     work:
       - layer: swarms
         papers: [evo-schirp]
@@ -298,7 +300,7 @@ routes:
           found: "This part watches the power supply and, when it dips, cuts the next tick of the clock short. Analog parts like this one sit below the digital tests that cleared every layer above."
           chain: "A part missing from the clock circuit's diagram cuts a tick short when the power dips."
     done: "The trace ends at one part, missing from the circuit diagram, inside the circuit that makes the clock. A low battery trips it, and the clock loses part of a tick. The flight program then works with values that are still changing — up to a wobble the whole group can see."
-    note: "This story was made up for this page. It links together kinds of attack that researchers know well: a hidden analog part in a chip, a clock that skips, and a flight program that acts on half-finished values. It describes no real event or published result."
+    note: "This story was made up for this page. It links together kinds of attack that researchers know well: a hidden analog part in a chip (an analog hardware Trojan), a clock tick cut short (a clock glitch), and a flight program that acts on half-finished values (a timing fault in a control loop). It describes no real event or published result."
     work:
       - layer: swarms
         projects: [PUPS]
