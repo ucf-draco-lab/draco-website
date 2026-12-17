@@ -1377,7 +1377,7 @@
           return {
             id: j, x: op.x + BOX / 2, y: ROW, w: BOX + 0.02, h: TALL + 0.02, tag: op.tag === "MIX" ? "nw" : "ne", lead: 0.085,
             name: op.tag + " " + op.round,
-            reading: "activity matches the key in " + agree(j) + " of " + strips[j].length + " samples"
+            reading: "power matches the key in " + agree(j) + " of " + strips[j].length + " samples"
           };
         });
       },
@@ -1672,7 +1672,7 @@
         }
       });
       if (mode === "schedule") {
-        g.text("BRANCH: PATH " + (path ? "B" : "A"), -1.2, -0.13, { size: 9, color: "accent", align: "left", min: 120 });
+        g.text("TAKING PATH " + (path ? "B" : "A"), -1.2, -0.13, { size: 9, color: "accent", align: "left", min: 120 });
         g.text("POWER PER STAGE", 0.12, -0.13, { size: 8.5, color: "gray", align: "right", min: 150 });
       }
       // each instruction as a mark sliding from one stage to the next
@@ -1805,15 +1805,15 @@
             id: item.id, x: block.x + block.w / 2, y: block.y + block.h / 2, w: block.w, h: block.h,
             tag: block.y < 0 ? "ne" : "sw", name: item.name,
             reading: cut[item.id]
-              ? "its clock lost part of a cycle " + cut[item.id] + (cut[item.id] === 1 ? " time" : " times") + " when the supply sagged"
-              : "every clock cycle full length"
+              ? "its clock cut a tick short " + cut[item.id] + (cut[item.id] === 1 ? " time" : " times") + " when the power dipped"
+              : "every tick of its clock ran full length"
           };
         });
       }
       return HOLDERS.map(function (holder) {
         return {
           id: holder.id, x: holder.x, y: holder.y, w: holder.w, h: holder.h, tag: holder.tag, lead: holder.lead, name: holder.name,
-          reading: holder.id === faulty ? "holds operand " + hexByte(operand) + " in the clear" : "holds a masked value"
+          reading: holder.id === faulty ? "holds the number " + hexByte(operand) + " with no mask" : "holds a masked value"
         };
       });
     }
@@ -2160,7 +2160,7 @@
           list.push({
             id: n, x: arc.x, y: arc.y, w: arc.w, h: arc.h, tag: n < STATES - 1 ? "sw" : "ne",
             name: "S" + n + " to S" + ((n + 1) % STATES),
-            reading: "flips " + bits + (bits === 1 ? " bit" : " bits") + " of the state register"
+            reading: "flips " + bits + (bits === 1 ? " bit" : " bits") + " of the state code"
           });
         }
         return list;
@@ -2169,21 +2169,21 @@
       var items = GATES.map(function (item, index) {
         return {
           id: index, x: item.x, y: item.y, w: 0.27, h: 0.19, tag: "nw", name: item.tag,
-          reading: item.kind + " gate, listed in the netlist" + (timed ? ", delay as designed" : "")
+          reading: item.kind + " gate, on the parts list" + (timed ? ", as fast as designed" : "")
         };
       });
       FLOPS.forEach(function (flop, index) {
         items.push({
           id: 6 + index, x: flop.x + 0.12, y: flop.y + 0.14, w: 0.24, h: 0.28, name: flop.tag,
-          reading: "flip-flop, listed in the netlist" + (!timed ? "" : early[index]
-            ? ", captured its input before it settled " + early[index] + (early[index] === 1 ? " time" : " times")
-            : ", captured each input after it settled")
+          reading: "flip-flop, on the parts list" + (!timed ? "" : early[index]
+            ? ", grabbed its input before it settled " + early[index] + (early[index] === 1 ? " time" : " times")
+            : ", grabbed each input after it settled")
         });
       });
       if (mode === "radio" && faulty >= 0) {
         items.push({
           id: 9, x: SPOTS[faulty].x, y: SPOTS[faulty].y, w: 0.27, h: 0.19, tag: SPOTS[faulty].tag,
-          name: "No name", reading: "AND gate, absent from the netlist"
+          name: "No name", reading: "AND gate, missing from the parts list"
         });
       }
       return items;

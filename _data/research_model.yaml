@@ -18,54 +18,57 @@
 
 # Layers, listed from the bottom of the stack to the top.
 #   name     one word, shown on the stack
-#   hint     a few words under the name
+#   hint     a few plain words under the name, no more than about 20
+#            characters (the room beside the name on a tablet)
 #   what     two plain sentences on what the layer is and does, for a reader
 #            new to the field (about an eighth-grade reading level); the
 #            scene's panel and the stack's layer detail both show it
 #   assumes  what everything built on this layer takes for granted
 #   fails    how that assumption breaks
+# The layer detail shows what, assumes, and fails one after another, so write
+# all three for the same reader and at the same level.
 layers:
   - id: silicon
     name: Silicon
-    hint: transistors and signals
+    hint: tiny switches
     what: "Silicon is the chip itself: billions of tiny switches called transistors, and the circuits that keep its clock steady. Each time a switch flips, it draws a bit of power and sends out faint radio waves that someone nearby can pick up."
-    assumes: The chip that was fabricated is the chip that was designed, and it tells an observer nothing beyond its outputs.
-    fails: Power draw and electromagnetic emissions follow the data being processed, and analog blocks can hide changes that digital verification never examines.
+    assumes: "The chip that comes back from the factory is the chip that was designed. It shows the outside world nothing but its outputs."
+    fails: "The power a chip draws and the faint radio waves it sends out rise and fall with the data inside it. A small change to its analog circuits can also slip past tests that check only the digital parts."
 
   - id: logic
     name: Logic
-    hint: gates and RTL
+    hint: gates and their code
     what: "Logic is built from gates, tiny circuits that take in ones and zeros and put out a one or a zero by a set rule. Engineers write code for millions of gates, and software turns that code into the chip's wiring."
-    assumes: The logic implements its specification and nothing else.
-    fails: Malicious logic hides in designs too large to read, a state encoding reveals which state a controller is in, and formal proofs stall before they reach production scale.
+    assumes: "The gates do what the design says, and nothing more."
+    fails: "A design holds too many gates for anyone to read, so a few harmful ones can hide among them. The codes a circuit uses to track its steps can give away which step it is on. Tools that prove a design correct still cannot check a whole chip."
 
   - id: architecture
     name: Architecture
-    hint: processors and memory
+    hint: a chip's main parts
     what: "Architecture is the layout of a chip's main parts: a processor that runs programs, memory that holds data, and helper parts built for one job. It also sets the paths that data takes between them."
-    assumes: Operands and keys stay inside the machine while it computes.
-    fails: Every operand is plaintext at the moment it is used, and each repeated operation hands an attacker another trace to accumulate.
+    assumes: "The numbers a chip works on, and the secret keys it holds, stay hidden inside it while it runs."
+    fails: "Data that is kept scrambled must still be unscrambled at the moment the chip works on it. Each time the chip repeats a step, an attacker gets one more power reading to study."
 
   - id: algorithms
     name: Algorithms
-    hint: ciphers and models
+    hint: secret codes and AI
     what: "An algorithm is a list of steps that a computer follows to do a job. Some lock messages so only the right key can open them, and others learn to tell what a camera sees."
-    assumes: The mathematics holds, and the implementation keeps its secret.
-    fails: A sound cipher can give up its key through the device that runs it, and a deployed model can give up its parameters the same way.
+    assumes: "The math behind a secret code holds up, and the program that runs it keeps the key secret."
+    fails: "A secret code with perfect math can still give up its key through the device that runs it. An AI model can give away its inner settings the same way."
 
   - id: networks
     name: Networks
-    hint: devices and protocols
+    hint: how devices talk
     what: "A network lets devices talk to each other, from the radios that link drones to the router in a home. Most of them are small computers with little memory or power to spare."
-    assumes: Every device is what it claims to be and can afford the protection it needs.
-    fails: The smallest devices cannot carry a conventional network stack, and one compromised appliance on a home network can go unnoticed.
+    assumes: "Every device is what it says it is, and each one has the memory and power to protect itself."
+    fails: "The smallest devices are too small to run the usual network software and its protections. One hacked appliance on a home network can go unnoticed."
 
   - id: swarms
     name: Swarms
-    hint: vehicles in coordination
+    hint: a team of drones
     what: "A swarm is a group of drones or robots that work together with no leader. Each one follows the same simple rules and watches the others nearby, so the group holds its shape."
     assumes: Every member of the group follows the same rules.
-    fails: An adversary joins the group, and a behavior that held in simulation meets real radios and real batteries.
+    fails: "An attacker can slip a fake member into the group. A plan that worked in a computer simulation can also fail once it meets real radios and real batteries."
 
 # What stands in for "the layers above" at the top of the stack.
 top_inherits: The mission. Nothing sits above the swarm.

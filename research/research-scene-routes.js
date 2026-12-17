@@ -130,7 +130,7 @@
     function draw(g, env) {
       var l, i, j;
       var from = sensorName(env && env.from);
-      g.text("MODEL" + (from ? " ON " + from : "") + " · ONE INFERENCE", -1.42, -0.9, { size: 9, color: "gray", align: "left", min: 100 });
+      g.text("MODEL" + (from ? " ON " + from : "") + " · ONE INPUT", -1.42, -0.9, { size: 9, color: "gray", align: "left", min: 100 });
 
       // every weight as a line, every neuron lit by its activation
       for (l = 0; l < 4; l++) {
@@ -359,7 +359,7 @@
     function draw(g) {
       var n, k;
       var title = mode === "schedule" ? "STATE REGISTER CELLS" : "MULTIPLIER CELLS";
-      g.text(title + " · EACH CLOCK, ONE OF TWO WIRES RISES", -1.42, -0.9, { size: 9, color: "gray", align: "left", min: 100 });
+      g.text(title + " · EACH TICK, ONE OF TWO WIRES RISES", -1.42, -0.9, { size: 9, color: "gray", align: "left", min: 100 });
       g.begin().M(X0 - 0.2, VDD).L(-X0 + 0.2, VDD).M(X0 - 0.2, GND).L(-X0 + 0.2, GND).stroke("primary", 1, 1.5);
       g.text("VDD", X0 - 0.24, VDD, { size: 9, color: "soft", align: "right", min: 100 });
       g.text("GND", X0 - 0.24, GND, { size: 9, color: "soft", align: "right", min: 100 });
@@ -385,7 +385,7 @@
         }
         g.begin().M(left, STRIP_Y).L(left + CW, STRIP_Y).stroke("line", 1, 1);
       }
-      g.text("ENERGY PER CLOCK", X0 - 0.13, STRIP_Y + 0.07, { size: 8.5, color: "gray", align: "left", min: 120 });
+      g.text("ENERGY PER TICK", X0 - 0.13, STRIP_Y + 0.07, { size: 8.5, color: "gray", align: "left", min: 120 });
     }
 
     return {
@@ -401,8 +401,8 @@
             id: n, x: X0 + n * PITCH, y: (TOP + BOTTOM) / 2, w: CW, h: BOTTOM - TOP, tag: n < 4 ? "ne" : "nw",
             name: "C" + (n + 1),
             reading: n === faulty
-              ? "one output wire: spent energy on " + used + " of the last " + energy[n].length + " clocks"
-              : "two output wires: spent the same energy on each of the last " + energy[n].length + " clocks"
+              ? "one output wire: spent energy on " + used + " of the last " + energy[n].length + " ticks"
+              : "two output wires: spent the same energy on each of the last " + energy[n].length + " ticks"
           });
         }
         return list;
@@ -504,14 +504,14 @@
       });
 
       // the leakage test: one bar for each step, and the line a bar may not cross
-      g.text("LEAKAGE TEST, " + runs + (runs === 1 ? " RUN" : " RUNS"), -1.42, 0.05, { size: 9, color: "gray", align: "left", min: 100 });
+      g.text("LEAK TEST, " + runs + (runs === 1 ? " RUN" : " RUNS"), -1.42, 0.05, { size: 9, color: "gray", align: "left", min: 100 });
       STEPS.forEach(function (tag, n) {
         var x = SX + n * SGAP + SW / 2, tall = Math.min(scores[n], 10) * PER;
         g.begin().rect(x - 0.05, BASE - tall, 0.1, tall).fill("primary", 0.8);
       });
       g.begin().M(-1.4, BASE).L(1.4, BASE).stroke("line", 1, 1);
       g.begin().M(-1.4, BASE - LINE * PER).L(1.4, BASE - LINE * PER).stroke("accent", 0.8, 1.2, [4, 4]);
-      g.text("t = 4.5", -1.4, BASE - LINE * PER - 0.035, { size: 8.5, color: "accent", align: "left", min: 110 });
+      g.text("SCORE 4.5", -1.4, BASE - LINE * PER - 0.035, { size: 8.5, color: "accent", align: "left", min: 110 });
     }
 
     return {
@@ -526,7 +526,7 @@
           return {
             id: n, x: SX + n * SGAP + SW / 2, y: SY + SH / 2, w: SW + 0.02, h: SH + 0.02, tag: n < 3 ? "ne" : "nw", lead: 0.12,
             name: tag,
-            reading: "t-test score " + scores[n].toFixed(1) + " after " + runs + (runs === 1 ? " run" : " runs") +
+            reading: "leak score " + scores[n].toFixed(1) + " after " + runs + (runs === 1 ? " run" : " runs") +
               (scores[n] > LINE ? ", over the 4.5 line" : ", under the 4.5 line")
           };
         });
@@ -585,7 +585,7 @@
 
     function draw(g) {
       var n;
-      g.text("PITCH HOLD · CHECKS DERIVED FROM ITS PROOF RUN ON EVERY STEP", -1.42, -0.9, { size: 9, color: "gray", align: "left", min: 100 });
+      g.text("KEEP THE NOSE LEVEL · EVERY STEP RUNS A CHECK FROM ITS PROOF", -1.42, -0.9, { size: 9, color: "gray", align: "left", min: 100 });
       // the loop's wires: forward along the top, back along the bottom
       var top = STAGES[2].y, low = STAGES[0].y;
       g.begin();
@@ -606,7 +606,7 @@
       arrow(g, STAGES[1].x + BW / 2, low, -1, 0, 0.024);
       arrow(g, SUM.x, top + 0.05, 0, -1, 0.024);
       g.stroke("primary", 0.7, 1.2);
-      g.text("SETPOINT", -1.42, top - 0.05, { size: 8.5, color: "gray", align: "left", min: 130, base: "bottom" });
+      g.text("TARGET", -1.42, top - 0.05, { size: 8.5, color: "gray", align: "left", min: 130, base: "bottom" });
       g.begin().circle(SUM.x, SUM.y, 0.05).M(SUM.x - 0.028, SUM.y).L(SUM.x + 0.028, SUM.y).M(SUM.x, SUM.y - 0.028).L(SUM.x, SUM.y + 0.028);
       g.fill("bg", 1).stroke("primary", 1, 1.3);
 
@@ -652,7 +652,7 @@
       g.stroke("primary", 0.95, 1.3);
 
       // pitch over the last few seconds, against the setpoint
-      g.text("PITCH", PLOT_X0, PLOT_Y - PLOT_H / 2 - 0.04, { size: 8.5, color: "gray", align: "left", min: 110, base: "bottom" });
+      g.text("NOSE ANGLE", PLOT_X0, PLOT_Y - PLOT_H / 2 - 0.04, { size: 8.5, color: "gray", align: "left", min: 110, base: "bottom" });
       g.begin().M(PLOT_X0, PLOT_Y).L(PLOT_X1, PLOT_Y).stroke("gray", 0.6, 1, [3, 4]);
       g.begin();
       pitch.forEach(function (value, k) {
@@ -676,8 +676,8 @@
             id: k, x: stage.x, y: stage.y, w: BW + 0.02, h: BH + 0.02, tag: stage.y < 0 ? "ne" : "se", lead: 0.1,
             name: stage.tag,
             reading: fails[k]
-              ? "its run-time check failed " + fails[k] + (fails[k] === 1 ? " time" : " times")
-              : "its run-time check held on every step"
+              ? "its check failed " + fails[k] + (fails[k] === 1 ? " time" : " times")
+              : "its check passed every time"
           };
         });
       },
@@ -835,9 +835,9 @@
 
   function clockgen() {
     var BOXES = [
-      { tag: "PFD", name: "phase detector", x: -1.02, y: -0.39, w: 0.28, h: 0.24 },
-      { tag: "CP", name: "charge pump", x: -0.6, y: -0.39, w: 0.22, h: 0.24 },
-      { tag: "DIV", name: "divider", x: 0.12, y: 0.13, w: 0.3, h: 0.22 }
+      { tag: "PFD", name: "compares the clock with a steady reference", x: -1.02, y: -0.39, w: 0.28, h: 0.24 },
+      { tag: "CP", name: "nudges the clock faster or slower", x: -0.6, y: -0.39, w: 0.22, h: 0.24 },
+      { tag: "DIV", name: "slows a copy of the clock for the comparison", x: 0.12, y: 0.13, w: 0.3, h: 0.22 }
     ];
     var NODE = -0.3; // the loop filter's node, on the wire at y = WIRE
     var WIRE = -0.39;
@@ -977,16 +977,16 @@
       portal: function () { return null; },
       parts: function () {
         var list = BOXES.map(function (box, k) {
-          return { id: k, x: box.x, y: box.y, w: box.w + 0.02, h: box.h + 0.02, tag: "ne", name: box.tag, reading: box.name + ", listed in the schematic" };
+          return { id: k, x: box.x, y: box.y, w: box.w + 0.02, h: box.h + 0.02, tag: "ne", name: box.tag, reading: box.name + ", on the diagram" };
         });
-        list.push({ id: 3, x: RING[1] + 0.01, y: WIRE, w: 0.7, h: 0.16, tag: "ne", name: "OSC", reading: "ring oscillator, listed in the schematic" });
-        list.push({ id: 4, x: BUF + 0.01, y: WIRE, w: 0.16, h: 0.16, tag: "se", name: "BUF", reading: "output buffer, listed in the schematic" });
-        list.push({ id: 5, x: NODE, y: 0.02, w: 0.14, h: 0.36, tag: "e", name: "R and C", reading: "loop filter, listed in the schematic" });
+        list.push({ id: 3, x: RING[1] + 0.01, y: WIRE, w: 0.7, h: 0.16, tag: "ne", name: "OSC", reading: "three switches in a loop that make the clock's beat, on the diagram" });
+        list.push({ id: 4, x: BUF + 0.01, y: WIRE, w: 0.16, h: 0.16, tag: "se", name: "BUF", reading: "sends the clock out to the chip, on the diagram" });
+        list.push({ id: 5, x: NODE, y: 0.02, w: 0.14, h: 0.36, tag: "e", name: "R and C", reading: "smooth the nudges, on the diagram" });
         if (faulty >= 0) {
           var spot = SPOTS[faulty];
           list.push({
             id: 9, x: spot.x, y: spot.y, w: 0.14, h: 0.14, tag: spot.tag,
-            name: "No name", reading: "absent from the schematic; it trips when the supply sags and cuts the next clock cycle short"
+            name: "No name", reading: "missing from the diagram; when the power dips, it cuts the next tick short"
           });
         }
         return list;
