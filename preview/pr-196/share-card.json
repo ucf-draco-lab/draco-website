@@ -1,0 +1,13 @@
+{
+  "version": "1-82-55-38-100-7-7m",
+  "students": 82,
+  "current_students": 55,
+  "current_researchers": 56,
+  "alumni": 38,
+  "publications": 100,
+  "funding": "$7.7M",
+  "title": "DRACO",
+  "subtitle": "Design of Resilient Architectures for Computing",
+  "tagline": "Securing Systems. From Silicon to Swarms.",
+  "host": "thedracolab.com"
+}
