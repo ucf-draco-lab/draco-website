@@ -20,8 +20,13 @@
  * vision, its schedule, or its flight control), with a fault story of its own.
  * research-scene-routes.js says which drawing each route shows at each layer;
  * a drawing two routes share is made once and told which route is on show.
- * The switch above the stage picks the route, and so does a door a drawing
- * holds into another route, such as the model beside the cipher.
+ * The drawing itself picks the route: the swarm holds a detail of its lead
+ * vehicle with a row for each part, and other drawings hold doors into other
+ * routes, such as the model beside the cipher. The words above the stage
+ * name the route in view.
+ *
+ * The stage also fills the screen (research-immersive.js runs that view,
+ * through root.rsStage at the end of this file).
  *
  * The stage has a second view, the research map (research-scene-map.js): the
  * same layers as bands, each with a miniature of its drawing, crossed by the
@@ -82,6 +87,15 @@
   var route = routes[0];
   if (layers.length < 2 || !route) return;
   var levels = levelsOf(route.id); // the drawings of the route in view, the top of the stack first
+  // the routes in the order the drawing at the top shows them (V-01's parts),
+  // so the keys 1 to 4, the marks in the bar, and the next route read as the
+  // screen does; a route the drawing does not show keeps its place after them
+  var drawnOrder = (levels[0] && levels[0].order) || [];
+  function placeOf(item) {
+    var at = drawnOrder.indexOf(item.id);
+    return at < 0 ? drawnOrder.length + routes.indexOf(item) : at;
+  }
+  var inOrder = routes.slice().sort(function (a, b) { return placeOf(a) - placeOf(b); });
   var last = layers.length - 1;
   var words = data.hunt || {};
 
@@ -108,8 +122,10 @@
   var leaveButton = one("[data-rs-leave]");
   var zoomBar = one(".rs-zoom");
   var lensButtons = all("[data-rs-lens]");
-  var routeButtons = all("[data-rs-route]");
   var routeLine = one("[data-rs-route-line]");
+  var routeName = one("[data-rs-route-name]");
+  var nextButton = one("[data-rs-next]");
+  var nextText = one("[data-rs-next-text]");
   var briefDone = one("[data-rs-brief-done]");
   var briefNote = one("[data-rs-brief-note]");
   var pick = one("[data-rs-pick]");
@@ -168,6 +184,18 @@
   var sides = []; // the buttons over the doors a drawing holds into other routes
   var sidesKey = ""; // the layer and route those buttons were made for
   var sideOver = "", sideFocus = ""; // the route of the door under the pointer, or with the focus
+  var immersed = false; // the scene fills the screen (research-immersive.js runs that view)
+
+  // The routes this browser has traced to the bottom of the stack, kept
+  // between visits: the detail on the swarm marks them, and the summary of a
+  // trace offers the next route not yet traced.
+  var TRACED = "draco-research-traced";
+  var traced = {};
+  try {
+    traced = JSON.parse(window.localStorage.getItem(TRACED) || "{}") || {};
+  } catch (error) {
+    traced = {};
+  }
 
   function still() {
     return !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -319,7 +347,9 @@
     return {
       hunt: !!hunt,
       found: !!hunt && !!hunt.found[index],
-      from: above ? above.id : -1
+      from: above ? above.id : -1,
+      hot: sideOver || (keys ? sideFocus : ""),
+      traced: traced
     };
   }
 
@@ -570,6 +600,7 @@
 
     // the doors this drawing holds into other routes, at rest and outside a trace
     sideDoors(rest).forEach(function (side) {
+      if (side.drawn) return; // the drawing draws this door itself
       var box = sideBox(side);
       var hot = sideOver === side.route || (keys && sideFocus === side.route);
       corners(box.x, box.y, box.w, box.h, Math.min(8, box.w / 3), hot ? "accent" : "soft", hot ? 1 : 0.6, hot ? 1.6 : 1.1);
@@ -593,7 +624,8 @@
     if (steer && !steered) {
       var tap = !!window.matchMedia && window.matchMedia("(hover: none)").matches;
       var line = (tap ? say.steerTouch : say.steer) || "";
-      if (line) plate(line.toUpperCase(), 22, 24, "soft", 0.92, "left");
+      // at the foot of the stage, clear of the detail of V-01 across its top
+      if (line) plate(line.toUpperCase(), W - 24, H - 22, "soft", 0.92, "right");
     }
 
     placeMarks(rest, fx, fy, dw, dh, open);
@@ -619,9 +651,10 @@
     return levels[rest].doors().filter(function (side) { return !!routeById[side.route]; });
   }
 
-  // a door's frame on the stage, in pixels
+  // a door's frame on the stage, in pixels; a door the drawing draws keeps its own size
   function sideBox(side) {
-    return { x: W / 2 + side.x * base, y: H / 2 + side.y * base, w: side.w * base + 8, h: side.h * base + 8 };
+    var pad = side.drawn ? 0 : 8;
+    return { x: W / 2 + side.x * base, y: H / 2 + side.y * base, w: side.w * base + pad, h: side.h * base + pad };
   }
 
   // ── The research map ──────────────────────────────────────────────────────
@@ -963,6 +996,7 @@
     report();
     showPick();
     wake();
+    emit("rs:lens", { lens: lens });
   }
 
   // from a miniature on the map into its layer's drawing
@@ -1036,7 +1070,9 @@
   // the buttons over the doors into other routes, made again when the drawing or the route changes
   function placeSides(rest) {
     var list = sideDoors(rest);
-    var key = list.length ? rest + ":" + route.id : "";
+    // the buttons stay as long as the same doors stand, so a door that becomes
+    // the way along the route in view keeps the focus
+    var key = list.length ? rest + ":" + list.map(function (side) { return side.route; }).join(",") : "";
     if (key !== sidesKey) {
       var had = sides.filter(function (button) { return button === document.activeElement; })[0];
       sides.forEach(function (button) { button.remove(); });
@@ -1044,20 +1080,24 @@
       sidesKey = key;
       sideOver = sideFocus = "";
       list.forEach(function (side) {
-        var target = routeById[side.route];
         var button = document.createElement("button");
         button.type = "button";
-        button.className = "rs-door rs-side";
-        button.rsSide = side;
-        button.setAttribute("aria-label", (say.follow || "Follow") + " " + target.name + ": " + (target.line || ""));
+        button.className = side.drawn ? "rs-door rs-side rs-row" : "rs-door rs-side";
         marks.appendChild(button);
         sides.push(button);
       });
       if (had) range.focus({ preventScroll: true });
     }
-    sides.forEach(function (button) {
-      var box = sideBox(button.rsSide);
-      var wide = Math.max(40, box.w), tall = Math.max(40, box.h);
+    sides.forEach(function (button, n) {
+      var side = button.rsSide = list[n];
+      var target = routeById[side.route];
+      var label = side.route === route.id && rest < last
+        ? (say.descend_route || "{route}, the route in view: descend to {layer}")
+          .replace("{route}", target.name).replace("{layer}", layers[rest + 1].name)
+        : (say.follow || "Follow") + " " + target.name + ": " + (target.line || "");
+      if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+      var box = sideBox(side);
+      var wide = side.drawn ? box.w : Math.max(40, box.w), tall = side.drawn ? box.h : Math.max(40, box.h);
       button.style.width = wide + "px";
       button.style.height = tall + "px";
       button.style.transform = "translate(" + (box.x - wide / 2).toFixed(1) + "px," + (box.y - tall / 2).toFixed(1) + "px)";
@@ -1289,6 +1329,7 @@
   // fault trace keeps its clue and the probe's reading on that screen instead.
   // The room left for the stage goes to the style sheet, which caps its height.
   function fit() {
+    if (immersed) return;
     var beside = hunt && head && probeRow
       ? head.offsetHeight + probeRow.offsetHeight + 28
       : (zoomBar ? zoomBar.offsetHeight : 80) + 30;
@@ -1298,7 +1339,7 @@
 
   // bring the clue, the stage, and the reading of a fault trace onto the screen
   function frameUp() {
-    if (!head || !probeRow) return;
+    if (immersed || !head || !probeRow) return;
     var top = head.getBoundingClientRect().top;
     var floor = headerHeight();
     if (top >= floor + 6 && probeRow.getBoundingClientRect().bottom <= window.innerHeight) return;
@@ -1402,29 +1443,20 @@
       var spot = side ? { x: side.x, y: side.y, s: clamp(Math.min(side.w / 3, side.h / 2), 0.05, 1) } : { x: 0, y: 0, s: 1 };
       swap = { index: index, from: leaving, to: levels[index], spot: spot, t: 0 };
     }
-    routeButtons.forEach(function (button) {
-      button.setAttribute("aria-pressed", button.getAttribute("data-rs-route") === route.id ? "true" : "false");
-    });
     showRoute();
     describe(index);
     if (said) said.textContent = (say.following || "Following") + " " + route.name + ". " + (route.line || "");
     tellRoute();
     if (lens === "map") showPick();
     wake();
+    emit("rs:route", { route: route.id });
   }
 
-  // the line beside the switch: what goes wrong at the top of the route on show
+  // the line above the stage: the route on show, and what goes wrong at its top
   function showRoute() {
     if (routeLine) routeLine.textContent = route.line || "";
+    if (routeName) routeName.textContent = route.name;
     root.setAttribute("data-rs-on", route.id);
-  }
-
-  // a trace keeps to its route: the switch waits until it ends
-  function lockRoutes(locked) {
-    routeButtons.forEach(function (button) {
-      if (locked && button.getAttribute("data-rs-route") !== route.id) button.setAttribute("aria-disabled", "true");
-      else button.removeAttribute("aria-disabled");
-    });
   }
 
   // ── The fault trace ───────────────────────────────────────────────────────
@@ -1435,6 +1467,12 @@
     chainList.textContent = "";
     if (briefDone) briefDone.textContent = route.done || "";
     if (briefNote) briefNote.textContent = route.note || "";
+    var next = nextRoute();
+    if (nextButton) {
+      nextButton.hidden = !next;
+      nextButton.rsRoute = next ? next.id : "";
+      if (next && nextText) nextText.textContent = (words.next || "Next route: {route}").replace("{route}", next.name);
+    }
     var work = workOf(route);
     for (var n = last; n >= 0; n--) {
       var item = document.createElement("li");
@@ -1482,12 +1520,13 @@
   }
 
   function startHunt() {
+    // a change of route still on its way gives way to the trace, which starts at the top
+    swap = null;
     if (lens === "map") {
       setLens("system");
       mapT = 0;
     }
     lockLens(true);
-    lockRoutes(true);
     hunt = {
       open: 0, probes: 0, done: false, summary: false,
       found: [], readings: [], missed: [], last: [],
@@ -1505,6 +1544,7 @@
     report();
     resize();
     frameUp();
+    emit("rs:trace", { state: "start", route: route.id });
   }
 
   function endHunt() {
@@ -1512,13 +1552,13 @@
     levels.forEach(function (level) { level.arm(); });
     hunt = null;
     lockLens(false);
-    lockRoutes(false);
     root.classList.remove("rs-hunting");
     huntButton.setAttribute("aria-pressed", "false");
     if (huntText) huntText.textContent = words.start || "Trace a fault";
     report();
     locks();
     resize();
+    emit("rs:trace", { state: "end", route: route.id });
   }
 
   function probe(id) {
@@ -1539,14 +1579,17 @@
       if (index === last) {
         hunt.done = true;
         hunt.summary = true;
+        keepTraced(route.id, hunt.probes);
         buildChain();
       }
       locks();
       report();
       if (hunt.summary) {
-        // the trace is over: the chain of causes is under the slider
-        if (brief.scrollIntoView) brief.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" });
-        againButton.focus({ preventScroll: true });
+        // the trace is over: the chain of causes is under the slider (in full screen, in the panel beside the stage)
+        if (brief.scrollIntoView && !immersed) brief.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" });
+        // the next route not yet traced, if one is left, or another trace of this one
+        (nextButton && !nextButton.hidden ? nextButton : againButton).focus({ preventScroll: true });
+        emit("rs:trace", { state: "done", route: route.id, probes: hunt.probes });
       } else {
         descendButton.focus({ preventScroll: true });
       }
@@ -1610,8 +1653,12 @@
     go(to, true);
   });
 
+  // Full screen, the arrows go the way the view's own keys go (research-immersive.js):
+  // down is one layer closer in, and the layer's number counts down with it.
   range.addEventListener("keydown", function (event) {
-    var by = { ArrowRight: 1, ArrowUp: 1, PageUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: -1 }[event.key];
+    var by = (immersed
+      ? { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }
+      : { ArrowRight: 1, ArrowUp: 1, PageUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: -1 })[event.key];
     var to = event.key === "Home" ? 0 : event.key === "End" ? last : by ? dest + by : null;
     if (to === null) return;
     event.preventDefault();
@@ -1639,14 +1686,22 @@
       clearSel(true);
       var back = mapButtons.filter(function (item) { return item.tabIndex === 0; })[0];
       if (back) back.focus({ preventScroll: true });
-    } else if (button.hasAttribute("data-rs-route")) {
-      setRoute(button.getAttribute("data-rs-route"));
     } else if (button.rsSide) {
-      // a door into another route: the switch above the stage follows it
       var side = button.rsSide;
-      sideOver = sideFocus = "";
-      setRoute(side.route, side);
-      range.focus({ preventScroll: true });
+      if (side.route === route.id) {
+        // the way along the route in view leads down, as the frame on the stage does
+        sideOver = sideFocus = "";
+        go(resting() + 1, true, true);
+        range.focus({ preventScroll: true });
+      } else if (side.drawn) {
+        // a row of the detail: the route changes, and the row keeps the focus
+        setRoute(side.route, side);
+      } else {
+        // a door into another route: its buttons give way to the new route's doors
+        sideOver = sideFocus = "";
+        setRoute(side.route, side);
+        range.focus({ preventScroll: true });
+      }
     } else if (button === door) {
       doorOver = doorFocus = false;
       go(resting() + 1, true, true);
@@ -1673,6 +1728,13 @@
       endHunt();
       huntButton.focus({ preventScroll: true });
     } else if (button === againButton) {
+      startHunt();
+      huntButton.focus({ preventScroll: true });
+    } else if (button === nextButton) {
+      var onward = routeById[nextButton.rsRoute];
+      if (!onward) return;
+      endHunt();
+      setRoute(onward.id);
       startHunt();
       huntButton.focus({ preventScroll: true });
     } else if (button === descendButton) {
@@ -1795,7 +1857,7 @@
     if (!root.contains(at) && !(engaged && (!at || at === document.body))) return;
     if (releaseProbe() || clearSel(true)) {
       event.preventDefault();
-    } else if (modelKind) {
+    } else if (modelKind && !immersed) {
       chooseModel("", "");
       event.preventDefault();
     }
@@ -1856,6 +1918,93 @@
     go(index, false);
   });
 
+  // ── Progress, and the full-screen view ────────────────────────────────────
+
+  function emit(name, detail) {
+    root.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
+  }
+
+  function keepTraced(id, probes) {
+    traced[id] = { probes: probes, on: new Date().toISOString().slice(0, 10) };
+    try {
+      window.localStorage.setItem(TRACED, JSON.stringify(traced));
+    } catch (error) {
+      // a browser that keeps nothing still finishes the trace
+    }
+    emit("rs:progress", { traced: tracedIds() });
+  }
+
+  function tracedIds() {
+    return routes.filter(function (item) { return !!traced[item.id]; }).map(function (item) { return item.id; });
+  }
+
+  // the first route after the one in view, in the order on screen, that has not been traced yet
+  function nextRoute() {
+    var at = inOrder.indexOf(route);
+    for (var n = 1; n < inOrder.length; n++) {
+      var item = inOrder[(at + n) % inOrder.length];
+      if (!traced[item.id]) return item;
+    }
+    return null;
+  }
+
+  // What research-immersive.js asks of the scene: where it stands, and the
+  // moves its keys, wheel, and gestures make. The scene tells it of changes
+  // with events on its root: rs:trace, rs:route, rs:lens, and rs:progress.
+  root.rsStage = {
+    routes: inOrder.map(function (item) { return { id: item.id, name: item.name, line: item.line }; }),
+    words: say.immersive || {},
+    state: function () {
+      return {
+        pos: pos, dest: dest, last: last, reach: reach(), route: route.id, lens: lens, paused: paused,
+        hunt: hunt ? { done: hunt.done, probes: hunt.probes } : null,
+        traced: tracedIds()
+      };
+    },
+    // one layer down (1) or up (-1)
+    step: function (by) {
+      if (lens !== "system" || swap) return;
+      go(dest + by, true, true);
+    },
+    // a zoom held between layers, as a drag of the slider holds it
+    scrub: function (value) {
+      if (lens !== "system" || swap) return;
+      if (!dragging) grabbed = pos;
+      glide = null;
+      dragging = true;
+      started = true;
+      pos = clamp(value, 0, reach());
+      range.value = String(pos);
+      fill();
+      var near = Math.round(pos);
+      if (near !== dest) {
+        dest = near;
+        tellModel(near);
+        locks();
+      }
+      wake();
+    },
+    // letting go of that zoom settles it on a layer; a short push still moves one
+    settle: function () {
+      if (!dragging) return;
+      var to = Math.round(pos);
+      if (to === Math.round(grabbed) && Math.abs(pos - grabbed) > 0.15) to += pos > grabbed ? 1 : -1;
+      go(to, true, true);
+    },
+    route: function (id) { setRoute(id); },
+    lens: function (want) { setLens(want || (lens === "map" ? "system" : "map")); },
+    trace: function () {
+      if (hunt) endHunt(); else startHunt();
+    },
+    pause: function () { pauseButton.click(); },
+    immerse: function (on) {
+      immersed = !!on;
+      if (!on) fit();
+      resize();
+      wake();
+    }
+  };
+
   // ── Start ─────────────────────────────────────────────────────────────────
 
   door = document.createElement("button");
@@ -1871,9 +2020,6 @@
   // every drawing runs a while before anyone sees it, the other routes' drawings too
   warm(6, Object.keys(made).map(function (name) { return made[name]; }));
   ticks.forEach(function (tick) { tick.setAttribute("aria-pressed", "false"); });
-  routeButtons.forEach(function (button) {
-    button.setAttribute("aria-pressed", button.getAttribute("data-rs-route") === route.id ? "true" : "false");
-  });
   showRoute();
   tellRoute();
   if (still()) {

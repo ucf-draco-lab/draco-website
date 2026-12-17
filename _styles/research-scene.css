@@ -119,10 +119,17 @@
   color: var(--text);
 }
 
-.rs-route {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+.rs .rs-route-line {
+  display: flex;
+  flex: 1 1 260px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+  margin: 0;
+  color: var(--dark-gray);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .rs-route-label {
@@ -133,40 +140,27 @@
   text-transform: uppercase;
 }
 
-.rs-route-buttons {
-  display: inline-flex;
+.rs-route-name {
+  color: var(--accent);
+  font-family: var(--code);
+  font-size: 0.72rem;
+  font-weight: var(--semi-bold);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
 
-.rs .rs-route-button {
-  border-radius: 0;
+.rs-route-story {
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
-.rs .rs-route-button + .rs-route-button {
-  margin-left: -1px;
-}
-
-.rs .rs-route-button:first-child {
-  border-radius: var(--rounded) 0 0 var(--rounded);
-}
-
-.rs .rs-route-button:last-child {
-  border-radius: 0 var(--rounded) var(--rounded) 0;
-}
-
-.rs-route-button[aria-pressed=true] {
-  position: relative;
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+.rs .rs-tool-immerse {
+  border-color: var(--primary);
   color: var(--text);
 }
 
-.rs .rs-route-line {
-  flex: 1 1 220px;
-  min-width: 0;
-  margin: 0;
-  color: var(--dark-gray);
-  font-size: 0.9rem;
-  line-height: 1.5;
+.rs .rs-tool-immerse:hover {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
 .rs .rs-tool[aria-disabled=true] {
@@ -823,25 +817,6 @@
   .rs-chain-piece {
     flex-direction: column;
     gap: 0;
-  }
-  .rs-route {
-    flex-wrap: wrap;
-    width: 100%;
-    gap: 6px 10px;
-  }
-  .rs-route-buttons {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    width: 100%;
-  }
-  .rs .rs-route-button,
-  .rs .rs-route-button + .rs-route-button,
-  .rs .rs-route-button:first-child,
-  .rs .rs-route-button:last-child {
-    justify-content: center;
-    margin-left: 0;
-    border-radius: var(--rounded);
   }
 }
 @media (prefers-reduced-motion: reduce) {
