@@ -1166,6 +1166,34 @@
     report();
   }
 
+  // The layers' descriptions run to different lengths. Outside a fault trace
+  // the description keeps the height of the longest one at its width, so the
+  // stage and the buttons stay put as the layer in view changes; a trace's
+  // clues keep the heights the style sheet gives them.
+  var heldWidth = -1;
+  var heldHeight = "";
+  function hold(again) {
+    if (!whatText) return;
+    if (hunt) {
+      whatText.style.minHeight = "";
+      return;
+    }
+    var width = whatText.clientWidth;
+    if (again || width !== heldWidth) {
+      var text = whatText.textContent;
+      var most = 0;
+      whatText.style.minHeight = "";
+      layers.forEach(function (layer) {
+        whatText.textContent = layer.what;
+        most = Math.max(most, whatText.getBoundingClientRect().height);
+      });
+      whatText.textContent = text;
+      heldWidth = width;
+      heldHeight = width && most ? Math.ceil(most) + "px" : "";
+    }
+    whatText.style.minHeight = heldHeight;
+  }
+
   // what to do at the start of each step of a fault trace; a screen without a pointer hears nothing of keys
   function hint() {
     var touch = !!window.matchMedia && window.matchMedia("(hover: none)").matches;
@@ -1186,7 +1214,10 @@
           (hunt.probes ? count(hunt.probes, "probe") : "no probes yet")
         : (lens === "map" ? (mapSay.kicker || "Research map") + " · " : "") + "Layer " + layer.level + " of " + layers.length;
     }
-    if (whatText) whatText.textContent = hunt ? (found ? clue.found : clue.clue) || "" : layer.what;
+    if (whatText) {
+      whatText.textContent = hunt ? (found ? clue.found : clue.clue) || "" : layer.what;
+      hold();
+    }
     if (probeRow) probeRow.hidden = !hunt;
     if (brief) brief.hidden = !hunt || !hunt.summary;
     if (!hunt) return;
@@ -1347,6 +1378,7 @@
   }
 
   function resize() {
+    hold();
     fit();
     var box = stage.getBoundingClientRect();
     W = Math.max(1, Math.round(box.width));
@@ -2054,7 +2086,12 @@
       wake();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(wake);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      hold(true);
+      wake();
+    });
+  }
   window.addEventListener("load", function () {
     started = true;
     wake();

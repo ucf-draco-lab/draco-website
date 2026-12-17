@@ -82,9 +82,10 @@ $rs-narrow: 620px; // phone: the stage runs to the edges of the screen
   line-height: 1.25;
 }
 
-// Two lines are held for the description, so the stage does not move as the
-// layer in view changes. A fault trace puts its clue here, which runs longer
-// on a narrow screen (see the end of this file).
+// The script holds the description at the height of the longest layer's (see
+// hold() in research-scene.js), so the stage does not move as the layer in
+// view changes; two lines are the least it takes. A fault trace puts its clue
+// here, which runs longer on a narrow screen (see the end of this file).
 .rs-what {
   display: block;
   min-height: 3.1em;

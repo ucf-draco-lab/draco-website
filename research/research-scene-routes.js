@@ -835,22 +835,25 @@
 
   function clockgen() {
     var BOXES = [
-      { tag: "PFD", name: "phase detector", x: -1.02, y: -0.24, w: 0.28, h: 0.24 },
-      { tag: "CP", name: "charge pump", x: -0.6, y: -0.24, w: 0.22, h: 0.24 },
-      { tag: "DIV", name: "divider", x: 0.12, y: 0.28, w: 0.3, h: 0.22 }
+      { tag: "PFD", name: "phase detector", x: -1.02, y: -0.39, w: 0.28, h: 0.24 },
+      { tag: "CP", name: "charge pump", x: -0.6, y: -0.39, w: 0.22, h: 0.24 },
+      { tag: "DIV", name: "divider", x: 0.12, y: 0.13, w: 0.3, h: 0.22 }
     ];
     var NODE = -0.3; // the loop filter's node, on the wire at y = WIRE
-    var WIRE = -0.24;
+    var WIRE = -0.39;
     var RING = [0.06, 0.32, 0.58]; // the three inverters of the oscillator
     var OUT = 0.82, BUF = 0.98;
-    var VDD = -0.6, GND = 0.6;
-    var TRACE_X0 = -1.3, TRACE_X1 = 1.3, SUPPLY_Y = 0.78, CLK_Y = 0.94; // scope traces under the circuit
+    var VDD = -0.75, GND = 0.45;
+    // Scope traces under the circuit. They start in from the rails so their names
+    // fit on a phone, and the drawing sits high enough that the clock trace
+    // stays clear of the layer's name in the stage's lower left corner.
+    var TRACE_X0 = -1.12, TRACE_X1 = 1.3, SUPPLY_Y = 0.63, CLK_Y = 0.79;
     var RATE = 40, KEEP = 220;
     // where the unlisted part can hide: each taps the supply and one node of the generator
     var SPOTS = [
-      { x: -0.3, y: -0.47, tag: "ne", node: [NODE, WIRE] },
-      { x: 0.68, y: 0.39, tag: "se", node: [0.42, 0.39] },
-      { x: 0.98, y: -0.45, tag: "nw", node: [OUT + 0.04, WIRE] }
+      { x: -0.3, y: -0.62, tag: "ne", node: [NODE, WIRE] },
+      { x: 0.68, y: 0.24, tag: "se", node: [0.42, 0.24] },
+      { x: 0.98, y: -0.6, tag: "nw", node: [OUT + 0.04, WIRE] }
     ];
 
     var rand = random(113);
@@ -926,12 +929,12 @@
       // the ring closes on itself over the top
       g.M(OUT, WIRE).L(OUT, WIRE - 0.16).L(RING[0] - 0.12, WIRE - 0.16).L(RING[0] - 0.12, WIRE);
       // the loop filter: a resistor and a capacitor from its node to ground
-      g.M(NODE, WIRE).L(NODE, 0.0);
-      for (n = 0; n < 6; n++) g.L(NODE + (n % 2 ? -0.03 : 0.03), 0.02 + n * 0.03);
-      g.L(NODE, 0.2).L(NODE, 0.3).M(NODE - 0.06, 0.3).L(NODE + 0.06, 0.3).M(NODE - 0.06, 0.34).L(NODE + 0.06, 0.34).M(NODE, 0.34).L(NODE, GND);
+      g.M(NODE, WIRE).L(NODE, -0.15);
+      for (n = 0; n < 6; n++) g.L(NODE + (n % 2 ? -0.03 : 0.03), -0.13 + n * 0.03);
+      g.L(NODE, 0.05).L(NODE, 0.15).M(NODE - 0.06, 0.15).L(NODE + 0.06, 0.15).M(NODE - 0.06, 0.19).L(NODE + 0.06, 0.19).M(NODE, 0.19).L(NODE, GND);
       // the divider feeds the oscillator's output back to the detector
-      g.M(OUT, WIRE).L(OUT, 0.39).L(BOXES[2].x + BOXES[2].w / 2, 0.39);
-      g.M(BOXES[2].x - BOXES[2].w / 2, 0.39).L(BOXES[0].x, 0.39).L(BOXES[0].x, WIRE + BOXES[0].h / 2);
+      g.M(OUT, WIRE).L(OUT, 0.24).L(BOXES[2].x + BOXES[2].w / 2, 0.24);
+      g.M(BOXES[2].x - BOXES[2].w / 2, 0.24).L(BOXES[0].x, 0.24).L(BOXES[0].x, WIRE + BOXES[0].h / 2);
       // the supply to each block
       BOXES.forEach(function (box) {
         if (box.y < 0) g.M(box.x, VDD).L(box.x, box.y - box.h / 2);
@@ -949,8 +952,8 @@
       g.text("REF", -1.3, WIRE - 0.05, { size: 8.5, color: "gray", align: "left", min: 120, base: "bottom" });
       g.text("CLK OUT", 1.3, WIRE - 0.05, { size: 8.5, color: "gray", align: "right", min: 120, base: "bottom" });
       g.text("OSCILLATOR", RING[1], WIRE - 0.21, { size: 8.5, color: "gray", min: 120, base: "bottom" });
-      g.text("R", NODE + 0.07, 0.1, { size: 8.5, color: "soft", align: "left", min: 120 });
-      g.text("C", NODE + 0.09, 0.32, { size: 8.5, color: "soft", align: "left", min: 120 });
+      g.text("R", NODE + 0.07, -0.05, { size: 8.5, color: "soft", align: "left", min: 120 });
+      g.text("C", NODE + 0.09, 0.17, { size: 8.5, color: "soft", align: "left", min: 120 });
 
       if (faulty >= 0) {
         // the part no schematic lists: it watches the supply and pulls one node of the generator
@@ -978,7 +981,7 @@
         });
         list.push({ id: 3, x: RING[1] + 0.01, y: WIRE, w: 0.7, h: 0.16, tag: "ne", name: "OSC", reading: "ring oscillator, listed in the schematic" });
         list.push({ id: 4, x: BUF + 0.01, y: WIRE, w: 0.16, h: 0.16, tag: "se", name: "BUF", reading: "output buffer, listed in the schematic" });
-        list.push({ id: 5, x: NODE, y: 0.17, w: 0.14, h: 0.36, tag: "e", name: "R and C", reading: "loop filter, listed in the schematic" });
+        list.push({ id: 5, x: NODE, y: 0.02, w: 0.14, h: 0.36, tag: "e", name: "R and C", reading: "loop filter, listed in the schematic" });
         if (faulty >= 0) {
           var spot = SPOTS[faulty];
           list.push({
