@@ -13,10 +13,13 @@
 #   intro          the line above the scene
 #   steer          what the swarm's drawing says until a visitor sends it
 #                  somewhere (steer_touch on a screen without a mouse)
-#   follow         the label of the route switch, and the first word of each
-#                  door into another route; following, what a screen reader
-#                  hears when the route changes; route_key, the words for the
-#                  dots on the model below ({route} stands for the route's name)
+#   follow         the first word of each door into another route; following,
+#                  the label of the line that names the route in view, and
+#                  what a screen reader hears when the route changes;
+#                  descend_route, what a screen reader hears on the door along
+#                  the route in view ({layer} is the layer below); route_key,
+#                  the words for the dots on the model below ({route} stands
+#                  for the route's name)
 #   routes         the routes down the stack, the first in view at the start
 #     id           radio, vision, schedule, or flight; research-scene-routes.js
 #                  names the drawing each route shows at each layer
@@ -33,8 +36,14 @@
 #     work         the lab's projects and interactive papers along the route,
 #                  layer by layer, named as research_model.yaml names them; the
 #                  summary links each one, and the model and the map mark them
-#   hunt           the words around the fault trace as a whole
+#   hunt           the words around the fault trace as a whole (next names the
+#                  route not yet traced that the summary offers)
 #   map            the words of the research map and the switch between views
+#   immersive      the scene full screen (research/research-immersive.js): the
+#                  button into it, the bar across its top, the controls panel,
+#                  the note when a trace ends ({n}, {total}, {route}, and
+#                  {probes} are filled in), and gate, the choice that opens
+#                  the page
 #
 # Each fault trace is a scenario written for this page. The radio route follows
 # a forged command down to its cause: a gate added to the design (a hardware
@@ -51,15 +60,17 @@ intro: >-
   The scene starts above a swarm in flight. Click or tap a spot on the ground
   to send the swarm to it, and drag the slider to descend one layer at a time,
   from the formation to a single transistor. Four routes lead down the stack,
-  one for each part of a vehicle (its radio, its vision, its schedule, and its
-  flight control), and each hides a fault to trace. The Research view lays the
-  same six layers out as a map of the lab's thrusts, projects, and papers, and
-  the stack below follows each step in either view.
+  one for each part of the lead vehicle (its radio, its camera, its flight
+  computer, and its flight controller). Select a part in the detail at the top
+  right of the drawing to follow it down; each route hides a fault to trace.
+  The Research view lays the same six layers out as a map of the lab's thrusts,
+  projects, and papers, and the stack below follows each step in either view.
 
 steer: Click the ground to move the swarm
 steer_touch: Tap the ground to move the swarm
 follow: Follow
 following: Following
+descend_route: "{route}, the route in view: descend to {layer}"
 route_key: "Dots mark the lab's work along the {route} route in the scene above."
 
 routes:
@@ -296,6 +307,7 @@ hunt:
   hint: Select a part of the drawing to probe it, and select it again to clear the probe.
   keys: The arrow keys move from part to part.
   miss: That part is not the fault.
+  next: "Next route: {route}"
 
 map:
   views: View
@@ -321,3 +333,69 @@ map:
   open_pub: Read the publication
   rebuilds: Rebuilds
   rebuilt: Rebuilt in the browser as
+
+immersive:
+  enter: Explore full screen
+  title: From Silicon to Swarms
+  exit: Back to the page
+  full: Full screen
+  # the routes traced to silicon, in the bar across the top ({n} and {total} come spelled out)
+  score_none: Four routes to trace
+  score: "{n} of {total} routes traced"
+  score_all: All four routes traced
+  toast: Fault traced
+  toast_line: "{route} route · {probes}"
+  toast_all: All four routes traced to silicon
+  controls:
+    title: Controls
+    close: Close
+    keys:
+      - key: Scroll, ↓ and ↑, or S and W
+        does: Zoom down and up through the layers
+      - key: Click the ground
+        does: Steer the swarm
+      - key: Click a part of V-01
+        does: Follow that part down the stack
+      - key: T
+        does: Trace a fault, or leave the trace
+      - key: M
+        does: Switch between the system and the research map
+      - key: 1 to 4
+        does: Follow the vision, flight control, schedule, or radio route
+      - key: P
+        does: Pause or play the motion
+      - key: F
+        does: Full screen on or off
+      - key: "?"
+        does: Show or hide these controls
+      - key: Esc
+        does: Clear a probe or a choice on the map, then return to the page
+    touch:
+      - key: Swipe up, or spread two fingers
+        does: Zoom one layer closer in
+      - key: Swipe down, or pinch
+        does: Zoom one layer back out
+      - key: Tap the ground
+        does: Steer the swarm
+      - key: Tap a part of V-01
+        does: Follow that part down the stack
+      - key: Trace a fault
+        does: Start a trace, then tap parts to probe them
+  gate:
+    kicker: DRACO · Research
+    title: Every Layer Trusts the One Beneath It.
+    lede: >-
+      Four failures in a swarm of autonomous vehicles, each traced down six
+      layers to its source in silicon. Choose how to explore the lab's research.
+    stack: Explore the stack
+    stack_line: >-
+      Full screen and built like a game. Steer the swarm, zoom from the
+      formation down to one transistor, and trace a planted fault along each of
+      four routes.
+    page: Read the page
+    page_line: >-
+      The lab's thrusts, projects, interactive papers, and publications on one
+      page, with the scene inline.
+    note: >-
+      Switch at any time: full screen keeps a way back to the page, and the
+      page keeps a button back to full screen.
