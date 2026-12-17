@@ -53,8 +53,17 @@
 # model down to one plain cell among cells built to spend the same energy on
 # every clock, the schedule route a predictable talk order down to a plain cell
 # in a state register, and the flight route a wobble on a low battery down to a
-# part hidden in the clock generator. Each clue and found line holds to about
-# 170 characters, the room the scene gives it above the stage.
+# part hidden in the clock generator.
+#
+# What a visitor reads along a trace (clue, found, chain, done, note, and the
+# probe readings in the two drawing files) is written for a reader new to the
+# field, at about an eighth-grade reading level, with the same everyday words
+# for the field's terms throughout: a "parts list" for a netlist, a "circuit
+# diagram" for a schematic, a "tick" for a clock cycle, a "leak test" for a
+# t-test, and an "AI model" for a neural network. Each clue and found line holds
+# to about 220 characters. The panel above the stage keeps the height of the
+# longest line on the route in view, so a longer line lowers the stage for the
+# whole trace.
 
 intro: >-
   The scene starts above a swarm in flight. Click or tap a spot on the ground
@@ -83,40 +92,40 @@ routes:
         alt: Wireframe drawing of 11 quadcopters flying in formation over a grid, joined by radio links.
         hunt:
           clue: One vehicle no longer holds its place in the formation. Send the group to a new spot with a click or a tap on the ground, then select the vehicle that does not follow.
-          found: This vehicle obeys commands the group never sent, and each forged command passes the group's authentication check. The trace continues one layer down, in the radio mesh.
-          chain: One vehicle obeys the forged commands and leaves the formation.
+          found: "This vehicle obeys fake commands that the group never sent, and each one passes the group's check for real messages. The trace continues one layer down, in the radio network."
+          chain: "One vehicle obeys fake commands and leaves the formation."
       networks:
         alt: Wireframe drawing of a mesh network in which vehicles, a ground station, a router, and small sensors exchange packets.
         hunt:
-          clue: One device in this mesh follows each packet it sends with an extra one. Watch the links, then select that device.
-          found: Each extra packet carries a valid authentication code, so whoever forged it holds the group key. The trace continues one layer down, in the cipher that guards that key.
-          chain: A device with the leaked key forges packets that the mesh accepts.
+          clue: "Devices in this network talk in packets, small bundles of data. One device sends an extra packet after each one it should send. Watch the links, then select that device."
+          found: "Each extra packet carries a stamp that only the group's secret key can make, so whoever faked it has that key. The trace continues one layer down, in the cipher, the math that uses the key to make each stamp."
+          chain: "A device with the leaked key fakes packets that the network accepts."
       algorithms:
         alt: Wireframe drawing of a two-round block cipher with its key schedule, above a small neural network.
         hunt:
-          clue: The power activity of one cipher operation follows the key, bit for bit. Compare the strip above each operation with the strip under the key, then select the match.
-          found: The mathematics holds, yet this operation's activity matches the key in every sample, so a power probe reads the key. The trace continues one layer down, in the processor.
-          chain: The power drawn by one cipher operation gives up the key.
+          clue: "One step of this cipher uses power in a pattern that copies the key, bit for bit. Compare the strip above each step with the strip under the key, then select the match."
+          found: "The math is sound, yet this step's power matches the key in every sample, so anyone who measures the power can read the key. The trace continues one layer down, in the chip that runs it."
+          chain: "The power used by one step of the cipher gives away the key."
       architecture:
         alt: Wireframe drawing of a system-on-chip in which a five-stage processor, a cache, memory, a cipher core, an accelerator, a radio, sensors, power management, and a clock share one bus.
         hunt:
-          clue: Masking splits each secret into random-looking shares, and every block here holds a masked value except one. Select the block that holds its operand in the clear.
-          found: This block holds its operand unmasked, so each operation hands an observer another trace of the key. The trace continues one layer down, in the block's logic.
-          chain: In one block the masking fails, and the key sits in the clear.
+          clue: "To hide a secret, the chip splits it into random-looking pieces, a trick called masking. Every block here holds masked values except one. Select the block whose number has no mask."
+          found: "This block holds its number with no mask, so each time it works, an observer gets one more power reading tied to the key. The trace continues one layer down, in the block's gates."
+          chain: "In one block the masking fails, and the key is left unhidden."
       logic:
         alt: Wireframe drawing of a gate-level netlist with two flip-flops and the four states they can hold.
         hunt:
-          clue: One gate carries no name, because the approved netlist does not list it. Select that gate.
-          found: This gate joins a masked value with its own mask, so its switching follows the secret the masking hid. A review of the approved netlist would miss it. One layer remains.
-          chain: A gate that no netlist lists joins a masked value with its mask.
+          clue: "One gate has no name, because the design's approved parts list does not include it. Select that gate."
+          found: "This gate combines a masked value with its own mask, so its switching follows the secret that the masking should hide. A check of the approved parts list would miss it. One layer remains."
+          chain: "A gate missing from the parts list combines a masked value with its mask."
       silicon:
         alt: Wireframe drawing of a two-input NAND gate as four transistors, beside traces of its inputs, its output, and its supply current.
         hunt:
-          clue: One transistor in this gate is wider than its design calls for. Select it.
-          found: This transistor is wider than designed, so each switch of the gate draws a larger pulse of supply current, one an observer can measure from outside the chip.
-          chain: One oversized transistor turns each switch into a measurable pulse of current.
-    done: The trace ends at one oversized transistor in a gate that no netlist lists. Together they make the key readable from the chip's supply current, and every layer above inherited the leak — up to the vehicle that left the formation.
-    note: This scenario is an illustration written for this page. It strings together known classes of attack (a hardware Trojan, a power side channel, and forged commands) and describes no specific incident or published result.
+          clue: "Each gate is built from transistors, the chip's tiny switches. One transistor in this gate is wider than its design calls for. Select it."
+          found: "This transistor is wider than designed, so each time the gate switches, it pulls a bigger burst of power. Someone outside the chip can measure that burst."
+          chain: "One extra-wide transistor makes each switch pull a burst of power that can be measured."
+    done: "The trace ends at one extra-wide transistor in a gate missing from the parts list. Together they let anyone who measures the chip's power read the key. Every layer above inherited the leak — up to the vehicle that left the formation."
+    note: "This story was made up for this page. It links together kinds of attack that researchers know well: a hidden part slipped into a chip, a key that leaks through the chip's power, and fake commands. It describes no real event or published result."
     work:
       - layer: swarms
         projects: [SHARKS]
@@ -141,41 +150,41 @@ routes:
       swarms:
         alt: Wireframe drawing of 11 quadcopters flying in formation over a grid, joined by radio links.
         hunt:
-          clue: One vehicle is a stranger that keeps its place in the formation yet never transmits. Watch the links, then select the vehicle that only listens.
-          found: This vehicle keeps step without a word on the radio, so it flies a copy of the group's own model. The trace continues one layer down, where that copy came from.
-          chain: A stranger flies a copy of the group's model in step with the swarm.
+          clue: "One vehicle is a stranger. It keeps its place in the formation, yet it never sends a message. Watch the links, then select the vehicle that only listens."
+          found: "This vehicle keeps up without a word on the radio, so it must fly with a copy of the group's own AI model. The trace continues one layer down, where that copy came from."
+          chain: "A stranger uses a copy of the group's AI model to fly with the swarm."
       networks:
         alt: Wireframe drawing of a mesh network in which vehicles, a ground station, a router, and small sensors exchange packets, each device ringed by the hours it was online over the last day.
         hunt:
-          clue: The field sensors run the vehicles' model, and each ring shows a device's hours online over the last day. Select the sensor that went dark for hours, then rejoined.
-          found: This sensor went dark for hours and came back as if nothing had happened. Someone held it long enough to copy its model. The trace continues one layer down, in that model.
-          chain: A field sensor that runs the same model went dark for hours, then rejoined.
+          clue: "The sensors on the ground run the same AI model as the vehicles. Each ring shows the hours a device was online over the last day. Select the sensor that went dark for hours, then came back."
+          found: "This sensor went dark for hours and came back as if nothing had happened. Someone held it long enough to copy its AI model. The trace continues one layer down, in that model."
+          chain: "A ground sensor with the same AI model went dark for hours, then came back."
       algorithms:
         alt: Wireframe drawing of a neural network with an input layer, three hidden layers, and an output layer, above the power each layer draws as it computes.
         hunt:
-          clue: A network that keeps its secrets draws level power while each layer computes. Watch the trace under each layer, then select the layer whose power counts its neurons.
-          found: This layer's power rises once for each neuron, so a probe counts the neurons and reads the network's settings. The trace continues one layer down, in the accelerator.
-          chain: The network's power gives away its size and settings.
+          clue: "This AI model works in layers of small math units called neurons. A layer that keeps its secrets draws steady power. Watch the trace under each layer, then select the one whose power counts its neurons."
+          found: "This layer's power bumps up once for each neuron, so anyone who measures it can count the neurons and work out the model's settings. The trace continues one layer down, in the part of the chip that runs the model."
+          chain: "The model's power use gives away its size and settings."
       architecture:
         alt: Wireframe drawing of a system-on-chip whose accelerator holds eight processing elements, each multiplying in an order shuffled on every run.
         hunt:
-          clue: The accelerator shuffles each element's order of work, so no two runs line up in a power trace. Watch the elements, then select the one that never changes its order.
-          found: This element works in the same order on every run, so its traces line up and add until the weights stand out. The trace continues one layer down, in its multipliers.
-          chain: One accelerator element multiplies in the same order every time.
+          clue: "This part of the chip runs the model on eight small units. Each unit shuffles the order of its work on every run, so its power never lines up from run to run. Select the unit that never changes its order."
+          found: "This unit works in the same order on every run, so its power traces line up and add together until the model's settings stand out. The trace continues one layer down, in its multipliers."
+          chain: "One unit multiplies in the same order on every run."
       logic:
         alt: Wireframe drawing of six multipliers, each masking its work with a four-bit key that changes on every run.
         hunt:
-          clue: Each multiplier masks its work with a key it replaces on every run. Watch the key registers, then select the multiplier whose key never changes.
-          found: This multiplier keeps one key, so after a few runs its mask hides nothing, and its power follows the weights it multiplies. One layer remains.
+          clue: "Each multiplier hides its work behind a random key that it swaps out on every run. Watch the keys, then select the multiplier whose key never changes."
+          found: "This multiplier never changes its key, so after a few runs the key hides nothing. Its power follows the numbers it multiplies, which are the model's own settings. One layer remains."
           chain: One multiplier keeps its key while the others change theirs.
       silicon:
         alt: Wireframe drawing of a row of eight logic cells between the supply rails, with the energy each cell spent on each of its last eight clocks.
         hunt:
-          clue: Each cell in this row raises one of two wires on every clock, so it spends the same energy whatever it holds. Watch the bars, then select the cell that does not.
-          found: This cell has one output wire, so it spends energy only when its value rises, and the bars under it spell out the data it holds.
-          chain: A plain cell spends energy only when its value rises, among cells that spend the same energy every clock.
-    done: The trace ends at one plain cell in a row built to spend the same energy on every clock. Its power gave up the model a field sensor runs, and a stranger now flies that model in step with the group — without a word on the radio.
-    note: This scenario is an illustration written for this page. It strings together known classes of attack (power analysis of a neural network, a missing countermeasure, and a cloned member of a swarm) and describes no specific incident or published result.
+          clue: "Each cell in this row raises one of its two wires on every tick of the clock, so it spends the same energy no matter what it holds. Watch the bars, then select the cell that does not."
+          found: "This cell has only one output wire, so it spends energy only when its value turns from 0 to 1. The bars under it spell out the data it holds."
+          chain: "Unlike the cells around it, one plain cell spends energy only when its value turns to 1."
+    done: "The trace ends at one plain cell in a row built to spend the same energy on every tick. Its power gave away the AI model a ground sensor runs. A stranger now flies that model in step with the group — without a word on the radio."
+    note: "This story was made up for this page. It links together kinds of attack that researchers know well: reading an AI model through its power use, a missing defense, and a copied member of a swarm. It describes no real event or published result."
     work:
       - layer: swarms
         papers: [swarm-ejection-defense]
@@ -197,41 +206,41 @@ routes:
       swarms:
         alt: Wireframe drawing of 11 quadcopters flying in formation over a grid, joined by radio links.
         hunt:
-          clue: A jammer in range cuts some exchanges short. Watch the links for messages that stop partway, then select the vehicle whose exchanges never arrive.
-          found: Only this vehicle loses its exchanges, every one it starts, so the jammer knows when it will speak. The trace continues one layer down, in the mesh.
+          clue: "A jammer is a radio that drowns out other radios. One nearby cuts some exchanges short. Watch the links for messages that stop partway, then select the vehicle whose exchanges never arrive."
+          found: "Only this vehicle loses its exchanges, and it loses every one it starts, so the jammer must know when it will speak. The trace continues one layer down, in the radio network."
           chain: A jammer cuts short every exchange one vehicle starts.
       networks:
         alt: Wireframe drawing of a mesh network in which vehicles, a ground station, a router, and small sensors take turns to talk, beside the talk order of the last five rounds.
         hunt:
-          clue: The mesh shuffles its talk order every round, so no listener can predict a turn. Compare the rounds, then select the device that always speaks just before this vehicle.
-          found: This device speaks just before the vehicle in every round, so a listener who hears it knows the vehicle speaks next. The trace continues one layer down, in the shuffle.
-          chain: One vehicle's turns in the shuffled talk order can be predicted.
+          clue: "The network shuffles the order in which devices talk every round, so no listener can guess whose turn comes next. Compare the rounds, then select the device that always speaks just before this vehicle."
+          found: "This device speaks just before the vehicle in every round, so a listener who hears it knows the vehicle speaks next. The trace continues one layer down, in the steps that shuffle the order."
+          chain: "One vehicle's turn to talk can be guessed, even though the order is shuffled."
       algorithms:
         alt: Wireframe drawing of the shuffle that sets the next round's talk order, with the six steps of each swap and a leakage test score for each step.
         hunt:
-          clue: A leakage test scores the power of each step of the shuffle over many runs, and a score over 4.5 means the step leaks. Select the step whose bar crosses the line.
-          found: This step's power follows the random value it handles, so a listener can read each draw and replay the shuffle. The trace continues one layer down, in the processor.
-          chain: A leakage test flags one step of the shuffle that sets the order.
+          clue: "A leak test scores the power of each step of the shuffle over many runs. A score over 4.5 means the step leaks. Select the step whose bar crosses the line."
+          found: "This step's power follows the random number it handles, so a listener can read each number and replay the shuffle. The trace continues one layer down, in the processor."
+          chain: "A leak test flags one step of the shuffle that sets the talk order."
       architecture:
         alt: Wireframe drawing of a system-on-chip whose five-stage processor takes one of two paths at each branch, beside the power each stage draws.
         hunt:
-          clue: The scheduler branches on each random bit it draws. Watch each stage's power as the branch takes path A or path B, then select the stage whose power tells the two apart.
-          found: This stage draws more power on one path of the branch, so its power shows which way each branch went, and with it each random bit. The trace continues one layer down.
-          chain: Power shows which branch of the scheduler ran.
+          clue: "The program takes path A or path B, based on each random bit it draws. Watch each stage of the processor as it runs, then select the stage whose power tells the two paths apart."
+          found: "This stage draws more power on one path than on the other, so its power shows which path the program took, and with it each random bit. The trace continues one layer down."
+          chain: "Power shows which path the program took."
       logic:
         alt: Wireframe drawing of a gate-level netlist above the six states of a scheduler and the change from each state to the next.
         hunt:
-          clue: The scheduler's state codes differ by one bit from each state to the next, so every change draws the same power. Select the change that flips more bits than the rest.
-          found: This change flips three bits where every other flips one, so its power marks the moment the scheduler takes it. One layer remains.
-          chain: One change of state flips more bits than the rest.
+          clue: "The scheduler steps through six states, each saved as a code of ones and zeros. Each step should flip just one bit, so every step draws the same power. Select the step that flips more bits than the rest."
+          found: "This step flips three bits where every other step flips one, so a jump in power marks the moment the scheduler takes it. One layer remains."
+          chain: "One step of the scheduler flips more bits than the rest."
       silicon:
         alt: Wireframe drawing of the eight cells of a state register between the supply rails, with the energy each cell spent on each of its last eight clocks.
         hunt:
-          clue: Each cell of the state register raises one of two wires on every clock, so it spends the same energy whatever it holds. Watch the bars, then select the cell that does not.
-          found: This cell has one output wire, so it spends energy only when its bit rises, and its bars mark each change of state the scheduler makes.
-          chain: A plain cell in the state register spends energy only when its bit rises.
-    done: The trace ends at one plain cell in the scheduler's state register. Its energy marks each change of state, the changes mark the random draws, and the draws give away the talk order — so a jammer knows when one vehicle will speak.
-    note: This scenario is an illustration written for this page. It strings together known classes of attack (a power side channel in a state machine, a leaking shuffle, and reactive jamming) and describes no specific incident or published result.
+          clue: "Each cell stores one bit of the scheduler's state. On every tick, each raises one of its two wires, so it spends the same energy whatever it holds. Watch the bars, then select the cell that does not."
+          found: "This cell has only one output wire, so it spends energy only when its bit turns from 0 to 1. Its bars mark each step the scheduler takes."
+          chain: "A plain cell that stores the scheduler's state spends energy only when its bit turns to 1."
+    done: "The trace ends at one plain cell that stores the scheduler's state. Its energy marks each step, the steps reveal the random numbers, and the numbers give away the talk order — so a jammer knows when one vehicle will speak."
+    note: "This story was made up for this page. It links together kinds of attack that researchers know well: a circuit whose power gives away its steps, a shuffle that leaks, and a jammer that waits for its target to talk. It describes no real event or published result."
     work:
       - layer: swarms
         papers: [evo-schirp]
@@ -261,35 +270,35 @@ routes:
       networks:
         alt: Wireframe drawing of the network inside one vehicle, in which three flight computers, a radio, an inertial sensor, a GPS receiver, the battery, and the motors share one bus, with each unit's status reports marked against their due times.
         hunt:
-          clue: Three flight computers share this vehicle's work and report their status on a fixed beat. Compare each report with its due time, then select the computer that runs late.
-          found: This computer reports late as the battery runs down, as if its work takes longer than its clock allows. The trace continues one layer down, in the control loop it runs.
+          clue: "Three flight computers share this vehicle's work, and each sends a status report on a fixed beat. Compare each report with its due time, then select the computer that runs late."
+          found: "This computer reports late as the battery runs down, as if its work takes longer than its clock allows. The trace continues one layer down, in the program that keeps the vehicle level."
           chain: One flight computer's status reports arrive late.
       algorithms:
         alt: Wireframe drawing of a pitch-hold control loop in five steps, each with a run-time check, beside the airframe it flies and a plot of its pitch.
         hunt:
-          clue: Each step of the pitch-hold loop carries a check derived from a proof of its design, run on every pass. Watch the checks, then select the step whose check fails.
-          found: This step fails its check now and then, though its code and its proof both hold, so the wrong values come from the hardware under it. The trace continues in the chip.
-          chain: The pitch-hold control loop fails a run-time check.
+          clue: "This program keeps the vehicle's nose level, many times a second. Each step runs a check, built from a math proof of the design, on every pass. Watch the checks, then select the step whose check fails."
+          found: "This step fails its check now and then, though its code and its proof are both correct, so the wrong values must come from the hardware under it. The trace continues in the chip."
+          chain: "The program that keeps the nose level fails one of its checks."
       architecture:
         alt: Wireframe drawing of a system-on-chip whose clock tree reaches every block, beside a gauge of the supply voltage.
         hunt:
-          clue: One clock reaches every block of this chip, and the supply sags as the battery drains. Watch each sag, then select the block whose clock loses part of a cycle.
-          found: This block's clock skips part of a cycle whenever the supply sags, so the work started in that cycle gets less time than its design allows. The trace continues below.
-          chain: The clock of one block the control loop relies on skips part of a cycle.
+          clue: "One clock sets the pace for every block of this chip, and the power supply dips as the battery drains. Watch each dip, then select the block whose clock loses part of a tick."
+          found: "This block's clock cuts a tick short whenever the power dips, so the work started in that tick gets less time than its design allows. The trace continues one layer down."
+          chain: "The clock of one block the flight program relies on cuts a tick short."
       logic:
         alt: Wireframe drawing of a gate-level netlist with two flip-flops, above a trace of the clock that drives them.
         hunt:
-          clue: Every gate here matches the netlist and meets its timing. Watch the clock strip for a short cycle, then select the flip-flop that captures its input before it settles.
-          found: This flip-flop captures a value still in motion each time a cycle runs short, though the netlist matches the design. The cause sits below the logic. One layer remains.
-          chain: A flip-flop captures its input before it settles, though the netlist matches the design.
+          clue: "Every gate here matches the approved parts list and runs as fast as designed. Watch the clock strip for a short tick, then select the flip-flop (a one-bit memory) that grabs its input too early."
+          found: "This flip-flop grabs a value that is still changing each time a tick runs short, though every gate matches the design. The cause sits below the gates. One layer remains."
+          chain: "A one-bit memory grabs its input before it settles, though the gates match the design."
       silicon:
         alt: Wireframe drawing of a clock generator (a phase detector, a charge pump, a loop filter, a ring oscillator, a divider, and an output buffer) above traces of the supply and the clock.
         hunt:
-          clue: Every part of this clock generator appears in its schematic except one. Watch the supply and the clock as the battery sags, then select the part that no schematic lists.
-          found: This part watches the supply and, when it sags, cuts the next clock cycle short. Analog parts like it sit below the digital checks that cleared every layer above.
-          chain: A part that no schematic lists, inside the clock generator, cuts a cycle short when the supply sags.
-    done: The trace ends at one part that no schematic lists, inside the clock generator. A sagging battery trips it, the clock loses part of a cycle, and the flight control computes on values still in motion — up to a wobble the whole group can see.
-    note: This scenario is an illustration written for this page. It strings together known classes of attack (an analog hardware Trojan, a clock glitch, and a timing fault in a control loop) and describes no specific incident or published result.
+          clue: "This circuit makes the chip's clock, and every part of it appears on its circuit diagram except one. Watch the supply and the clock as the power dips, then select the part the diagram leaves out."
+          found: "This part watches the power supply and, when it dips, cuts the next tick of the clock short. Analog parts like this one sit below the digital tests that cleared every layer above."
+          chain: "A part missing from the clock circuit's diagram cuts a tick short when the power dips."
+    done: "The trace ends at one part, missing from the circuit diagram, inside the circuit that makes the clock. A low battery trips it, and the clock loses part of a tick. The flight program then works with values that are still changing — up to a wobble the whole group can see."
+    note: "This story was made up for this page. It links together kinds of attack that researchers know well: a hidden analog part in a chip, a clock that skips, and a flight program that acts on half-finished values. It describes no real event or published result."
     work:
       - layer: swarms
         projects: [PUPS]
