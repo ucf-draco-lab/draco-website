@@ -19,49 +19,51 @@
 # Layers, listed from the bottom of the stack to the top.
 #   name     one word, shown on the stack
 #   hint     a few words under the name
-#   what     what the layer is made of
+#   what     two plain sentences on what the layer is and does, for a reader
+#            new to the field (about an eighth-grade reading level); the
+#            scene's panel and the stack's layer detail both show it
 #   assumes  what everything built on this layer takes for granted
 #   fails    how that assumption breaks
 layers:
   - id: silicon
     name: Silicon
     hint: transistors and signals
-    what: Transistors, analog and mixed-signal blocks, and the power and electromagnetic signals a chip gives off as it works.
+    what: "Silicon is the chip itself: billions of tiny switches called transistors, and the circuits that keep its clock steady. Each time a switch flips, it draws a bit of power and sends out faint radio waves that someone nearby can pick up."
     assumes: The chip that was fabricated is the chip that was designed, and it tells an observer nothing beyond its outputs.
     fails: Power draw and electromagnetic emissions follow the data being processed, and analog blocks can hide changes that digital verification never examines.
 
   - id: logic
     name: Logic
     hint: gates and RTL
-    what: Gates, state machines, and the register-transfer level (RTL) code that describes them.
+    what: "Logic is built from gates, tiny circuits that take in ones and zeros and put out a one or a zero by a set rule. Engineers write code for millions of gates, and software turns that code into the chip's wiring."
     assumes: The logic implements its specification and nothing else.
     fails: Malicious logic hides in designs too large to read, a state encoding reveals which state a controller is in, and formal proofs stall before they reach production scale.
 
   - id: architecture
     name: Architecture
     hint: processors and memory
-    what: Processors, accelerators, and memory.
+    what: "Architecture is the layout of a chip's main parts: a processor that runs programs, memory that holds data, and helper parts built for one job. It also sets the paths that data takes between them."
     assumes: Operands and keys stay inside the machine while it computes.
     fails: Every operand is plaintext at the moment it is used, and each repeated operation hands an attacker another trace to accumulate.
 
   - id: algorithms
     name: Algorithms
     hint: ciphers and models
-    what: Ciphers, hash functions, and machine-learning models.
+    what: "An algorithm is a list of steps that a computer follows to do a job. Some lock messages so only the right key can open them, and others learn to tell what a camera sees."
     assumes: The mathematics holds, and the implementation keeps its secret.
     fails: A sound cipher can give up its key through the device that runs it, and a deployed model can give up its parameters the same way.
 
   - id: networks
     name: Networks
     hint: devices and protocols
-    what: Embedded devices, home routers, and the protocols that connect them.
+    what: "A network lets devices talk to each other, from the radios that link drones to the router in a home. Most of them are small computers with little memory or power to spare."
     assumes: Every device is what it claims to be and can afford the protection it needs.
     fails: The smallest devices cannot carry a conventional network stack, and one compromised appliance on a home network can go unnoticed.
 
   - id: swarms
     name: Swarms
     hint: vehicles in coordination
-    what: Groups of autonomous vehicles that coordinate without a leader.
+    what: "A swarm is a group of drones or robots that work together with no leader. Each one follows the same simple rules and watches the others nearby, so the group holds its shape."
     assumes: Every member of the group follows the same rules.
     fails: An adversary joins the group, and a behavior that held in simulation meets real radios and real batteries.
 
