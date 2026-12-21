@@ -1,5 +1,5 @@
 # DO NOT EDIT — generated automatically by bib2yaml.py
-# Source: _bibliography/*.bib (156 entries)
+# Source: _bibliography/*.bib (157 entries)
 
 - id: borowczak2026allowed
   title: 'From Allowed to Embedded: Student Perceptions of AI Use Across Engineering Courses'
@@ -38,6 +38,21 @@
   type: journal
   source: pubs.bib
   image: images/papers/cryptography10030032.svg
+  tags:
+  - journal
+- id: '11550141'
+  title: 'TriSAFE: Transcript-Bound Verifiable Secure Aggregation With Differential Privacy and Timing Defenses for Gateway-Assisted
+    IoT Federated Learning'
+  authors:
+  - Sajjad H. Shah
+  - Ian Walker
+  - Mike Borowczak
+  publisher: IEEE Access
+  date: '2026-01-01'
+  link: https://doi.org/10.1109/ACCESS.2026.3700048
+  type: journal
+  source: pubs.bib
+  image: images/papers/11550141.svg
   tags:
   - journal
 - id: '11414067'
