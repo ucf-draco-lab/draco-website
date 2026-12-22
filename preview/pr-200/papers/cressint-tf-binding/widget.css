@@ -1,0 +1,105 @@
+/* CressInt widget. Theme colors only; ruled rows, no cards. */
+
+.w-demo {
+  margin: 10px 0 8px;
+  padding: 4px 0 8px;
+  border-bottom: 1px solid var(--light-gray);
+}
+.w-demo:not(.w-ready)::before { content: "This demo needs JavaScript."; color: var(--gray); font-size: 0.9rem; }
+
+.w-note { margin: 8px 0; font-size: 0.88rem; color: var(--dark-gray); max-width: 72ch; }
+.w-big { margin: 8px 0; font-family: var(--heading); font-size: 1.05rem; }
+.w-big strong { color: var(--accent); font-size: 1.2rem; }
+.w-label { font-family: var(--code); font-size: 0.78rem; color: var(--gray); }
+
+.w-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 10px 0; }
+.w-btn {
+  appearance: none; min-height: 38px; padding: 7px 14px;
+  border: 1px solid var(--primary); background: var(--primary); color: var(--background);
+  font: inherit; font-family: var(--heading); font-size: 0.88rem; font-weight: var(--semi-bold);
+  cursor: pointer; border-radius: 0;
+}
+.w-btn:hover { background: transparent; color: var(--primary); }
+.w-btn[disabled] { opacity: 0.6; cursor: progress; }
+.w-btn-quiet { background: transparent; color: var(--primary); }
+.w-btn-quiet:hover { background: var(--primary); color: var(--background); }
+.w-btn:focus-visible, .seg-option:focus-visible, .ci-base:focus-visible, .ci-kmer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--light-gray); }
+.seg-option {
+  appearance: none; padding: 6px 10px; border: 0; border-right: 1px solid var(--light-gray);
+  background: transparent; color: var(--text); font: inherit; font-family: var(--code); font-size: 0.78rem;
+  cursor: pointer; border-radius: 0; min-height: 34px;
+}
+.seg-option:last-child { border-right: 0; }
+.seg-option[aria-checked="true"] { background: var(--light-gray); color: var(--accent); }
+
+/* the DNA row */
+.ci-seq { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0 4px; max-width: 760px; }
+.ci-base {
+  appearance: none; width: 1.55rem; height: 1.9rem; padding: 0; border: 1px solid var(--light-gray);
+  background: var(--background); color: var(--text); font-family: var(--code); font-size: 0.95rem;
+  cursor: pointer; border-radius: 0;
+}
+.ci-base:hover { border-color: var(--primary); }
+.ci-base.on { background: var(--accent); border-color: var(--accent); color: var(--background); }
+
+.ci-input {
+  width: 8.5em; min-height: 38px; padding: 6px 8px; border: 1px solid var(--light-gray); border-radius: 0;
+  background: var(--background); color: var(--text); font-family: var(--code); font-size: 0.95rem; letter-spacing: 0.08em;
+}
+
+/* tables */
+.ci-table-wrap { overflow-x: auto; max-width: 100%; }
+.paper-body .results-table { width: 100%; min-width: 420px; border-collapse: collapse; margin: 12px 0; overflow-wrap: normal; }
+.paper-body .results-table th, .paper-body .results-table td { padding: 6px 8px; border-bottom: 1px solid var(--light-gray); text-align: left; vertical-align: middle; }
+.paper-body .results-table th { font-family: var(--code); font-size: 0.75rem; color: var(--gray); font-weight: 500; }
+.paper-body .results-table caption { caption-side: top; text-align: left; font-size: 0.85rem; color: var(--dark-gray); padding: 4px 0; }
+.paper-body .ci-scan-table { min-width: 560px; max-width: 760px; }
+.paper-body .ci-win-table { width: auto; min-width: 360px; }
+.paper-body .ci-probe-table { min-width: 460px; max-width: 760px; }
+.paper-body .ci-inv { min-width: 560px; }
+.paper-body .ci-sim { min-width: 540px; max-width: 760px; }
+.ci-num { font-family: var(--code); font-size: 0.85rem; white-space: nowrap; }
+.ci-fam { color: var(--gray); font-size: 0.82rem; }
+.ci-kmer { font-family: var(--code); font-size: 0.85rem; letter-spacing: 0.04em; cursor: default; }
+.ci-win-table .ci-kmer { cursor: pointer; }
+.ci-kmer b { color: var(--accent); }
+.ci-kmer.best, .ci-num.best { color: var(--primary); font-weight: 600; }
+.ci-flag { font-family: var(--code); font-size: 0.8rem; color: var(--gray); }
+.ci-flag-row .ci-flag { color: var(--accent); font-weight: 600; }
+.ci-flag-row td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* charts */
+.ci-chart-wrap { max-width: 760px; }
+.ci-chart { display: block; width: 100%; max-width: 760px; height: auto; margin: 8px 0; overflow: visible; }
+.ci-mini { display: block; overflow: visible; }
+.c-tick { fill: var(--gray); font-family: var(--code); font-size: 11px; }
+.c-label { fill: var(--dark-gray); font-family: var(--code); font-size: 11px; }
+.c-grid { stroke: var(--light-gray); stroke-width: 1; }
+.ci-line { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 3 2; }
+.ci-line-weak { stroke: var(--gray); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.ci-strong { fill: var(--accent); opacity: 0.12; }
+.ci-move { stroke: var(--gray); stroke-width: 2; }
+.ci-dot-ref { fill: var(--primary); stroke: var(--background); stroke-width: 1; }
+.ci-dot-alt { fill: var(--background); stroke: var(--accent); stroke-width: 2; }
+.ci-kept { fill: var(--primary); opacity: 0.1; }
+.ci-tick { stroke: var(--gray); stroke-width: 1; }
+.ci-tick-kept { stroke: var(--primary); stroke-width: 1.4; }
+.ci-bar { fill: var(--primary); opacity: 0.75; }
+.ci-bar-hot { fill: var(--accent); }
+
+/* facts */
+.paper-body .ci-facts { display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr); margin: 10px 0; border-top: 1px solid var(--light-gray); max-width: 760px; }
+.ci-facts[hidden] { display: none; }
+.ci-facts dt, .ci-facts dd { margin: 0; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--light-gray); }
+.ci-facts dt { font-family: var(--code); font-size: 0.75rem; color: var(--gray); }
+.ci-facts dd { font-size: 0.9rem; overflow-wrap: anywhere; }
+.ci-facts dd strong { color: var(--accent); }
+@media (max-width: 560px) {
+  .paper-body .ci-facts { grid-template-columns: minmax(0, 1fr); }
+  .ci-facts dt { border-bottom: 0; padding-bottom: 0; }
+  .ci-base { width: 1.35rem; height: 1.8rem; font-size: 0.85rem; }
+}
+.ci-mode { min-height: 2.6em; }
+.paper-body li { text-align: left; }
