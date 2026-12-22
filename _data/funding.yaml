@@ -1,20 +1,32 @@
 # DO NOT EDIT — generated automatically by bib2funding.py
-# Source: _bibliography/funding.bib (43 entries)
+# Source: _bibliography/funding.bib (44 entries)
 
 stats:
-  total_awarded: 7671
-  total_awarded_fmt: $7.7M
-  total_share: 4305
-  total_share_fmt: $4.3M
+  total_awarded: 8188
+  total_awarded_fmt: $8.2M
+  total_share: 4460
+  total_share_fmt: $4.5M
   total_pending: 2000
   total_pending_fmt: $2M
-  total_all: 9671
-  total_all_fmt: $9.7M
-  count_active: 6
+  total_all: 10188
+  total_all_fmt: $10.2M
+  count_active: 5
   count_pending: 1
-  count_completed: 36
-  count_all: 43
+  count_completed: 38
+  count_all: 44
 grants:
+- id: grant:fse_twin
+  title: (Sub-award) Intelligent Digital Twin for Adv. Packaging
+  institution: NSF Engines / FL Semiconductor Engine
+  period: 09/26 -- 02/27
+  year: 2026
+  total: 517
+  total_fmt: $517K
+  share_pct: 30
+  share: 155
+  share_fmt: $155K
+  role: Co-PI
+  status: active
 - id: grant:trace
   title: Trace-AI
   institution: Arctic Wolf Network
@@ -78,7 +90,7 @@ grants:
 - id: grant:shadow
   title: Shadow AI
   institution: Arctic Wolf Network
-  period: 09/24 -- 05/26
+  period: 09/24 -- 08/26
   year: 2024
   total: 165
   total_fmt: $165K
@@ -86,11 +98,11 @@ grants:
   share: 148
   share_fmt: $148K
   role: PI
-  status: active
+  status: completed
 - id: grant:shadowmatch
   title: Shadow AI 2:1 Match
   institution: FL High Tech Corr.
-  period: 09/24 -- 08/25
+  period: 09/24 -- 08/26
   year: 2024
   total: 80
   total_fmt: $80K
@@ -98,7 +110,7 @@ grants:
   share: 72
   share_fmt: $72K
   role: PI
-  status: active
+  status: completed
 - id: grant:gencyber23
   title: GenCyberWY 2023
   institution: National Security Agency
@@ -246,7 +258,7 @@ grants:
 - id: grant:noyce
   title: (Sub-award) Western Regional Noyce Network
   institution: NSF / Univ. of OR
-  period: 10/22 -- 09/25
+  period: 10/22 -- 04/27
   year: 2022
   total: 150
   total_fmt: $150K
