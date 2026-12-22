@@ -12,6 +12,9 @@
 # `group: completed` entries render under "Past Projects". Some of those still
 # have pages (the ones a student wrote up); the rest are card-only.
 #
+# `group: pending` entries render under "Pending Projects": work whose funding
+# is not yet in place. Name no sponsor on the card until it is.
+#
 # Senior design lives in _data/senior_design.yaml and renders on /senior-design.
 #
 # A project without artwork of its own points `image` at
@@ -67,8 +70,7 @@
   image: images/projects/trace-ai.jpg
   link: projects/trace-ai.html
   description: Given an observed artifact or signal, which model produced it? Trace-AI carries Shadow AI's fingerprinting from what is running to what ran, building attribution evidence that survives the gap between execution and observation.
-  sponsor: [awn]
-  group: active
+  group: pending
   tags:
     - research
     - available

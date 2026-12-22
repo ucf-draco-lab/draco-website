@@ -23,8 +23,8 @@ If your team is sizing up a research gift, sponsoring directed research, scoping
 
 ## {% include icon.html icon="fa-solid fa-bullseye" %}Why DRACO
 
-- **Track record across the stack.** $8.2M awarded across 43 projects with federal agencies (NSF, NSA, DOE / Idaho National Laboratory), primes (Northrop Grumman, AMD, Leidos), and commercial security and Web3 partners (Arctic Wolf, Microsoft, Kraken, Ripple, IOHK).
-- **From logic gates to autonomous systems.** Side-channel analysis and countermeasures, hardware Trojan generation and detection, post-quantum and homomorphic primitives, superconducting/emerging-device logic, secure swarm coordination, and AI/LLM security (Shadow AI, Trace-AI).
+- **Track record across the stack.** $8M awarded across 41 projects with federal agencies (NSF, NSA, DOE / Idaho National Laboratory), primes (Northrop Grumman, AMD, Leidos), and commercial security and Web3 partners (Arctic Wolf, Microsoft, Kraken, Ripple, IOHK).
+- **From logic gates to autonomous systems.** Side-channel analysis and countermeasures, hardware Trojan generation and detection, post-quantum and homomorphic primitives, superconducting/emerging-device logic, secure swarm coordination, and AI/LLM security (Shadow AI).
 - **Cleared-ready, defense-aligned talent.** Our alumni land at AMD, Lockheed Martin, L3Harris, Collins Aerospace, BAE Systems, and Northrop Grumman. Sponsors get first-look access to the same talent before they hit the open market.
 - **Open or embargoed.** Most of our work is published and open-sourced; sensitive engagements stay embargoed when sponsors require it. We've operated under both for years.
 
@@ -54,7 +54,7 @@ A snapshot of recent and historical partners — see the [Funding]({{ site.baseu
 
 **AI, ML, and red teaming**
 - *Leidos* — Red Teaming ($100K, PI, 2025–2026) — adversarial assessment of AI/ML systems.
-- *Arctic Wolf Network* — Trace-AI ($100K, 2026–2027) and Shadow AI ($165K, 2024–2026) — AI/LLM threat detection and shadow-model risk, each paired with a 2:1 FL High Tech Corridor match.
+- *Arctic Wolf Network* — Shadow AI ($165K, 2024–2026) — AI/LLM threat detection and shadow-model risk, paired with a 2:1 FL High Tech Corridor match.
 
 **Cryptography, blockchain, and trusted infrastructure**
 - *Kraken* — Research Support and Secure Blockchain Initiatives ($225K total, PI) — applied cryptography and exchange-side blockchain security.

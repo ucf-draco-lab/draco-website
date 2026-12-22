@@ -23,6 +23,14 @@ Every active project takes undergraduate and graduate researchers. Pick the one 
 
 {% include section.html %}
 
+## {% include icon.html icon="fa-solid fa-hourglass-half" %}Pending Projects
+
+Work we have planned, with funding still pending.
+
+{% include list.html component="card" data="projects" filters="group: ^pending$" %}
+
+{% include section.html %}
+
 ## {% include icon.html icon="fa-solid fa-box-archive" %}Past Projects
 
 Work that has run its course. The questions are answered, the students have graduated, and the results live on in publications and in the people who did them.
