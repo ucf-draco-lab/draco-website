@@ -1,6 +1,117 @@
 # DO NOT EDIT — generated automatically by bib2yaml.py
-# Source: _bibliography/*.bib (157 entries)
+# Source: _bibliography/*.bib (166 entries)
 
+- id: educsci16122190
+  title: 'CRAFT: A Proposed Conceptual Framework for Using and Checking AI, with Steps for Putting AI Literacy into Practice'
+  authors:
+  - Mike Borowczak
+  - Andrea C. Borowczak
+  publisher: Education Sciences
+  date: '2026-12-01'
+  link: https://doi.org/10.3390/educsci16122190
+  type: journal
+  source: pubs.bib
+  image: images/papers/educsci16122190.svg
+  tags:
+  - journal
+- id: borowczak-mic-microbit
+  title: 'Code a Tiny Computer: A micro:bit Workshop for 5th and 6th Class Pupils'
+  authors:
+  - Mike Borowczak
+  publisher: Invited Outreach Workshop, CRAFT Maker Space, Mary Immaculate College, Limerick, Ireland
+  date: '2026-11-05'
+  link: ''
+  type: invited
+  source: invited.bib
+  image: images/papers/borowczak-mic-microbit.svg
+  tags:
+  - invited
+- id: borowczak-mic-seminar
+  title: 'From Ideas to Impact: Collaboration and Integration Across Subjects'
+  authors:
+  - Andrea C. Borowczak
+  - Mike Borowczak
+  publisher: Arts+STEM Hub Invited Seminar, Mary Immaculate College, Limerick, Ireland
+  date: '2026-11-04'
+  link: ''
+  type: invited
+  source: invited.bib
+  image: images/papers/borowczak-mic-seminar.svg
+  tags:
+  - invited
+- id: borowczak-mic-pme
+  title: 'Integrating Technology into (Science) Education: The CRAFT Pedagogical Cycle [with Artificial Intelligence (AI)];
+    and Partnering Science and Art: Arts and STEM Partnerships in the Primary Classroom'
+  authors:
+  - Andrea C. Borowczak
+  - Mike Borowczak
+  publisher: Guest Lectures, Professional Master of Education Years 1 and 2 (Digital Technologies and Science Education I
+    and II), Mary Immaculate College, Limerick, Ireland
+  date: '2026-11-01'
+  link: ''
+  type: invited
+  source: invited.bib
+  image: images/papers/borowczak-mic-pme.svg
+  tags:
+  - invited
+- id: lai2026-leading
+  title: 'Leading Teachers Through AI: A CRAFT-Framed Professional Development Study for Multiliteracy Leadership'
+  authors:
+  - Andrea C. Borowczak
+  - Mike Borowczak
+  publisher: 2026 Literacy Association of Ireland Annual Conference
+  date: '2026-11-01'
+  link: ''
+  type: presentation
+  source: conf_pres_no_proceeding.bib
+  image: images/papers/lai2026-leading.svg
+  tags:
+  - presentation
+- id: lai2026-ctm
+  title: 'Check the Machine: A Classroom Protocol for Early Critical AI Literacy'
+  authors:
+  - Andrea C. Borowczak
+  - Mike Borowczak
+  publisher: 2026 Literacy Association of Ireland Annual Conference
+  date: '2026-11-01'
+  link: ''
+  type: presentation
+  source: conf_pres_no_proceeding.bib
+  image: images/papers/lai2026-ctm.svg
+  tags:
+  - presentation
+- id: borowczak-dss-c
+  title: 'Side-Channel Analysis as Statistical Inference: Recovering Machine Learning Models from Physical Measurements'
+  authors:
+  - Mike Borowczak
+  publisher: University of Central Florida Data Science and Statistics Colloquium
+  date: '2026-09-04'
+  link: ''
+  type: invited
+  source: invited.bib
+  image: images/papers/borowczak-dss-c.svg
+  tags:
+  - invited
+- id: '11550141'
+  title: 'TriSAFE: Transcript-Bound Verifiable Secure Aggregation with Differential Privacy and Timing Defenses for Gateway-Assisted
+    IoT Federated Learning'
+  authors:
+  - Sajjad H. Shah
+  - Ian Walker
+  - Mike Borowczak
+  publisher: IEEE Access
+  date: '2026-06-01'
+  link: https://doi.org/10.1109/ACCESS.2026.3700048
+  type: journal
+  source: pubs.bib
+  image: images/papers/11550141.svg
+  tags:
+  - journal
+  - Federated learning
+  - Internet of Things
+  - Secure aggregation
+  - Differential privacy
+  - Verifiable computation
 - id: borowczak2026allowed
   title: 'From Allowed to Embedded: Student Perceptions of AI Use Across Engineering Courses'
   authors:
@@ -27,6 +138,26 @@
   image: images/papers/borowczak2026trust.svg
   tags:
   - conference
+- id: '11754329'
+  title: 'Minimax Attack-Separation Margins for Digital-Twin-Based Stealthy Threat Detection: A Quantum-Kernel Feasibility
+    Study'
+  authors:
+  - Sajjad H. Shah
+  - Mike Borowczak
+  - Kashif Kifayat
+  publisher: 'IEEE Transactions on Systems, Man, and Cybernetics: Systems'
+  date: '2026-01-01'
+  link: https://doi.org/10.1109/TSMC.2026.3744550
+  type: journal
+  source: pubs.bib
+  image: images/papers/11754329.svg
+  tags:
+  - journal
+  - Anomaly detection
+  - Digital twins
+  - Quantum kernels
+  - Minimax optimization
+  - Stealthy attacks
 - id: cryptography10030032
   title: Relaxation of Strict Avalanche Criterion on All SHA-256 Sub-Function Combinations
   authors:
@@ -38,21 +169,6 @@
   type: journal
   source: pubs.bib
   image: images/papers/cryptography10030032.svg
-  tags:
-  - journal
-- id: '11550141'
-  title: 'TriSAFE: Transcript-Bound Verifiable Secure Aggregation With Differential Privacy and Timing Defenses for Gateway-Assisted
-    IoT Federated Learning'
-  authors:
-  - Sajjad H. Shah
-  - Ian Walker
-  - Mike Borowczak
-  publisher: IEEE Access
-  date: '2026-01-01'
-  link: https://doi.org/10.1109/ACCESS.2026.3700048
-  type: journal
-  source: pubs.bib
-  image: images/papers/11550141.svg
   tags:
   - journal
 - id: '11414067'
@@ -91,6 +207,22 @@
   - Standards
   - Forgery
   - Data models
+- id: borowczak2026systemic
+  title: 'Systemic change in STEM teacher preparation: Transformative reformation and partnerships'
+  authors:
+  - Andrea C Borowczak
+  - Laurie O Campbell
+  - Ali Bicer
+  - Xavier Fazio
+  - Mike Borowczak
+  publisher: Handbook of Research on STEM Education, Volume II
+  date: '2026-01-01'
+  link: https://doi.org/10.4324/9781003502982-17
+  type: book
+  source: books.bib
+  image: images/papers/borowczak2026systemic.svg
+  tags:
+  - book
 - id: mair2026peertutor
   title: Generative AI Peer Tutoring to Support Peer-Reviewed Source Identification and Evaluation
   authors:

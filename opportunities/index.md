@@ -23,7 +23,7 @@ If your team is sizing up a research gift, sponsoring directed research, scoping
 
 ## {% include icon.html icon="fa-solid fa-bullseye" %}Why DRACO
 
-- **Track record across the stack.** $7.7M awarded across 43 projects with federal agencies (NSF, NSA, DOE / Idaho National Laboratory), primes (Northrop Grumman, AMD, Leidos), and commercial security and Web3 partners (Arctic Wolf, Microsoft, Kraken, Ripple, IOHK).
+- **Track record across the stack.** $8.2M awarded across 43 projects with federal agencies (NSF, NSA, DOE / Idaho National Laboratory), primes (Northrop Grumman, AMD, Leidos), and commercial security and Web3 partners (Arctic Wolf, Microsoft, Kraken, Ripple, IOHK).
 - **From logic gates to autonomous systems.** Side-channel analysis and countermeasures, hardware Trojan generation and detection, post-quantum and homomorphic primitives, superconducting/emerging-device logic, secure swarm coordination, and AI/LLM security (Shadow AI, Trace-AI).
 - **Cleared-ready, defense-aligned talent.** Our alumni land at AMD, Lockheed Martin, L3Harris, Collins Aerospace, BAE Systems, and Northrop Grumman. Sponsors get first-look access to the same talent before they hit the open market.
 - **Open or embargoed.** Most of our work is published and open-sourced; sensitive engagements stay embargoed when sponsors require it. We've operated under both for years.
