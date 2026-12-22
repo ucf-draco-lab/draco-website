@@ -1,23 +1,27 @@
 ---
 name: Gabriel Martin
 image: images/people/gabriel-martin.jpg
-role: [ms, alumni]
+role: [ms-alumni, alumni]
 affiliation: AMD
-date: 2024-05-01
+date: 2026-12-01
 degrees:
   - level: B.S.
     major: Computer Engineering
     year: 2024
     institution: ucf
+  - level: M.S.
+    major: Computer Engineering
+    year: 2026
+    institution: ucf
 group:
 sponsors: [awn, amd]
-awards: [amd-scholar]
+former_awards: [amd-scholar]
 links:
   linkedin: gabriel-martin-161a0121a
   github: gmartin02
 
 ---
 
-Gabriel Martin is a Computer Engineering Master's student at the University of Central Florida. He earned his B.S. in Computer Engineering from the University of Central Florida. Gabriel has as strong passion for VLSI design and computer architecture. He looks forward to leveraging his background in hardware engineering and software engineering to contribute to the research interests and aims of the lab.
+Gabriel Martin completed his M.S. in Computer Engineering at the University of Central Florida in Fall 2026, where he previously earned his B.S. in Computer Engineering in 2024. Gabriel has a strong passion for VLSI design and computer architecture.
 
 

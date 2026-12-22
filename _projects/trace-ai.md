@@ -2,9 +2,8 @@
 title: Trace-AI
 subtitle: Provenance and Attribution for AI Workloads
 image: images/projects/trace-ai.jpg
-sponsor: [awn]
 tags:
-  - active
+  - pending
   - side-channel
   - artificial intelligence
   - provenance
@@ -19,7 +18,7 @@ That gap is the whole problem. A power trace is gone the moment nobody is measur
 
 The problem matters because the alternative is trusting a claim about provenance rather than checking it. In an incident response context — which is where this work is aimed — the useful question is rarely "is this AI-generated" and almost always "which deployment produced this, and when."
 
-Trace-AI is supported by [Arctic Wolf Networks]({{ site.baseurl }}/members/awn.html), with matching support from the Florida High Tech Corridor.
+Funding for Trace-AI is pending.
 
 ## Open questions
 

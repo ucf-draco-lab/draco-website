@@ -2,23 +2,23 @@
 # Source: _bibliography/funding.bib (44 entries)
 
 stats:
-  total_awarded: 8188
-  total_awarded_fmt: $8.2M
-  total_share: 4460
-  total_share_fmt: $4.5M
-  total_pending: 2000
-  total_pending_fmt: $2M
+  total_awarded: 8038
+  total_awarded_fmt: $8.0M
+  total_share: 4310
+  total_share_fmt: $4.3M
+  total_pending: 2150
+  total_pending_fmt: $2.1M
   total_all: 10188
   total_all_fmt: $10.2M
-  count_active: 5
-  count_pending: 1
+  count_active: 3
+  count_pending: 3
   count_completed: 38
   count_all: 44
 grants:
 - id: grant:fse_twin
   title: (Sub-award) Intelligent Digital Twin for Adv. Packaging
   institution: NSF Engines / FL Semiconductor Engine
-  period: 09/26 -- 02/27
+  period: 09/26 -- 02/27 ($2.98M planned to 02/29)
   year: 2026
   total: 517
   total_fmt: $517K
@@ -30,7 +30,7 @@ grants:
 - id: grant:trace
   title: Trace-AI
   institution: Arctic Wolf Network
-  period: 02/26 -- 02/27
+  period: Pending
   year: 2026
   total: 100
   total_fmt: $100K
@@ -38,11 +38,11 @@ grants:
   share: 100
   share_fmt: $100K
   role: PI
-  status: active
+  status: pending
 - id: grant:tracematch
   title: Trace-AI 2:1 Match
   institution: FL High Tech Corr.
-  period: 02/26 -- 02/27
+  period: Pending
   year: 2026
   total: 50
   total_fmt: $50K
@@ -50,7 +50,7 @@ grants:
   share: 50
   share_fmt: $50K
   role: PI
-  status: active
+  status: pending
 - id: grant:leidos
   title: Red Teaming
   institution: Leidos
