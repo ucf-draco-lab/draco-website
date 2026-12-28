@@ -1,0 +1,743 @@
+html.rs-cover::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: var(--background);
+  animation: rs-uncover 0.4s ease 4s forwards;
+}
+
+html.rs-cover.rs-uncovering::after {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+@keyframes rs-uncover {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.rs-key {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--light-gray);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  color: var(--gray);
+  font-family: var(--code);
+  font-size: 0.62rem;
+  font-style: normal;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+html.rs-immersed,
+html.rs-immersed body {
+  overflow: hidden;
+}
+
+.rs.rs-immersive {
+  --rs-bar-h: 52px;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  overflow: hidden;
+  background: var(--background);
+  color: var(--text);
+  overscroll-behavior: none;
+}
+
+.rs.rs-immersive:focus {
+  outline: none;
+}
+
+.rs.rs-side {
+  grid-template-columns: minmax(0, 1fr) var(--rs-panel-w, 320px);
+  grid-template-rows: var(--rs-bar-h) minmax(0, 1fr) auto;
+  grid-template-areas: "bar bar" "stage panel" "zoom panel";
+}
+
+.rs.rs-below {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--rs-bar-h) var(--rs-stage-h, 45%) auto minmax(0, 1fr);
+  grid-template-areas: "bar" "stage" "zoom" "panel";
+}
+
+.rs.rs-short {
+  --rs-bar-h: 42px;
+}
+
+.rs.rs-immersive .rs-intro {
+  display: none;
+}
+
+.rs.rs-immersive .rs-bar,
+.rs.rs-immersive .rs-zoom,
+.rs.rs-immersive .rs-panel,
+.rs.rs-immersive .rs-marks {
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+.rs.rs-gating .rs-bar,
+.rs.rs-gating .rs-zoom,
+.rs.rs-gating .rs-panel,
+.rs.rs-gating .rs-marks {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.rs-bar {
+  display: none;
+}
+
+.rs.rs-immersive .rs-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 12px 0 18px;
+  border-bottom: 1px solid var(--rs-line);
+  background: var(--background-alt);
+}
+
+.rs .rs-bar-title {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--title);
+  font-size: 0.78rem;
+  letter-spacing: 2px;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rs-bar-title .icon {
+  margin: 0;
+  color: var(--accent);
+}
+
+.rs-bar-name {
+  color: var(--accent);
+}
+
+.rs-bar-what {
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+}
+
+.rs .rs-bar-score {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  color: var(--dark-gray);
+  font-family: var(--code);
+  font-size: 0.68rem;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rs-pips {
+  display: inline-flex;
+  gap: 9px;
+}
+
+.rs-pip {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--gray);
+  transform: rotate(45deg);
+  transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.rs-pip.is-on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.rs-pip.is-done {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.rs-score-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-bar-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.rs .rs-bar-button[aria-pressed=true],
+.rs .rs-bar-button[aria-expanded=true] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--text);
+}
+
+.rs .rs-bar-exit {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.rs-bar-exit .rs-key {
+  margin-left: 2px;
+}
+
+.rs.rs-immersive .rs-stage {
+  grid-area: stage;
+  width: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: auto;
+  border: 0;
+  touch-action: none;
+}
+
+.rs.rs-immersive .rs-zoom {
+  grid-area: zoom;
+  margin: 0;
+  padding: 10px 18px 8px;
+  border-top: 1px solid var(--rs-line);
+}
+
+.rs.rs-short .rs-zoom {
+  padding: 6px 14px 2px;
+}
+
+.rs.rs-short .rs-tick-name {
+  display: none;
+}
+
+.rs.rs-short .rs-ticks {
+  height: 30px;
+}
+
+.rs.rs-short .rs-step {
+  width: 34px;
+  height: 34px;
+}
+
+.rs .rs-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.rs.rs-immersive .rs-panel {
+  position: relative;
+  grid-area: panel;
+  min-height: 0;
+  padding: 18px 18px 28px;
+  overflow-y: auto;
+  border-left: 1px solid var(--rs-line);
+  background: var(--background);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.rs.rs-below .rs-panel {
+  padding: 14px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--rs-line);
+  border-left: 0;
+}
+
+.rs.rs-short .rs-panel {
+  padding: 12px 14px 20px;
+}
+
+.rs.rs-immersive .rs-head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.rs.rs-immersive .rs-name {
+  font-size: 1.35rem;
+}
+
+.rs.rs-immersive .rs-what,
+.rs.rs-immersive.rs-hunting .rs-what {
+  min-height: 0;
+}
+
+.rs.rs-immersive .rs-tool-immerse {
+  display: none;
+}
+
+.rs.rs-immersive .rs-views {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0 0 6px;
+}
+
+.rs.rs-immersive .rs-lens {
+  align-self: flex-start;
+}
+
+.rs.rs-immersive .rs-route-line {
+  flex: none;
+}
+
+.rs.rs-immersive .rs-probe {
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-top: 1px solid var(--rs-line);
+}
+
+.rs.rs-immersive .rs-pick {
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rs.rs-immersive .rs-brief {
+  margin-top: 18px;
+}
+
+.rs.rs-immersive .rs-at {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rs-line);
+}
+
+.rs.rs-immersive .rs-at-work {
+  margin-left: 0;
+}
+
+.rs.rs-side .rs-chain li {
+  grid-template-columns: 2.2em minmax(0, 1fr);
+}
+
+.rs.rs-side .rs-chain-line,
+.rs.rs-side .rs-chain-work {
+  grid-column: 2;
+}
+
+.rs.rs-side .rs-chain-piece {
+  flex-direction: column;
+  gap: 0;
+}
+
+.rs.rs-side .rs-chain-kind {
+  min-width: 0;
+}
+
+.rs-help,
+.rs-toast {
+  display: none;
+}
+
+.rs.rs-immersive .rs-help {
+  grid-area: stage;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  display: block;
+  width: min(400px, 100% - 28px);
+  max-height: calc(100% - 28px);
+  padding: 16px 18px 18px;
+  overflow-y: auto;
+  border: 1px solid var(--light-gray);
+  border-radius: var(--rounded);
+  background: color-mix(in srgb, var(--background) 94%, transparent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+}
+
+.rs.rs-below .rs-help {
+  grid-area: panel;
+  top: 10px;
+  left: 12px;
+  width: calc(100% - 24px);
+  max-height: calc(100% - 20px);
+}
+
+.rs .rs-help-title {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-family: var(--code);
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.rs-help-list {
+  margin: 0 0 14px;
+}
+
+.rs-help-list div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--rs-line);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.rs-help-list dt {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--code);
+  font-size: 0.76rem;
+  font-weight: normal;
+}
+
+.rs-help-list dd {
+  margin: 0;
+  color: var(--dark-gray);
+}
+
+.rs.rs-immersive .rs-toast {
+  grid-area: stage;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 40px);
+  margin: 0;
+  padding: 16px 28px;
+  border: 1px solid var(--accent);
+  border-radius: var(--rounded);
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 25%, transparent);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.rs.rs-immersive .rs-toast[hidden] {
+  display: none;
+}
+
+.rs-toast.is-on {
+  animation: rs-toast 4.3s ease forwards;
+}
+
+.rs-toast-title {
+  color: var(--accent);
+  font-family: var(--title);
+  font-size: 1.15rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.rs-toast-line {
+  color: var(--text);
+  font-family: var(--code);
+  font-size: 0.74rem;
+  letter-spacing: 1px;
+}
+
+@keyframes rs-toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -42%) scale(0.96);
+  }
+  9%, 84% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.rs-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 20px max(20px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--background) 45%, transparent), color-mix(in srgb, var(--background) 92%, transparent) 75%);
+  text-align: left;
+  overscroll-behavior: contain;
+  animation: rs-gate-in 0.6s ease both;
+}
+
+.rs-gate[hidden] {
+  display: none;
+}
+
+.rs-gate.is-leaving {
+  pointer-events: none;
+  animation: rs-gate-out 0.45s ease forwards;
+}
+
+.rs-gate-card {
+  width: min(860px, 100%);
+  padding: 34px 36px 26px;
+  border: 1px solid var(--light-gray);
+  border-radius: var(--rounded);
+  background: color-mix(in srgb, var(--background) 84%, transparent);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: rs-card-in 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+
+.rs-gate p {
+  text-align: left;
+}
+
+.rs-gate .rs-gate-kicker {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-family: var(--code);
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.rs-gate .rs-gate-title {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  font-family: var(--title);
+  font-size: clamp(1.35rem, 3vw, 2.15rem);
+  font-weight: var(--bold);
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.rs-gate .rs-gate-lede {
+  max-width: 62ch;
+  margin: 0 0 24px;
+  color: var(--dark-gray);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.rs-gate-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rs-gate-choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 6px 14px;
+  padding: 18px 18px 18px 16px;
+  border: 1px solid var(--light-gray);
+  border-radius: var(--rounded);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), transform var(--transition);
+}
+
+.rs-gate-choice.is-stack {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.rs-gate-choice:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.rs-gate-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.rs-gate-icon {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--light-gray);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.rs-gate-choice.is-stack .rs-gate-icon {
+  border-color: var(--accent);
+}
+
+.rs-gate-icon .icon {
+  margin: 0;
+}
+
+.rs-gate-name {
+  padding-right: 52px;
+  font-family: var(--heading);
+  font-size: 1.12rem;
+  font-weight: var(--semi-bold);
+  line-height: 1.3;
+}
+
+.rs-gate-line {
+  color: var(--dark-gray);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.rs-gate-key {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.rs-gate .rs-gate-note {
+  margin: 18px 0 0;
+  color: var(--gray);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+@keyframes rs-gate-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rs-gate-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rs-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+@media (max-width: 1180px) {
+  .rs .rs-bar-button:not(.rs-bar-exit) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rs .rs-bar-button:not(.rs-bar-exit) {
+    justify-content: center;
+    width: 38px;
+    height: 34px;
+    padding: 0;
+  }
+}
+@media (max-width: 1000px) {
+  .rs-bar-what {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .rs-score-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 620px) {
+  .rs-gate {
+    align-items: start;
+  }
+  .rs-gate-card {
+    padding: 24px 20px 20px;
+  }
+  .rs-gate .rs-gate-lede {
+    margin-bottom: 18px;
+    font-size: 0.95rem;
+  }
+  .rs-gate-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs-gate-name {
+    padding-right: 0;
+  }
+  .rs-gate-key {
+    display: none;
+  }
+  .rs.rs-immersive .rs-bar {
+    gap: 10px;
+    padding: 0 8px 0 12px;
+  }
+  .rs-bar-what,
+  .rs-bar-exit .rs-key {
+    display: none;
+  }
+  .rs-score-text,
+  .rs .rs-bar-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rs .rs-bar-button {
+    justify-content: center;
+    width: 38px;
+    height: 34px;
+    padding: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.rs-cover::after {
+    animation-duration: 0.01s;
+  }
+  html.rs-cover.rs-uncovering::after,
+  .rs.rs-immersive .rs-bar,
+  .rs.rs-immersive .rs-zoom,
+  .rs.rs-immersive .rs-panel,
+  .rs.rs-immersive .rs-marks,
+  .rs-pip,
+  .rs-gate-choice {
+    transition: none;
+  }
+  .rs-gate,
+  .rs-gate-card,
+  .rs-gate.is-leaving {
+    animation: none;
+  }
+  .rs-toast.is-on {
+    animation: none;
+  }
+  .rs-gate-choice:hover {
+    transform: none;
+  }
+}
+
+/*# sourceMappingURL=research-immersive.css.map */
